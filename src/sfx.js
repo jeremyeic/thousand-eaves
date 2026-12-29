@@ -14,7 +14,7 @@
 // Nothing here ever throws, and no audio context exists before the first touch.
 //
 // How it is made. Each instrument is worked out sample by sample once (BANK: strings, flute, bells, wood, leaves, water…) in spare
-// moments, so a note costs one player, one gain and one pan. One player = one voice; book() keeps them to 24 (music 10, air 4, effects 10).
+// moments, so a note costs one player, one gain and one pan. One player = one voice; book() keeps them to 24 (music 9, air 3, effects 12).
 const SFX = (() => {
   'use strict';
   const W = typeof window !== 'undefined' ? window : {}, DOC = typeof document !== 'undefined' ? document : null;
@@ -186,7 +186,7 @@ const SFX = (() => {
   }
   let guard = null;
   function guardCurve(){ if (guard) return guard; const n = 2049; guard = new Float32Array(n); for (let i = 0; i < n; i++){ const x = (i / (n - 1) * 2 - 1) * 2, v = Math.abs(x); guard[i] = Math.sign(x) * (v < .6 ? v : .6 + .3 * Math.tanh((v - .6) / .3)); } return guard; }      // the last stop: straight to 0.6, then bends, never past 0.9
-  const CAP = {fx: 10, mus: 10, air: 4}, MAKEUP = .78;       // voices each group may use; and what undoes the gain a compressor adds by itself (measured by the test)
+  const CAP = {fx: 12, mus: 9, air: 3}, MAKEUP = .78;       // voices each group may use; and what undoes the gain a compressor adds by itself (measured by the test)
   // near, mid and far: how much of a sound comes straight and how much by way of the hills
   const ROOM = {near: [1, .1], mid: [1, .34], far: [.42, .9]};
   function rooms(K, dry, wet){ const o = {n: []}; for (const k in ROOM){ const i = K.c.createGain(), d = K.c.createGain(), w = K.c.createGain(); d.gain.value = ROOM[k][0]; w.gain.value = ROOM[k][1]; i.connect(d); d.connect(dry); i.connect(w); w.connect(wet); o[k] = i; o.n.push(i, d, w); } return o; }
@@ -214,7 +214,7 @@ const SFX = (() => {
   // room for one more: wherever too many would sound together, the faintest ends early
   function book(K, home, cap, v){
     home.add(v); const at = [v.t0]; for (const x of home) if (x.t0 > v.t0 && x.t0 < v.t1) at.push(x.t0);
-    for (const t of at.sort((a, b) => a - b)){ const on = [...home].filter(x => x.t0 <= t && t < x.t1); while (on.length > cap){ let j = -1, least = 1e9; for (let i = 0; i < on.length; i++){ const s = on[i].t0 === t ? 1e6 : strength(on[i], t); if (s < least){ least = s; j = i; } } end(on[j], t); if (on[j].t1 > t) on[j].t1 = t; on.splice(j, 1); } }
+    for (const t of at.sort((a, b) => a - b)){ const on = [...home].filter(x => x.t0 <= t && t < x.t1); while (on.length > cap){ let j = -1, least = 1e9; for (let i = 0; i < on.length; i++){ const s = on[i].t0 === t ? 1e6 : strength(on[i], t); if (s < least){ least = s; j = i; } } if (K.log && on[j].t0 < t - .002) K.log.push({t, steal: on[j].what, by: v.what, group: on[j].home === K.V.fx ? 'fx' : 'mus', left: least, part: least / Math.max(1e-6, ...on[j].env.map(p => p[1]))}); end(on[j], t); if (on[j].t1 > t) on[j].t1 = t; on.splice(j, 1); } }
   }
   // one voice. what: a name in BANK. o = {m pitch | r speed, g level, p pan, hold seconds for the ones that go round, a rise, z fall, bend: [semitones it comes from, seconds],
   //   vib, f: a filter's path [type, q, Hz, to, seconds, to, seconds…], lp: a plain lowpass, off: where in the sound to begin, k: which take}
@@ -237,8 +237,8 @@ const SFX = (() => {
   // A recipe calls X(what, seconds from now, {…, d: a step of the scale instead of a pitch}). [level, how much room]
   let X = null;                                              // set while a recipe runs
   const LV = {
-    tap: 0.754, no: 0.923, page: 0.524, lift: 0.728, turn: 0.981, snap: 0.96, 'place/1': 0.834, 'place/2': 0.854, 'place/3': 0.759, grow: 1.04, join: 1.63, back: 1.92, 'tower/1': 1.53, 'tower/2': 1.49,
-    take: 1.4, gate: 1.72, draw: 0.605, your: 1.24, pass: 1.1, next: 1.26, 'over/1': 1.523, 'over/0': 1.53, hello: 1.01, bell: 1.14,
+    tap: 0.754, no: 0.923, page: 0.524, lift: 0.728, turn: 0.981, snap: 1.0, 'place/1': 0.834, 'place/2': 0.854, 'place/3': 0.759, grow: 1.04, join: 1.63, back: 1.92, 'tower/1': 1.53, 'tower/2': 1.43,
+    take: 1.4, gate: 1.72, draw: 0.605, your: 1.24, pass: 1.1, next: 1.26, 'over/1': 1.63, 'over/0': 1.53, hello: 1.01, bell: 1.14,
   };
   const BIG = {'tower/2': [1.6, .6], join: [1.1, .6], next: [2, .5], 'over/1': [4, .22], 'over/0': [3.6, .22], take: [1.1, .7], gate: [1.2, .7]};      // the music steps back: for how long, to how much
   const FX = {
@@ -259,12 +259,12 @@ const SFX = (() => {
     // two quick notes up; the bigger the garden the higher they begin (up to twelve spaces)
     grow(o){ const s = Math.max(0, Math.min(10, o.n - 2)), d = Math.round(s * .7); X('lute', 0, {d: d - 2, g: .42, room: 'mid'}); X('string', .085, {d, g: .44, room: 'mid', bend: [-.5, .05], hold: .5, z: .4}); X('string', .17, {d: d + (s > 5 ? 3 : 2), g: .42, room: 'mid', hold: .6, z: .4}); X('leaf', .02, {r: rnd(1.05, 1.2), g: .24}); if (o.n >= 5) X('stone', .17, {d: d + 7, g: .1, room: 'far'}); },
     // two gardens run together: a hand goes across all the strings
-    join(){ const n = 9, from = pick([-3, -2]); let t = 0; for (let i = 0; i < n; i++){ X('string', t, {d: from + i, g: .2 + i * .022, p: -.45 + .9 * i / (n - 1), room: 'mid', hold: i < n - 2 ? .55 : null, z: .3}); t += .062 - i * .0025; } X('leaf', .04, {r: .82, g: .34, p: -.4, p2: .4, a: .12}); X('drum', .5, {r: 1.1, g: .22}); X('bass', .5, {d: -5, g: .2}); X('bell', .53, {d: 8, g: .15, room: 'far'}); },
+    join(){ const n = 9, from = pick([-3, -2]); let t = 0; for (let i = 0; i < n; i++){ X('string', t, {d: from + i, g: .2 + i * .022, p: -.45 + .9 * i / (n - 1), room: 'mid', hold: i < n - 2 ? .4 : .8, z: .3}); t += .062 - i * .0025; } X('leaf', .04, {r: .82, g: .34, p: -.4, p2: .4, a: .12}); X('drum', .5, {r: 1.1, g: .22}); X('bass', .5, {d: -5, g: .2}); X('bell', .53, {d: 8, g: .15, room: 'far'}); },
     // a tower folds up floor by floor, light as paper, and drifts off as lanterns
     back(){ const L = pick([[7, 5, 4, 1], [6, 5, 3, 1], [7, 6, 3, 1]]); for (let i = 0; i < 3; i++) X('wood', i * .085, {r: .95 - i * .11, g: .42 - i * .1, p: .1 - i * .1, lp: 2200}); L.forEach((d, i) => X(i < 3 ? 'stone' : 'string', .04 + i * .125, {d: i < 3 ? d : d - 5, g: i < 3 ? .34 - i * .03 : .3, room: 'mid', p: (i - 1.5) * .14, hold: i < 3 ? .5 : .7, z: .4})); X('air', .1, {a: .3, hold: .45, z: .4, g: .26, f: ['bandpass', .8, 520, 1200, .8], p: .2, room: 'mid'}); X('flute', .42, {d: 1, g: .1, a: .1, hold: .22, z: .26, bend: [1.2, .2], room: 'far'}); },
     tower(o){ const tall = o.n === 2, n = tall ? 5 : 3, gap = tall ? .125 : .13; let t = 0;
       for (let i = 0; i < n; i++){ X('knock', t, {r: (tall ? .88 : 1.02) * (1 + i * (tall ? .07 : .11)) * rnd(.985, 1.015), g: .5 + i * .04, p: (i % 2 ? .12 : -.12)}); if (tall && i % 2 === 0) X('drum', t, {r: 1 + i * .05, g: .24}); t += gap * (1 - i * .035); }
-      if (tall){ X('grand', t + .04, {d: 0, g: .56, room: 'mid'}); X('bell', t + .05, {d: 10, g: .18, room: 'mid', p: .3}); X('bell', t + .2, {d: 13, g: .09, room: 'far', p: -.3}); X('string', t + .04, {d: -5, g: .26}); X('string', t + .09, {d: -2, g: .26, p: -.2}); X('string', t + .14, {d: 0, g: .26, p: .2}); X('string', t + .19, {d: 3, g: .24}); }
+      if (tall){ X('grand', t + .04, {d: 0, g: .56, room: 'mid'}); X('bell', t + .05, {d: 10, g: .18, room: 'mid', p: .3}); X('bell', t + .2, {d: 13, g: .09, room: 'far', p: -.3}); X('string', t + .04, {d: -5, g: .3}); X('string', t + .1, {d: 0, g: .3, p: -.2}); X('string', t + .16, {d: 3, g: .28, p: .2}); }
       else { X('bell', t + .03, {d: pick([8, 8, 10]), g: .4, room: 'mid', hold: 1, z: .7}); X('string', t + .03, {d: 0, g: .34, room: 'mid', hold: .9, z: .5}); X('string', t + .03, {d: 3, g: .2, room: 'mid', hold: .9, z: .5}); X('bell', t + .16, {d: 13, g: .12, room: 'far', p: .3}); } },
     // a village changes hands: a small gong and people talking
     take(){ X('gong', 0, {d: pick([-2, -2, 0]), g: .62, room: 'mid'}); X('drum', 0, {r: .95, g: .3}); X('crowd', .06, {r: rnd(.95, 1.06), g: .5, a: .15, p: -.15, room: 'mid'}); X('crowd', .3, {r: rnd(1.1, 1.2), g: .2, a: .2, p: .3, room: 'mid', hold: .6, z: .3}); X('string', .2, {d: 0, g: .26, room: 'mid'}); X('string', .32, {d: 3, g: .28, room: 'mid'}); },
@@ -278,7 +278,7 @@ const SFX = (() => {
     next(){ X('air', 0, {a: .7, hold: .9, z: 1.5, g: .9, f: ['bandpass', .6, 260, 760, .9, 330, 1.4], p: -.4, p2: .4, room: 'mid'}); for (const [d, t] of [[-5, 0], [-2, .1], [1, .25]]) X('pad', t, {d, g: .3, a: .6, hold: 1.1, z: 1.3, room: 'mid'}); X('grand', .5, {d: -2, g: .26, room: 'far'}); [3, 5, 6].forEach((d, i) => X('stone', .72 + i * .17, {d, g: .15, room: 'far', p: (i - 1) * .5})); },
     // over/1: lanterns go up from every tower. over/0: well played, the evening is still beautiful
     over(o){
-      if (o.n){ for (let i = 0; i < 8; i++) X('string', i * .055, {d: -5 + i, g: .24, p: -.4 + i * .11, room: 'mid', hold: .5, z: .3}); X('drum', .44, {r: 1, g: .24}); X('grand', .46, {d: 0, g: .3, room: 'mid'}); [[.46, 5], [.82, 6], [1.18, 8], [1.6, 6], [1.84, 8], [2.1, 10]].forEach(([t, d], i) => { X('string', t, {d, g: .42, room: 'mid', p: i % 2 ? .15 : -.15}); if (i % 2 === 0 || i > 3) X('lute', t, {d: d - 5, g: .28, room: 'mid'}); });
+      if (o.n){ for (let i = 0; i < 8; i++) X('string', i * .055, {d: -5 + i, g: .24, p: -.4 + i * .11, room: 'mid', hold: .4, z: .3}); X('drum', .44, {r: 1, g: .24}); X('grand', .46, {d: 0, g: .3, room: 'mid'}); [[.46, 5], [.82, 6], [1.18, 8], [1.6, 6], [1.84, 8], [2.1, 10]].forEach(([t, d], i) => { X('string', t, {d, g: .42, room: 'mid', p: i % 2 ? .15 : -.15}); if (i % 2 === 0 || i > 3) X('lute', t, {d: d - 5, g: .28, room: 'mid'}); });
         X('bass', 1.18, {d: -7, g: .2}); X('bass', 2.1, {d: -5, g: .22}); X('drum', 2.1, {r: 1, g: .26}); X('pad', .5, {d: 0, g: .26, a: .4, hold: 2.4, z: 1.2, room: 'mid'}); X('pad', .6, {d: 3, g: .24, a: .5, hold: 2.3, z: 1.2, room: 'mid'}); X('bell', 2.12, {d: 8, g: .3, room: 'mid'}); [10, 13, 11, 15].forEach((d, i) => X('bell', 2.36 + i * .17, {d, g: .17 - i * .02, room: 'far', p: (i % 2 ? .5 : -.5)})); }
       else { X('pad', 0, {d: -2, g: .28, a: .4, hold: 2.4, z: 1.2, room: 'mid'}); X('pad', .1, {d: 0, g: .24, a: .5, hold: 2.3, z: 1.2, room: 'mid'}); [[0, 3], [.42, 2], [.84, 0], [1.4, 1], [1.72, 2], [2.1, 3]].forEach(([t, d], i) => X(i < 3 ? 'lute' : 'string', t, {d, g: .42, room: 'mid', p: i % 2 ? .12 : -.12})); X('bass', 0, {d: -7, g: .32}); X('bass', 1.05, {d: -8, g: .3}); X('bass', 2.1, {d: -5, g: .34}); X('flute', 2.14, {d: 5, g: .16, a: .12, hold: .8, z: .6, room: 'far', vib: [4.6, 14], bend: [-1, .1]}); X('bell', 2.5, {d: 10, g: .14, room: 'far'}); } },
     // somebody arrives: two taps on a clapper and a small tune at the door
@@ -292,9 +292,11 @@ const SFX = (() => {
     o = o && typeof o === 'object' ? o : {}; let n = num(o.n, 1, 0, 168); if (name === 'tower' || name === 'bell') n = n >= 1.5 ? 2 : 1; if (name === 'over') n = n > 0 ? 1 : 0; if (name === 'grow') n = Math.max(2, num(o.n, 3, 0, 168));
     return {v: num(o.v, 1, 0, 1), pan: num(o.pan, 0, -1, 1), n, plant: Math.round(num(o.plant, 1, 1, 3))};
   }
+  // how long things may ring in an effect [full, then dying away], so that a quick run of effects doesn't run out of voices. An ending may ring longer
+  const RING = {string: [.75, .4], lute: [.55, .4], bass: [.7, .4], bell: [.7, .6], stone: [.45, .45], gong: [1, .7], grand: [1.3, .9]};
   function effect(K, name, t, o){
-    const w = which(name, o), lv = LV[w] * o.v, mood = K.mood || 'home'; if (!(lv > 0)) return;
-    X = (what, at, q) => { const p = Math.max(-1, Math.min(1, o.pan + (q.p || 0) * (1 - Math.abs(o.pan) * .7))), z = Object.assign({}, q, {g: (q.g == null ? .5 : q.g) * lv * rnd(.94, 1.06), p}); if (q.p2 != null) z.p2 = Math.max(-1, Math.min(1, o.pan + q.p2 * (1 - Math.abs(o.pan) * .7))); if (q.d != null) z.m = step(mood, q.d); return voice(K, 'fx', K.fxRooms[q.room || 'near'], t + at + (at ? rnd(0, .006) : 0), what, z); };
+    const w = which(name, o), long = name === 'over' ? 1.5 : 1, lv = LV[w] * o.v, mood = K.mood || 'home'; if (!(lv > 0)) return;
+    X = (what, at, q) => { const p = Math.max(-1, Math.min(1, o.pan + (q.p || 0) * (1 - Math.abs(o.pan) * .7))), z = Object.assign({}, q, {g: (q.g == null ? .5 : q.g) * lv * rnd(.94, 1.06), p}), ring = RING[what]; if (ring && q.hold == null){ z.hold = ring[0] * long; z.z = ring[1] * long; } if (q.p2 != null) z.p2 = Math.max(-1, Math.min(1, o.pan + q.p2 * (1 - Math.abs(o.pan) * .7))); if (q.d != null) z.m = step(mood, q.d); return voice(K, 'fx', K.fxRooms[q.room || 'near'], t + at + (at ? rnd(0, .006) : 0), what, z); };
     try { FX[name](o); } finally { X = null; } if (own(BIG, w)) duck(K, t, t + BIG[w][0], 1 - (1 - BIG[w][1]) * o.v);
   }
 
@@ -383,8 +385,8 @@ const SFX = (() => {
   // ================= the air =================
   // Two beds that never stop (a breeze, a stream) and now and then something alive. wind, water: how strong; who: [what, how often, how loud]
   const AIR = {
-    home: {wind: .7, wf: 620, water: .5, who: [['bird', 1, .5]], gap: [4, 11]}, dawn: {wind: .5, wf: 520, water: .85, who: [['bird', 1, .8]], gap: [1.6, 5.5]}, day: {wind: 1, wf: 760, water: .35, who: [['hum', 3, .5], ['bird', 1.6, .5]], gap: [2.5, 7]},
-    dusk: {wind: .55, wf: 480, water: .5, who: [['frog', 6, .75], ['bird', .7, .35], ['cricket', 1, .25]], gap: [1.2, 5]}, night: {wind: .5, wf: 430, water: .62, who: [['cricket', 7, .5], ['frog', .8, .3], ['owl', .8, .35], ['far', .9, .5]], gap: [2, 5]},
+    home: {wind: .7, wf: 620, water: .5, who: [['bird', 1, .5]], gap: [4, 11]}, dawn: {wind: .5, wf: 520, water: .85, who: [['bird', 1, .8]], gap: [1.6, 5.5]}, day: {wind: 1, wf: 760, water: .35, who: [['hum', 3, .5], ['bird', 2.4, .5]], gap: [1.2, 5]},
+    dusk: {wind: .55, wf: 480, water: .5, who: [['frog', 6, .75], ['bird', .7, .35], ['cricket', 1, .25]], gap: [1.2, 5]}, night: {wind: .5, wf: 430, water: .62, who: [['cricket', 7, .5], ['frog', .8, .3], ['owl', .8, .35], ['far', .9, .5]], gap: [.3, 3]},
   }, AIRS = {wind: .062, water: .044, life: .1};
   function breeze(K, mood, t0, seed){
     const c = K.c, h = seeded(seed), R = (a, z) => a + h() * (z - a), A = {mood}, out = c.createGain(), beds = {}; let life = t0 + R(.5, 2.5), gust = t0; out.gain.value = 0; out.connect(K.air);
@@ -393,11 +395,11 @@ const SFX = (() => {
     A.level = (v, t, tau) => out.gain.setTargetAtTime(v, t, tau); A.to = (m, t) => { A.mood = m; beds.water.g.setTargetAtTime(AIRS.water * AIR[m].water, t, 1.6); gust = Math.min(gust, t); life = Math.min(life, t + R(1, 3)); }; A.to(mood, t0);
     A.fill = (now, until) => { const q = AIR[A.mood];
       while (gust < until){ const t = Math.max(now, gust), x = Math.pow(h(), 1.6) * .95 + .05; beds.wind.g.setTargetAtTime(AIRS.wind * q.wind * x, t, R(.8, 1.8)); beds.wind.f.setTargetAtTime(q.wf * (.6 + x * .7), t, 1.1); gust = t + R(2, 6); }
-      while (life < until){ const t = Math.max(now, life); let n = 0; for (const w of q.who) n += w[1]; n *= h(); const [what, , lv] = q.who.find(w => (n -= w[1]) < 0) || q.who[0], g = AIRS.life * lv * R(.55, 1), p = R(-.8, .8), long = what === 'cricket' || what === 'hum';
+      while (life < until){ const t = Math.max(now, life); let n = 0; for (const w of q.who) n += w[1]; n *= h(); const [what, , lv] = q.who.find(w => (n -= w[1]) < 0) || q.who[0], g = AIRS.life * lv * R(.55, 1), p = R(-.8, .8), long = what === 'cricket' || what === 'hum'; let wait = 0;
         if (what === 'far') voice(K, 'air', K.airRooms.far, t, 'grand', {m: step(A.mood, pick([0, -2])), g: g * 1.1, p: p * .5, lp: 1400});
-        else if (long) voice(K, 'air', K.airRooms.mid, t, what, {g, p, r: R(.94, 1.05), a: R(.8, 1.6), hold: R(3, 7), z: R(1, 2)});
+        else if (long){ const hold = R(3, 7), z = R(1, 2); voice(K, 'air', K.airRooms.mid, t, what, {g, p, r: R(.94, 1.05), a: R(.8, 1.6), hold, z}); wait = hold + z; }      // the next one waits until this one has died away, or it would be cut off
         else { const k = what === 'frog' ? 1 + Math.floor(h() * 3) : 1, take = Math.floor(h() * BANK[what].takes), r = R(.92, 1.06); for (let i = 0; i < k; i++) voice(K, 'air', K.airRooms[what === 'frog' ? 'mid' : 'far'], t + i * R(.55, .8), what, {k: take, g: g * (1 - i * .15) * (what === 'bird' ? 1.5 : 1), p, r}); }
-        life = t + R(...q.gap); } };
+        life = t + wait + R(...q.gap); } };
     A.stop = () => { for (const v of [...K.V.air]) free(v); try { out.disconnect(); } catch (_) {} }; A.out = out; return A;
   }
 
