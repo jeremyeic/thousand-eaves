@@ -58,4 +58,5 @@ Map ids and move codes are for life once released: add at the end, never reuse o
 ## Tests
 Rules, without a page: `tests/run_engine.py`, `tests/run_second.py` (a second, separately written engine side by side), `tests/run_words.py`, `tests/run_ai.py`.
 On the page (need Playwright): `tests/e2e.py` devices together, `tests/layout.py` every screen at every device size,
-`tests/touch.py` fingers, mouse and keys, `tests/learn.py` the lessons, `tests/offline.py` no internet and updates.
+`tests/touch.py` fingers, mouse and keys, `tests/learn.py` the lessons, `tests/offline.py` no internet and updates,
+`tests/cards.py` the card for thousands of places (never over the map, buttons in view), `tests/grow.py` a page that widens while it starts, as in Safari held sideways.

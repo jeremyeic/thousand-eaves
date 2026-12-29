@@ -64,7 +64,7 @@ function askHTML(){
   return '';
 }
 const nextMap = () => { const L = Object.keys(E.MAPS); return L[(L.indexOf(S.map) + 1) % L.length]; };
-function ideasHTML(){ const L = ui.ideas; if (L === 'wait') return card('Looking at the valley…', ''); return `<div class="ideas"><div class="ih"><b>${L.length ? 'Some ideas' : 'No ideas just now'}</b><small>They only point. You decide.</small><button class="btn sq no" data-act="noideas" aria-label="Close">${ic('x')}</button></div>${L.map((o, i) => `<button class="idea" data-act="idea" data-i="${i}"><i>${i + 1}</i>${PIC.tile(+o.code[1], 0, 19)}<span>${o.why}</span></button>`).join('')}</div>`; }
+function ideasHTML(){ const L = ui.ideas; if (L === 'wait') return card('Looking at the valley…', ''); return `<div class="ideas"><div class="ih"><b>${L.length ? 'Some ideas' : 'No ideas just now'}</b><small>They only point. You decide.</small><button class="btn sq no" data-act="noideas" aria-label="Close">${ic('x')}</button></div>${L.map((o, i) => `<button class="idea" data-act="idea" data-i="${i}"><i>${i + 1}</i>${PIC.tile(+o.code[1], 0, 19)}<span>${o.why.replace(/ It also .*$/, '<u>$&</u>')}</span></button>`).join('')}</div>`; }
 function panelHTML(){
   if (gate()) return `<div class="gate" style="--h:${HUE[V.cur]}">${PIC.emblem(V.cur)}<p>Pass the device to <b>${nm(V.cur)}</b></p><button class="btn main" data-act="mine">I’m ${nm(V.cur)}</button></div>`;
   const les = G.lesson ? lessonHTML() : '', h = held(); if (ui.ideas && ui.idea < 0) return les + ideasHTML();
@@ -74,7 +74,7 @@ function panelHTML(){
 let panK = '', panT = 0; const early = () => performance.now() - panT < LOOK_MS;
 function drawPanel(){ put('panel', panelHTML()); const m = $('#panel .btn.main'), k = m ? JSON.stringify(m.dataset) : ''; if (k !== panK) { panK = k; panT = performance.now(); } tight(); }
 // A card with a lot to say is set smaller, so that it never lies over the map
-let mapEnd = 0; function tight(){ const c = $('#panel .pre'); if (!c || wide()) return; c.classList.remove('lng'); if (mapEnd && $('#hand').getBoundingClientRect().top - 7 - c.offsetHeight < mapEnd) c.classList.add('lng'); }
+let mapEnd = 0; function tight(){ const c = $('#panel .pre, #panel .less, #panel .ideas'); if (!c || wide()) return; const over = () => mapEnd && $('#hand').getBoundingClientRect().top - 7 - c.offsetHeight < mapEnd; c.classList.remove('lng', 'brief'); if (over()) c.classList.add('lng'); if (over()) c.classList.add('brief'); }
 
 // ---------- the hand ----------
 function handList(){ const w = me(), h = !gate() && handNow(); if (!h || !h.length || V.over) return null; const st = planS(); return h.map((kind, k) => ({kind, dir: ui.k === k ? ui.dir : BD().dirOnMap(0), sel: ui.k === k, can: !st || canAny(kind)})); }

@@ -10,6 +10,8 @@ site = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet
 URL = f'http://127.0.0.1:{site.server_address[1]}/index.html'; FAILS = []; SHOTS = os.environ.get('SHOTS'); PLAIN = os.environ.get('VIEW') != 'valley'; W, H = map(int, os.environ.get('SIZE', '402x874').split('x'))
 def check(n, ok, d=''): print(('ok   ' if ok else 'FAIL ') + n + ('' if ok else f'  {d}'), flush=True); ok or FAILS.append(n)
 STEP = "(()=>{const G=X.G;if(!G||!G.lesson)return null;const L=X.lessons.find(l=>l.id===G.lesson),t=L.steps[G.step];return {i:G.step,n:L.steps.length,want:!!t&&t.want!=null,by:t&&t.by,say:t&&t.say,done:!t,playing:X.playing,k:X.S.ask&&X.S.ask.k}})()"
+COVER = "(()=>{const c=document.querySelector('#panel .less,#panel .pre');if(!c||document.body.classList.contains('side'))return [0,0];const r=c.getBoundingClientRect(),b=Math.max(...[0,11,156,167].map(i=>{const q=X.board.at(i);return q.y+q.r})),h=document.querySelector('#hand').getBoundingClientRect();return [Math.round(b-r.top),Math.round(r.bottom-h.top)]})()"
+WORST = [0, '', 0]
 def lesson(p, ev, id, shot):
     ev(f"X.DO.lesson({{l:'{id}'}})"); p.wait_for_timeout(500); wrong = 0
     for turn in range(80):
@@ -19,7 +21,7 @@ def lesson(p, ev, id, shot):
             p.wait_for_timeout(100)
         else: check(f'{id}: the other player moves on', False, s); return
         if s['done']: break
-        p.wait_for_timeout(320); shot(f'{id}-{s["i"]:02d}'); txt = p.inner_text('#panel'); check(f'{id} {s["i"] + 1}/{s["n"]}: the words are on the page', s['say'].replace('’', "'")[:24] in txt.replace('’', "'"), (s['say'], txt)) if s['say'].replace('’', "'")[:24] not in txt.replace('’', "'") else None
+        p.wait_for_timeout(320); shot(f'{id}-{s["i"]:02d}'); cov = ev(COVER); WORST[2] += 1; WORST[:2] = [cov[0], f'{id} {s["i"] + 1}'] if cov[0] > WORST[0] else WORST[:2]; txt = p.inner_text('#panel'); check(f'{id} {s["i"] + 1}/{s["n"]}: the words are on the page', s['say'].replace('’', "'")[:24] in txt.replace('’', "'"), (s['say'], txt)) if s['say'].replace('’', "'")[:24] not in txt.replace('’', "'") else None
         if not s['want']: p.locator('#panel [data-act=lnext]').click(); continue
         codes = ev(f"(()=>{{const L=X.lessons.find(l=>l.id==='{id}'),t=L.steps[X.G.step];return [X.legal().filter(c=>X.lessons.ok(t,X.S,c)),X.legal().filter(c=>!X.lessons.ok(t,X.S,c))]}})()"); check(f'{id} {s["i"] + 1}: there is a move that fits', bool(codes[0]), s) if not codes[0] else None
         def do(c):
@@ -46,6 +48,7 @@ def lesson(p, ev, id, shot):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel='chrome', args=['--use-angle=metal']); c = b.new_context(viewport={'width': W, 'height': H}, has_touch=True, service_workers='block', reduced_motion='reduce'); c.add_init_script("if(!localStorage.getItem('eaves.prefs'))localStorage.setItem('eaves.prefs','{\"music\":false,\"fx\":false,\"fast\":true,\"simple\":%s}')" % ('true' if PLAIN else 'false'))
+        import layout as LA; LA.edges(c, {(402, 874): 'iphone', (874, 402): 'iphone-wide', (874, 292): 'iphone-tabs'}.get((W, H), ''))
         p = c.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.goto(URL); p.wait_for_timeout(600); ev = lambda x: p.evaluate('()=>{const X=window.__EA;return ' + x + '}')
         def shot(n):
             if SHOTS: os.makedirs(SHOTS, exist_ok=True); p.screenshot(path=f'{SHOTS}/{n}.png')
@@ -54,5 +57,5 @@ if __name__ == '__main__':
             if sys.argv[1:] and id not in sys.argv[1:]: continue
             try: lesson(p, ev, id, shot)
             except Exception as e: check(id + ' ran to the end', False, repr(e)[:500])
-        check('no errors', not errs, errs[:3]); check('a lesson never lands among the saved games', ev('Object.keys(X.games).length') == 0); b.close()
+        check(f'the words leave the map free at all {WORST[2]} steps', WORST[0] <= 5, WORST); check('no errors', not errs, errs[:3]); check('a lesson never lands among the saved games', ev('Object.keys(X.games).length') == 0); b.close()
     print('ALL GOOD' if not FAILS else f'{len(FAILS)} FAILED'); sys.exit(1 if FAILS else 0)
