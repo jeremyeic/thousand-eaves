@@ -4,7 +4,8 @@
   run_words.py quick      the same with a fifth of the games
   run_words.py read       the lessons, the guide and samples of everything else as plain text
   run_words.py find       a new late valley for the lesson "last", written into src/lessons.js. Needed when map a, the number of towers or a rule has changed
-  run_words.py shots [guide|lesson|deep|…]   pictures of tests/words.html in shots/ (needs Playwright: ../games-ios/.venv/bin/python)"""
+  run_words.py shots [guide|lesson|deep|…]   pictures of tests/words.html in shots/ (needs Playwright: ../games-ios/.venv/bin/python)
+  run_words.py play [lesson,lesson]   every lesson on the real page by touches alone, in Chrome; pictures in shots/lesson-*.png. EA_3D=1: with the 3D valley"""
 import functools, http.server, json, os, re, subprocess, sys, tempfile, threading
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
@@ -53,6 +54,65 @@ def shots(ONLY=''):
         b.close()
     print('pictures in', out, '· errors:', errs or 'none'); return 1 if errs else 0
 
+# Every lesson on the real page, in Chrome, with touches only: pick up the tile, touch a space, turn, Build, draw, Next. Before each building a wrong try: it has to be answered, and nothing may move.
+def play(ONLY=''):
+    from playwright.sync_api import sync_playwright
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    tmp = tempfile.mkdtemp(); subprocess.run([sys.executable, os.path.join(R, 'build.py')], env=dict(os.environ, EA_OUT=tmp, EA_DRAFT='1'), check=True, capture_output=True)
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=tmp)); threading.Thread(target=srv.serve_forever, daemon=True).start(); errs, out = [], os.path.join(R, 'shots'); os.makedirs(out, exist_ok=True)
+    flat = os.environ.get('EA_3D') != '1'                                                             # the simple view by default: the Mac draws 3D slowly without a screen
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel='chrome', headless=True); cx = b.new_context(viewport={'width': 393, 'height': 852}, has_touch=True, is_mobile=True, service_workers='block', reduced_motion='reduce', device_scale_factor=1.5)
+        cx.add_init_script("if(!localStorage.getItem('eaves.prefs')) localStorage.setItem('eaves.prefs','{\"fast\":true}');" + ("HTMLCanvasElement.prototype.getContext=(f=>function(k,...a){ return /webgl/.test(k)?null:f.call(this,k,...a); })(HTMLCanvasElement.prototype.getContext);" if flat else ''))
+        pg = cx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'WebGL' not in m.text and '404' not in m.text else None); pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html'); pg.wait_for_function('window.__EA')
+        ev = lambda x: pg.evaluate('()=>{const X=window.__EA,L=X.G&&X.lessons.find(l=>l.id===X.G.lesson),T=L&&L.steps[X.G.step];return ' + x + '}'); look = lambda x: '()=>{const X=window.__EA,L=X.G&&X.lessons.find(l=>l.id===X.G.lesson),T=L&&L.steps[X.G.step];return ' + x + '}'
+        def wait(x):
+            try: pg.wait_for_function(look(x), timeout=60000)
+            except Exception: pg.screenshot(path=os.path.join(out, 'lesson-stuck.png')); print('STUCK waiting for', x, ev('JSON.stringify({lesson:X.G&&X.G.lesson,step:X.G&&X.G.step,done:X.G&&X.G.finished,playing:X.playing,home:X.ui.home,sheet:X.ui.sheet,cur:X.S&&X.S.cur,ask:X.S&&X.S.ask})'), errs, flush=True); raise
+        def touch(i):
+            q = ev(f'X.board.at({i})'); e = pg.evaluate('([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.closest("button,.less,.pre,.bar")||{}).className||"":"nothing"}', [q['x'], q['y']])
+            if e: errs.append(f'space {i} is covered by {e}')
+            pg.touchscreen.tap(q['x'], q['y'])
+        def press(q): pg.wait_for_timeout(350); pg.locator(q).first.tap()                           # a button that has only just come up doesn't count yet
+        def tile(code):                                                                               # pick it up, touch the space of its first half, turn it until it lies as wanted
+            t = ev(f'X.E.dec("{code}")'); k = ev(f'X.S.hand.A.indexOf({t["kind"]})'); pg.locator(f'.hb[data-k="{k}"]').tap(); touch(t['a'])
+            for _ in range(9):
+                if ev('X.held()&&X.held().code') == code: return True
+                pg.locator('[data-act=turn]').first.tap()
+            return ev('X.held()&&X.held().code') == code
+        for l in ev('X.lessons.map(l=>l.id)'):
+            if ONLY and l not in ONLY.split(','): continue
+            ev('X.DO.learn()'); pg.locator(f'[data-act=lesson][data-l="{l}"]').first.tap(); n = ev('L.steps.length'); tries = 0
+            for i in range(n):
+                wait(f'X.G.finished||X.G.step>={i}&&!X.playing')
+                if ev(f'X.G.step>{i}'): continue
+                if ev('!!T.by'): wait(f'X.G.step>{i}'); continue
+                say = ev('T.say'); seen = pg.inner_text('.less')
+                if say not in seen.replace('\n', ' ') and say not in seen: errs.append(f'{l} {i + 1}: what to do isn’t on the page')
+                pg.wait_for_timeout(250); pg.screenshot(path=os.path.join(out, f'lesson-{l}-{i + 1}.png'))
+                if ev('T.want==null'): press('[data-act=lnext]'); continue
+                good, bad = ev('(()=>{const g=X.legal().filter(c=>X.lessons.ok(T,X.S,c)),b=X.legal().filter(c=>!g.includes(c)),m=c=>{const t=c[0]==="p"&&X.E.dec(c);return t?(T.mark.includes(t.a)?1:0)+(T.mark.includes(t.b)?1:0):0};g.sort((x,y)=>m(y)-m(x));return [g[0],b[b.length>>1]||null]})()')
+                if not good: errs.append(f'{l} {i + 1}: nothing to play'); break
+                if good[0] != 'p':
+                    pick = pg.locator(f'[data-act=pick][data-k="{good}"]')
+                    if pick.count(): pick.first.tap()
+                    press(f'[data-act=code][data-k="{good}"]'); wait(f'X.G.finished||X.G.step>{i}'); continue
+                if bad and bad[0] == 'p':
+                    v = ev('X.S.v')
+                    if tile(bad):
+                        press('[data-act=build]'); pg.wait_for_timeout(150); tries += 1
+                        if ev('X.S.v') != v or ev('X.G.step') != i or not pg.locator('.less .no').count(): errs.append(f'{l} {i + 1}: the wrong try {bad} wasn’t answered')
+                        elif tries == 1: pg.screenshot(path=os.path.join(out, f'lesson-{l}-{i + 1}-no.png'))
+                        pg.locator('[data-act=unpick]').first.tap()
+                if not tile(good): errs.append(f'{l} {i + 1}: {good} can’t be reached by touching'); break
+                press('[data-act=build]'); wait(f'X.G.finished||X.G.step>{i}')
+            wait('X.G.finished&&!X.playing'); pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(out, f'lesson-{l}-end.png'))
+            if ev('L.steps[L.steps.length-1].want!=null') and not pg.locator('.less .re').count(): errs.append(f'{l}: the last words are missing')
+            pg.wait_for_selector('.sheet.s-ldone', timeout=8000); print(f'{l}: {n} steps played by touch, {tries} wrong tries answered'); pg.locator('.sheet .x').tap(); ev('X.goHome()')
+        b.close()
+    import shutil; shutil.rmtree(tmp); print('errors:', errs or 'none'); return 1 if errs else 0
+
 mode = sys.argv[1] if sys.argv[1:] else ''
 if mode == 'find':
     p = run(FIND, f'const SECONDS={int(sys.argv[2]) if sys.argv[2:] else 50};\n'); m = re.search(r'FOUND (\{.*\})', p.stdout)
@@ -61,6 +121,7 @@ if mode == 'find':
     open(os.path.join(R, 'src/lessons.js'), 'w', encoding='utf-8').write(t); print('written into src/lessons.js'); sys.exit(0)
 if mode == 'read': sys.exit(run(READ).returncode)
 if mode == 'shots': sys.exit(shots(*sys.argv[2:3]))
+if mode == 'play': sys.exit(play(*sys.argv[2:3]))
 # the test takes audit() from the rules' own tests, and the engine's text: every kind of effect in it must have words
 fz = read('tests/fuzz.js'); audit = fz[fz.index('function audit('):]; audit = audit[:audit.index('\n}\n') + 3]
 w = read('tests/words_test.js')
