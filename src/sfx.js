@@ -152,7 +152,7 @@ const SFX = (() => {
     crowd: {takes: 3, make: h => done(crowd(1.5, h), {out: .3})},
     air: {takes: 2, make: h => around(4.6, a => { let x = 0, y = 0; for (let i = 0; i < a.length; i++){ const w = h() * 2 - 1; x += .06 * (w - x); y += .4 * (w - y); a[i] = x * 2.4 + y * .5; } })},
     // a stream over stones, some way off
-    brook: {takes: 1, make: h => around(4.2, a => { for (let i = 0; i < a.length; i++) a[i] = 0; puff(a, 0, {f: 700, q: .7, a: .01, h: 99, d: 1, g: .22}, h); let t = 0; while (t < a.length / SR){ const f = 380 + h() * h() * 1300, d = .02 + h() * .05; glide(a, t, d, [f, f * (1.1 + h() * .5)], .12 + h() * .2, {a: .004}); t += .006 + h() * .02; } low(a, 1900); })},
+    brook: {takes: 1, make: h => around(3.2, a => { for (let i = 0; i < a.length; i++) a[i] = 0; puff(a, 0, {f: 700, q: .7, a: .01, h: 99, d: 1, g: .22}, h); let t = 0; while (t < a.length / SR){ const f = 380 + h() * h() * 1300, d = .02 + h() * .05; glide(a, t, d, [f, f * (1.1 + h() * .5)], .12 + h() * .2, {a: .004}); t += .006 + h() * .02; } low(a, 1900); })},
     // the small lives of the valley, all invented
     bird: {takes: 7, make: (h, k) => { const a = blank(1.3), v = (h() - .5) * .04, S = [
       [[0, .16, [2300, 2750], .7], [.2, .12, [2750, 2500], .6], [.36, .3, [2050, 2150, 1850], .8]],
@@ -207,7 +207,7 @@ const SFX = (() => {
   const levelAt = (v, t) => { const P = v.env; if (t <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (t < P[i][0]){ const [a, x] = P[i - 1], [b, y] = P[i]; return x + (y - x) * (t - a) / (b - a); } return P[P.length - 1][1]; };
   const SNIP = .025;
   function end(v, t, tau){                                   // fades out from time t on (now or later) and ends
-    t = Math.max(t, v.K.c.currentTime); if (v.dead || t >= v.t1) return; const x = levelAt(v, t), g = v.G.gain; tau = tau || SNIP; v.t1 = t; v.env = v.env.filter(p => p[0] < t).concat([[t, x], [t + tau, 0]]);
+    t = Math.max(t, v.K.c.currentTime); if (v.dead || t >= v.t1) return; if (t <= v.t0 + .002) return void free(v); const x = levelAt(v, t), g = v.G.gain; tau = tau || SNIP; v.t1 = t; v.env = v.env.filter(p => p[0] < t).concat([[t, x], [t + tau, 0]]);
     try { g.cancelScheduledValues(t); g.setValueAtTime(x, t); g.linearRampToValueAtTime(0, t + tau); v.s.stop(t + tau + .004); } catch (_) {}
   }
   const strength = (v, t) => levelAt(v, t) * (v.loop ? 1.6 : Math.exp(-(t - v.t0) / (v.t2 - v.t0) * 5));      // about how much it would be missed
@@ -309,31 +309,31 @@ const SFX = (() => {
       D: [[0, 3, 2], [2, 2, 1], [3, 1, 2], [5, 2, 1], [6, 1, 5]], E: [[0, 5, 2], [2, 6, 1], [3, 8, 3], [6, 7, 1], [7, 6, 1], [8, 5, 4]], Z: [[0, 2, 2], [2, 1, 1], [3, -1, 2], [5, 1, 1], [6, 0, 6]]},
       forms: ['ABAZ', 'ABCZ', 'EDAZ', 'CB-Z', 'A-DZ', 'EBCZ'], chords: {a: [-5, -5, -2, 0, 1], b: [-8, -3, -1, 0, 2], c: [-9, -4, -1, 1, 2], d: [-7, -2, 0, 1, 3]}, prog: ['aabbccda', 'aaccbbda', 'bbaaddca', 'aaddccba', 'ccbbaada'],
       comp: [[[0, 0, 1], [2, 1, .7], [4, 2, .8]], [[0, 0, 1], [3, 2, .8], [5, 3, .6]], [[0, 0, .9], [1, 1, .5], [2, 2, .7], [3, 3, .8], [5, 2, .5]]], beat: [[[0, 'drum', .5]], []], lead: ['string', 'string', 'flute'], back: 'flute',
-      mix: {string: .34, flute: .2, lute: .2, bass: .2, pad: .07, drum: .13, stone: .11, bell: .1}, spark: ['bell', .3, 5, 9], dark: 2600, tex: {full: 3, thin: 2, duet: 2, still: 1}},
+      mix: {string: .34, flute: .2, lute: .2, bass: .15, pad: .07, drum: .13, stone: .11, bell: .1}, spark: ['bell', .3, 5, 9], dark: 2600, tex: {full: 3, thin: 2, duet: 2, still: 1}},
     dawn: {n: 10, st: .345, pace: 1, level: 1, tunes: {
       A: [[0, 0, 3], [3, 1, 1], [4, 3, 6], [12, 4, 1], [13, 3, 2], [15, 2, 4]], B: [[0, 3, 4], [4, 4, 1], [5, 5, 5], [11, 4, 2], [13, 3, 5]], C: [[2, 5, 3], [5, 6, 1], [6, 5, 2], [8, 3, 6], [15, 2, 1], [16, 3, 4]],
       D: [[0, 2, 2], [2, 1, 1], [3, 0, 6], [11, 1, 2], [13, 2, 1], [14, 1, 5]], E: [[0, 8, 4], [4, 7, 1], [5, 6, 2], [7, 5, 6], [15, 3, 4]], Z: [[0, 1, 3], [3, 2, 1], [4, 0, 9]]},
       forms: ['A-BZ', 'AD-Z', 'C-BZ', 'E-AZ', 'BD-Z', '-ACZ'], chords: {a: [-5, -5, -2, 0, 2], b: [-6, -3, -1, 0, 2], c: [-9, -4, -1, 1, 2], d: [-7, -2, 1, 3, 4]}, prog: ['aabbccaa', 'aaddbbaa', 'bbaaccda', 'ccaabbdd', 'aaccddba'],
       comp: [[[0, 1, .9], [.6, 2, .7], [1.2, 3, .8]], [[0, 0, .9], [5, 2, .6]], [[0, 0, .8], [2, 1, .6], [4, 2, .6], [7, 3, .6]]], beat: [[]], lead: ['flute', 'flute', 'string'], back: 'stone',
-      mix: {string: .31, flute: .25, lute: .2, bass: .17, pad: .085, drum: .1, stone: .17, bell: .09}, spark: ['stone', .75, 5, 10], dark: 2300, tex: {full: 2, thin: 3, duet: 2, still: 2}},
+      mix: {string: .31, flute: .25, lute: .2, bass: .13, pad: .08, drum: .1, stone: .17, bell: .09}, spark: ['stone', .75, 5, 10], dark: 2300, tex: {full: 2, thin: 3, duet: 2, still: 2}},
     day: {n: 8, st: .285, pace: 1, level: 1, tunes: {
       A: [[0, 0, 1], [1, 1, 2], [3, 3, 3], [6, 4, 1], [7, 3, 1], [8, 2, 3], [11, 1, 2], [13, 2, 3]], B: [[0, 3, 2], [2, 4, 1], [3, 5, 3], [6, 4, 2], [8, 3, 1], [9, 2, 2], [11, 1, 5]], C: [[0, 5, 1], [1, 6, 2], [3, 5, 1], [4, 4, 2], [6, 3, 2], [8, 4, 3], [11, 3, 5]],
       D: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 2, 3], [6, 1, 2], [8, 0, 3], [11, -1, 2], [13, 0, 3]], E: [[0, 6, 3], [3, 8, 3], [6, 7, 2], [8, 6, 1], [9, 5, 2], [11, 6, 5]], Z: [[0, 2, 2], [2, 3, 1], [3, 1, 3], [6, -1, 2], [8, 0, 7]]},
       forms: ['ABAZ', 'CDAZ', 'ABEZ', 'EC-Z', 'D-BZ', 'BCDZ'], chords: {a: [-8, -3, -1, 0, 2], b: [-5, -5, -2, 0, 1], c: [-9, -4, -1, 1, 2], d: [-7, -2, 0, 1, 3]}, prog: ['aaccbbda', 'abcdaaba', 'aabbccdb', 'ccaabbda', 'bbccaadb', 'ddaaccba'],
       comp: [[[0, 0, 1], [3, 1, .7], [6, 2, .8]], [[0, 0, 1], [2, 1, .5], [3, 2, .8], [6, 3, .7], [7, 2, .45]], [[0, 0, 1], [1, 2, .45], [3, 3, .8], [4, 2, .45], [6, 1, .7]], [[0, 0, .9], [3, 2, .8], [5, 1, .5], [6, 3, .6]]],
       beat: [[[0, 'drum', 1], [3, 'rim', .5], [6, 'drum', .6]], [[0, 'drum', 1], [3, 'rim', .45], [5, 'rim', .25], [6, 'rim', .5]], [[0, 'drum', .9], [3, 'clap', .35], [6, 'rim', .5], [7, 'rim', .3]]], lead: ['string', 'string', 'flute', 'lute'], back: 'flute',
-      mix: {string: .34, flute: .19, lute: .22, bass: .2, pad: .05, drum: .16, rim: .09, clap: .07, stone: .11, bell: .08}, spark: ['stone', .25, 5, 9], dark: 3200, tex: {full: 4, thin: 1, duet: 2, still: 2}},
+      mix: {string: .34, flute: .19, lute: .22, bass: .16, pad: .05, drum: .16, rim: .09, clap: .07, stone: .11, bell: .08}, spark: ['stone', .25, 5, 9], dark: 3200, tex: {full: 4, thin: 1, duet: 2, still: 2}},
     dusk: {n: 6, st: .375, pace: 1, level: 1, tunes: {
       A: [[0, 0, 2], [2, 1, 1], [3, 3, 3], [6, 4, 1], [7, 3, 1], [8, 2, 4]], B: [[0, 4, 2], [2, 3, 1], [3, 2, 3], [6, 1, 2], [8, 0, 4]], C: [[0, 5, 2], [2, 4, 1], [3, 3, 3], [6, 1, 1], [7, 2, 1], [8, 3, 4]],
       D: [[0, 3, 1], [1, 4, 2], [3, 6, 3], [6, 5, 2], [8, 4, 1], [9, 3, 3]], E: [[0, 1, 3], [3, 2, 1], [4, 1, 2], [6, -1, 3], [9, 0, 3]], Z: [[0, 2, 1], [1, 1, 2], [3, -1, 3], [6, 0, 6]]},
       forms: ['ABCZ', 'CEAZ', 'DB-Z', 'A-CZ', 'EDBZ', 'C-DZ'], chords: {a: [-7, -2, -1, 1, 3], b: [-5, -5, -2, 0, 2], c: [-6, -4, -3, -1, 1], d: [-8, -3, 0, 1, 2]}, prog: ['bbccddab', 'aabbccdb', 'bbaaccab', 'ccddaabb', 'aaccddab'],
       comp: [[[0, 0, 1], [2, 2, .7], [4, 1, .7]], [[0, 0, 1], [1, 1, .5], [2, 2, .7], [4, 3, .7]], [[0, 0, .9], [3, 3, .7], [4, 2, .5]]], beat: [[[0, 'drum', .9]], [[0, 'drum', .9], [4, 'rim', .4]], []], lead: ['lute', 'string', 'flute'], back: 'string', drop: -5,
-      mix: {string: .32, flute: .21, lute: .3, bass: .2, pad: .07, drum: .16, rim: .07, stone: .1, bell: .09}, spark: ['bell', .35, 3, 8], dark: 1900, tex: {full: 3, thin: 2, duet: 2, still: 2}},
+      mix: {string: .32, flute: .21, lute: .3, bass: .15, pad: .065, drum: .16, rim: .07, stone: .1, bell: .09}, spark: ['bell', .35, 3, 8], dark: 1900, tex: {full: 3, thin: 2, duet: 2, still: 2}},
     night: {n: 8, st: .41, pace: 1, level: 1, tunes: {
       A: [[0, 0, 3], [3, 1, 1], [4, 3, 6], [11, 4, 2], [13, 3, 3]], B: [[0, 5, 4], [4, 4, 2], [6, 3, 6]], C: [[2, 3, 2], [4, 2, 2], [6, 1, 6], [13, 0, 3]], D: [[0, 6, 3], [3, 5, 3], [8, 3, 4], [12, 2, 4]], E: [[0, -2, 4], [4, 0, 4], [8, 1, 7]], Z: [[0, 2, 3], [3, 1, 1], [4, 0, 10]]},
       forms: ['A-BZ', 'C-AZ', 'DE-Z', 'B-CZ', '-DAZ', 'E-CZ', 'BA-Z', '-EDZ'], chords: {a: [-5, -5, -2, 0, 1], b: [-9, -4, -2, -1, 1], c: [-8, -3, -1, 0, 2], d: [-6, -3, -1, 0, 2]}, prog: ['aabbccda', 'aaccbbaa', 'bbaaddca', 'ddbbccaa', 'ccaaddba'],
       comp: [[[0, 0, .9], [4, 2, .6]], [[0, 0, .8], [2, 1, .5], [4, 2, .6], [6, 3, .5]], [[0, 1, .7], [.5, 2, .6], [1, 3, .6]]], beat: [[]], lead: ['stone', 'string', 'stone', 'flute'], back: 'bell',
-      mix: {string: .3, flute: .17, lute: .21, bass: .19, pad: .09, drum: .1, stone: .29, bell: .1}, spark: ['bell', .4, 3, 8], dark: 1500, tex: {full: 2, thin: 3, duet: 2, still: 2}},
+      mix: {string: .3, flute: .17, lute: .21, bass: .13, pad: .07, drum: .1, stone: .4, bell: .11}, spark: ['bell', .4, 3, 8], dark: 1500, tex: {full: 2, thin: 3, duet: 2, still: 2}},
   };
   const SIDE = {string: -.14, flute: .22, lute: .3, bass: 0, pad: 0, drum: -.05, rim: .12, clap: -.25, stone: -.4, bell: .45};
   const vary = (T, R, h, much) => {                          // a tune comes back a little different each time
@@ -378,13 +378,13 @@ const SFX = (() => {
     S.clear = () => { todo = []; S.stop = -1; for (const v of S.mine) free(v); S.mine.clear(); for (const n of [out, wet, ...R.n]) try { n.disconnect(); } catch (_) {} };
     return S;
   }
-  const MUSIC = {home: .78, dawn: .97, day: .82, dusk: .79, night: 1.08};      // each part of the day's level, set from the measurements
+  const MUSIC = {home: .78, dawn: .97, day: .82, dusk: .79, night: 1.43};      // each part of the day's level, set from the measurements
 
   // ================= the air =================
   // Two beds that never stop (a breeze, a stream) and now and then something alive. wind, water: how strong; who: [what, how often, how loud]
   const AIR = {
     home: {wind: .7, wf: 620, water: .5, who: [['bird', 1, .5]], gap: [4, 11]}, dawn: {wind: .5, wf: 520, water: .85, who: [['bird', 1, .8]], gap: [1.6, 5.5]}, day: {wind: 1, wf: 760, water: .35, who: [['hum', 3, .5], ['bird', 1.6, .5]], gap: [2.5, 7]},
-    dusk: {wind: .55, wf: 480, water: .5, who: [['frog', 6, .75], ['bird', .7, .35], ['cricket', 1, .25]], gap: [1.2, 5]}, night: {wind: .35, wf: 400, water: .4, who: [['cricket', 7, .5], ['frog', .8, .3], ['owl', .8, .35], ['far', .9, .5]], gap: [2, 5]},
+    dusk: {wind: .55, wf: 480, water: .5, who: [['frog', 6, .75], ['bird', .7, .35], ['cricket', 1, .25]], gap: [1.2, 5]}, night: {wind: .5, wf: 430, water: .62, who: [['cricket', 7, .5], ['frog', .8, .3], ['owl', .8, .35], ['far', .9, .5]], gap: [2, 5]},
   }, AIRS = {wind: .062, water: .044, life: .1};
   function breeze(K, mood, t0, seed){
     const c = K.c, h = seeded(seed), R = (a, z) => a + h() * (z - a), A = {mood}, out = c.createGain(), beds = {}; let life = t0 + R(.5, 2.5), gust = t0; out.gain.value = 0; out.connect(K.air);
@@ -421,11 +421,11 @@ const SFX = (() => {
   function band(sharp){                                      // start, change or end music and air to match the word and the switches
     if (!K) return; const now = ctx.currentTime, want = musOn && !K.off ? mood : null, wind = fxOn && !K.off ? mood : null;
     if (!want){ turn = null; if (live){ drop(); old = live; live = null; old.cut(sharp ? .004 : .5); } else if (sharp && old) old.cut(.004); }
-    else if (!live){ live = scene(K, want, now + (old ? .5 : .06), .5, newSeed()); }
+    else if (!live){ if (made(want)) live = scene(K, want, now + (old ? .5 : .06), .5, newSeed()); }
     else if (turn ? turn.mood !== want : live.mood !== want) turn = {mood: want, t: turn ? turn.t : 0};
     if (!wind){ if (air){ const a = air; air = null; slide(a.out.gain, 0, now, sharp ? .005 : .5); setTimeout(safe(() => { if (!air) a.stop(); }), sharp ? 60 : 3500); } }
-    else if (!air){ for (const v of [...K.V.air]) free(v); air = breeze(K, wind, now + .03, newSeed()); air.level(1, now + .03, 1.2); } else if (air.mood !== wind) air.to(wind, now);
-    write(); const run = live || old || air; if (run && !timer) timer = setInterval(safe(() => { write(); if (!live && !old && !air && timer){ clearInterval(timer); timer = 0; } }), TICK);
+    else if (!air){ if (made('air')){ for (const v of [...K.V.air]) free(v); air = breeze(K, wind, now + .03, newSeed()); air.level(1, now + .03, 1.2); } } else if (air.mood !== wind) air.to(wind, now);
+    write(); if ((live || old || air) && !timer) timer = setInterval(safe(() => { write(); if (!live && !old && !air && timer){ clearInterval(timer); timer = 0; } }), TICK);
   }
   function wipe(){ if (live) live.clear(); if (old) old.clear(); live = old = turn = null; if (air) air.stop(); air = null; if (timer){ clearInterval(timer); timer = 0; } for (const g in K.V) for (const v of [...K.V[g]]) free(v); }
   function sync(){                                           // run or rest, whichever is called for now
@@ -451,12 +451,18 @@ const SFX = (() => {
   const heard = () => !!ctx && !K.off && fxOn && (ctx.state === 'running' || ms() - tried < 600);      // otherwise it wouldn't sound soon: drop it
   function play(name, o){
     if (!own(FX, name) || !heard()) return; o = tidy(name, o); const id = name + o.n + o.plant, now = ctx.currentTime + .004, wall = ms(); let t = now;
-    const C = calls[name] = (calls[name] || []).filter(x => wall - x < 260); if (C.length >= 5) return; C.push(wall);      // a hurry (WORLD.rush) may ask for many at once: five of a kind will do
+    const C = calls[name] = (calls[name] || []).filter(x => wall - x < 260), A = calls.all = (calls.all || []).filter(x => wall - x < 120); if (C.length >= 5 || A.length >= 8) return; C.push(wall); A.push(wall);      // a hurry (WORLD.rush) may ask for many at once: five of a kind will do, eight in all
     if (own(lastAt, id) && t - lastAt[id] < .045) t = lastAt[id] + .055; if (t - now > .3) return; lastAt[id] = t;      // two at the same moment would only be louder: the second a breath later
     effect(K, name, t, o);
   }
+  const needs = m => { const L = []; if (m === 'air') L.push(['air', 0], ['brook', 0]); else for (const n in MOOD[m].mix){ const B = BANK[n]; if (B.takes) for (let i = 0; i < B.takes; i++) L.push([n, i]); else for (const x of [].concat(B.at)) L.push([n, x]); } return L.filter(([n, k]) => !bank.has(keyOf(n, k))); };
+  let waiting = false;
+  function made(m){                                          // are the instruments for this ready? If not they are made next, and band() is called again
+    const L = needs(m); if (!L.length) return true; if (!list) list = every(); list = L.concat(list); waiting = true; if (busy) clearTimeout(busy); busy = 0; spare(); return false;
+  }
   function spare(){                                          // instruments not made yet, one at a time, with a breath between
-    if (busy) return; if (!list) list = every(); busy = setTimeout(() => { busy = 0; try { while (list.length){ const [n, k] = list.shift(); if (!bank.has(keyOf(n, k))){ raw(n, k); break; } } } catch (_) {} if (list.length) spare(); }, 45);
+    if (busy) return; if (!list) list = every(); busy = setTimeout(() => { busy = 0; try { while (list.length){ const [n, k] = list.shift(); if (!bank.has(keyOf(n, k))){ raw(n, k); break; } }
+      if (waiting && !(mood && (musOn && needs(mood).length || fxOn && needs('air').length))){ waiting = false; if (ctx && !K.off) band(); } } catch (_) {} if (list.length) spare(); }, waiting ? 7 : 45);
   }
   function hush(){ const g = K.ret.gain, t = ctx.currentTime; slide(g, 0, t, .004); g.setTargetAtTime(1, t + 1.7, .3); }      // the echo of what was just switched off goes too
   function hold(v){ v = !!v; if (v === held) return; held = v; if (!v) session('ambient'); sync(); }
