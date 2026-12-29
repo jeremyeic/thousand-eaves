@@ -249,7 +249,7 @@ const SFX = (() => {
     // roots let go of the ground, leaves shake
     lift(){ X('leaf', 0, {r: rnd(1.02, 1.16), g: .6, a: .03}); X('stem', 0, {r: rnd(.85, .95), g: .3, hold: .12}); X('wood', .02, {r: rnd(.86, .94), g: .34}); X('string', .07, {d: pick([3, 5]), g: .16, lp: 1800, room: 'mid'}); },
     turn(){ const s = pick([-1, 1]); X('leaf', 0, {r: rnd(1.02, 1.18), g: .5, a: .02, lp: 4200, hold: .2, z: .12, p: -.25 * s, p2: .25 * s}); X('wood', .05, {r: rnd(1.1, 1.2), g: .4}); },
-    snap(){ X('wood', 0, {r: rnd(.9, .98), g: .82, lp: 3600}); X('wood', .034, {r: rnd(1.2, 1.3), g: .24}); X('leaf', .015, {r: rnd(.98, 1.1), g: .34, hold: .16, z: .12, lp: 4600}); },
+    snap(){ X('wood', 0, {r: rnd(.9, .98), g: .76, lp: 3600}); X('wood', .034, {r: rnd(1.2, 1.3), g: .24}); X('leaf', .015, {r: rnd(.98, 1.1), g: .34, hold: .16, z: .12, lp: 4600}); },
     place(o){ const plant = o.plant, up = {1: [3, -2], 2: [4, -1], 3: [5, 0]}[plant];
       X('knock', 0, {r: rnd(.72, .8), g: .62, lp: 1500}); X('drum', 0, {r: rnd(1.02, 1.1), g: .34});
       if (plant === 1){ X('leaf', .03, {r: rnd(.86, .96), g: .8}); X('leaf', .16, {r: rnd(1, 1.1), g: .4, p: .3}); }
@@ -278,8 +278,8 @@ const SFX = (() => {
     next(){ X('air', 0, {a: .7, hold: .9, z: 1.5, g: .9, f: ['bandpass', .6, 260, 760, .9, 330, 1.4], p: -.4, p2: .4, room: 'mid'}); for (const [d, t] of [[-5, 0], [-2, .1], [1, .25]]) X('pad', t, {d, g: .3, a: .6, hold: 1.1, z: 1.3, room: 'mid'}); X('grand', .5, {d: -2, g: .26, room: 'far'}); [3, 5, 6].forEach((d, i) => X('stone', .72 + i * .17, {d, g: .15, room: 'far', p: (i - 1) * .5})); },
     // over/1: lanterns go up from every tower. over/0: well played, the evening is still beautiful
     over(o){
-      if (o.n){ for (let i = 0; i < 8; i++) X('string', i * .055, {d: -5 + i, g: .24, p: -.4 + i * .11, room: 'mid', hold: .4, z: .3}); X('drum', .44, {r: 1, g: .24}); X('grand', .46, {d: 0, g: .3, room: 'mid'}); [[.46, 5], [.82, 6], [1.18, 8], [1.6, 6], [1.84, 8], [2.1, 10]].forEach(([t, d], i) => { X('string', t, {d, g: .42, room: 'mid', p: i % 2 ? .15 : -.15}); if (i % 2 === 0 || i > 3) X('lute', t, {d: d - 5, g: .28, room: 'mid'}); });
-        X('bass', 1.18, {d: -7, g: .2}); X('bass', 2.1, {d: -5, g: .22}); X('drum', 2.1, {r: 1, g: .26}); X('pad', .5, {d: 0, g: .26, a: .4, hold: 2.4, z: 1.2, room: 'mid'}); X('pad', .6, {d: 3, g: .24, a: .5, hold: 2.3, z: 1.2, room: 'mid'}); X('bell', 2.12, {d: 8, g: .3, room: 'mid'}); [10, 13, 11, 15].forEach((d, i) => X('bell', 2.36 + i * .17, {d, g: .17 - i * .02, room: 'far', p: (i % 2 ? .5 : -.5)})); }
+      if (o.n){ for (let i = 0; i < 8; i++) X('string', i * .055, {d: -5 + i, g: .24, p: -.4 + i * .11, room: 'mid', hold: .4, z: .3}); X('drum', .44, {r: 1.05, g: .18}); X('grand', .46, {d: 0, g: .26, room: 'mid'}); [[.46, 5], [.82, 6], [1.18, 8], [1.6, 6], [1.84, 8], [2.1, 10]].forEach(([t, d], i) => { X('string', t, {d, g: .42, room: 'mid', p: i % 2 ? .15 : -.15}); if (i % 2 === 0 || i > 3) X('lute', t, {d: d - 5, g: .28, room: 'mid'}); });
+        X('bass', 1.18, {d: -7, g: .2}); X('bass', 2.1, {d: -5, g: .17}); X('drum', 2.1, {r: 1.05, g: .18}); X('pad', .5, {d: 0, g: .26, a: .4, hold: 2.4, z: 1.2, room: 'mid'}); X('pad', .6, {d: 3, g: .24, a: .5, hold: 2.3, z: 1.2, room: 'mid'}); X('bell', 2.12, {d: 8, g: .3, room: 'mid'}); [10, 13, 11, 15].forEach((d, i) => X('bell', 2.36 + i * .17, {d, g: .17 - i * .02, room: 'far', p: (i % 2 ? .5 : -.5)})); }
       else { X('pad', 0, {d: -2, g: .28, a: .4, hold: 2.4, z: 1.2, room: 'mid'}); X('pad', .1, {d: 0, g: .24, a: .5, hold: 2.3, z: 1.2, room: 'mid'}); [[0, 3], [.42, 2], [.84, 0], [1.4, 1], [1.72, 2], [2.1, 3]].forEach(([t, d], i) => X(i < 3 ? 'lute' : 'string', t, {d, g: .42, room: 'mid', p: i % 2 ? .12 : -.12})); X('bass', 0, {d: -7, g: .32}); X('bass', 1.05, {d: -8, g: .3}); X('bass', 2.1, {d: -5, g: .34}); X('flute', 2.14, {d: 5, g: .16, a: .12, hold: .8, z: .6, room: 'far', vib: [4.6, 14], bend: [-1, .1]}); X('bell', 2.5, {d: 10, g: .14, room: 'far'}); } },
     // somebody arrives: two taps on a clapper and a small tune at the door
     hello(){ X('clap', 0, {r: rnd(.86, .92), g: .4, lp: 3200}); X('clap', .12, {r: rnd(.94, 1), g: .3, lp: 3200}); [[.2, 3], [.31, 5], [.42, 6]].forEach(([t, d]) => X('string', t, {d, g: .42, room: 'mid'})); X('lute', .42, {d: 0, g: .4, room: 'mid'}); X('bell', .43, {d: 11, g: .1, room: 'far'}); },
@@ -478,7 +478,7 @@ const SFX = (() => {
   // for tests: 'tower/2@.5+music:day' -> what the speaker would get. opts {seed, v, pan, raw: before the limiter, key: the part of the day effects are tuned to, dry: no air}
   function render(what, seconds, o){
     const OC = W.OfflineAudioContext || W.webkitOfflineAudioContext, r = 44100, n = Math.ceil(num(seconds, 2, .05, 600) * r), lead = .3, z = Math.round(lead * r), stop = lead + n / r; o = o || {};      // the limiter needs a moment to settle
-    const none = () => { const a = new Float32Array(n); a.L = a.R = a; a.peak = 0; a.notes = []; return a; }, s0 = Math.floor(num(o.seed, 1, 0, 1e9)), was = dice;
+    const none = () => { const a = new Float32Array(n); a.L = a.R = a; a.peak = 0; a.notes = []; a.steals = []; return a; }, s0 = Math.floor(num(o.seed, 1, 0, 1e9)), was = dice;
     try {
       const c = new OC(2, n + z, r), k = kit(c, o.raw), L = [], shots = []; let kth = 0; k.log = []; k.mood = own(MOOD, o.key) ? o.key : null; dice = seeded(s0 + 77);
       for (const word of String(what).split('+')){ const [p, at] = word.split('@'), t = lead + num(at, 0, 0, 600), sd = s0 + kth++;
@@ -486,7 +486,7 @@ const SFX = (() => {
       for (const [p, t] of shots){ const [name, x] = p.split('/'); if (own(FX, name)) effect(k, name, t, tidy(name, {v: o.v, pan: o.pan, n: x, plant: x})); else if (p.startsWith('one:')){ const [w, m] = p.slice(4).split('/'); if (own(BANK, w)) voice(k, 'fx', k.fx, t, w, {m: +m, k: +m, g: .5, hold: num(o.hold, 1.5, .1, 9), a: raw(w, BANK[w].takes ? +m % BANK[w].takes : [].concat(BANK[w].at)[0]).loop ? .05 : 0, z: .2}); } }
       const fill = t => { const d = dice; dice = seeded(s0 + Math.round(t * 10)); try { for (const s of L) s.fill(0, Math.min(stop, t + 3)); } finally { dice = d; } };
       fill(0); if (L.length && c.suspend) for (let t = 2; t < stop; t += 2) quiet(c.suspend(t).then(() => { try { fill(t); } catch (_) {} c.resume(); })); else fill(stop);
-      return c.startRendering().then(b => { const A = b.getChannelData(0).slice(z), B = b.getChannelData(1).slice(z), a = new Float32Array(n); let pk = 0; for (let i = 0; i < n; i++){ a[i] = (A[i] + B[i]) / 2; pk = Math.max(pk, Math.abs(A[i]), Math.abs(B[i])); } a.L = A; a.R = B; a.peak = pk; a.notes = k.log.map(x => Object.assign(x, {t: x.t - lead})); return a; }, none);
+      return c.startRendering().then(b => { const A = b.getChannelData(0).slice(z), B = b.getChannelData(1).slice(z), a = new Float32Array(n); let pk = 0; for (let i = 0; i < n; i++){ a[i] = (A[i] + B[i]) / 2; pk = Math.max(pk, Math.abs(A[i]), Math.abs(B[i])); } a.L = A; a.R = B; a.peak = pk; for (const x of k.log) x.t -= lead; a.notes = k.log.filter(x => !x.steal); a.steals = k.log.filter(x => x.steal); return a; }, none);
     } catch (_) { X = null; return Promise.resolve(none()); } finally { dice = was; }
   }
   const sounding = (s, t) => { let n = 0; for (const v of s) if (v.t0 <= t && t < v.t1 + SNIP) n++; return n; };
