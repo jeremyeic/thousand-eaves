@@ -16,7 +16,9 @@ def page(b, url, size, q, d=2):
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text.replace('THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false','')[:900]) if m.type in ('error', 'warning') and '404' not in m.text and 'GPU stall' not in m.text else None)
     if 'frame=' not in q and size in FRAME: q += '&frame=' + FRAME[size][0]
     if 'strip=' not in q and size in FRAME: q += '&strip=' + FRAME[size][1]
-    pg.goto(url + '?' + q); pg.wait_for_function('self.READY', timeout=60000)
+    pg.goto(url + '?' + q)
+    try: pg.wait_for_function('self.READY', timeout=20000)
+    except Exception: sys.exit('the bench did not start: ' + ' | '.join(errs[:4]))
     if 'nowait' not in q: pg.evaluate('W._t.done()')
     return c, pg, errs
 if __name__ == '__main__':
