@@ -88,7 +88,7 @@ function legal(S){
   switch (S.ask.k) { case 'place': return places(S.map, S.b, h); case 'more': return [...places(S.map, S.b, h), 'n']; case 'end': return ['e']; case 'next': return ['w'];
     case 'draw': return [...(S.show || []).flatMap((k, i) => k == null ? [] : ['d' + i]), ...(S.deck.length ? ['d3'] : [])]; } return [];
 }
-const isLegal = (S, c) => { if (c[0] !== 'p') return legal(S).includes(c); if (S.over || S.ask.k !== 'place' && S.ask.k !== 'more') return false; const t = dec(c); return S.hand[S.cur].includes(t.kind) && enc(t.kind, t.a, t.dir) === c && !why(S, t.kind, t.a, t.dir); };
+const isLegal = (S, c) => { if (c[0] !== 'p') return legal(S).includes(c); if (!/^p[0-5][0-9a-z]{2}[0-3]$/.test(c) || S.over || S.ask.k !== 'place' && S.ask.k !== 'more') return false; const t = dec(c); return S.hand[S.cur].includes(t.kind) && enc(t.kind, t.a, t.dir) === c && !why(S, t.kind, t.a, t.dir); };
 function finish(S, win, cause){                                             // a map is over; with a long road the next one may follow
   const left = {}; for (const w of seatsOf(S)) { left[w] = S.b.left[idx(w)]; S.sum[w] += left[w]; } S.past.push({map: S.map, left, win});
   if (S.round + 1 < rounds(S.x)) { const L = seatsOf(S), from = idx(S.first), order = L.map((_, i) => L[(from + 1 + i) % S.n]), most = Math.max(...L.map(w => S.sum[w])), w = order.find(z => S.sum[z] === most); S.fx.push({k: 'over', win, why: cause, more: true}); S.on = S.cur = w; S.ask = {k: 'next', w}; return; }
