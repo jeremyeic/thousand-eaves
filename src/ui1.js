@@ -36,7 +36,7 @@ const legalNow = () => live() && !gate() ? E.legal(S).filter(c => !isTable() || 
 const mineNow = () => live() && !!S.ask && !gate(), v3 = () => !!(WD && ui.w3 && !prefs.simple), BD = () => v3() ? WD : FLAT;
 
 // ---------- what the board is told to show ----------
-const dayOf = st => { const full = E.TOWERS[st.n], low = Math.min(...st.b.left); return Math.max(0, Math.min(1, (full - low) / full)); };
+const dayOf = st => { return Math.max(0, Math.min(1, Math.max(...E.seatsOf(st).map(w => 1 - E.left(st, w) / E.start(st, w))))); };
 const gardensOf = st => { const o = new Map(); st.b.p.forEach((i, c) => { if (i < 0) return; let g = o.get(i); if (!g) { const q = st.b.pr[i]; o.set(i, g = {i, plant: q[0], w: q[1] < 0 ? null : E.SEATS[q[1]], towers: q[2], size: q[3], at: q[4], cells: []}); } g.cells.push(c); }); return [...o.values()]; };
 const model = st => ({map: st.map, gates: !!(st.x & E.X.GATES), c: st.b.c, gardens: gardensOf(st), v: st.b.v.map(o => o < 0 ? null : E.SEATS[o]), on: st.on, day: st.over ? 1 : dayOf(st), over: st.over ? st.over.win : null});
 const moodOf = st => { if (st.over) return 'night'; const d = dayOf(st); return d < .3 ? 'dawn' : d < .6 ? 'day' : d < .82 ? 'dusk' : 'night'; };

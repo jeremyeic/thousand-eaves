@@ -22,7 +22,7 @@ const news = (a,b) => a.deck.length!==b.deck.length||a.round!==b.round||a.rng!==
 function replay(G,upto){ let st=fresh(G); const n=upto==null?G.moves.length:upto; for(let i=0;i<n;i++) st=step(st,G.moves[i]); return st; }
 // ---- messages: one line each, at most 20 characters, except the internet-only snapshot S. Move numbers have two base-36 digits
 // (1295 at most): the shared SYNC block reads them that way. After the game's code: rules letter, map letter, players, options (one hex digit), host's seat
-const setOf = () => 'a', X1 = x => (x&15).toString(16);
+const setOf = () => 'a', X1 = x => (x&31).toString(32);
 const bots = G => Object.keys(G.bots||{}).sort().map(s => s+G.bots[s]).join('');
 const head5 = (G,seat) => setOf(G)+(G.map||'a')+(G.n||2)+X1(G.x)+seat;
 const msgN = G => 'N'+G.gid+head5(G,G.hostSeat)+cleanName(G.names[G.hostSeat]);                      // the invite
@@ -35,7 +35,7 @@ const msgL = (G,seat) => 'L'+G.gid+seat+cleanName(G.names[seat]);               
 const msgR = G => 'R'+G.gid+b36(Math.min(G.moves.length,1295),2)+rand3();                           // "I have this many moves"
 const msgS = G => 'S'+G.gid+head5(G,G.role==='local'?'L':G.hostSeat||'A')+'|'+(bots(G)||'-')+'|'+seatsN(G.n).map(s => cleanName(G.names[s])).join('|')+'|'+G.moves.join('.');
 const readBots = (t,n) => { const o={}; if(t&&t!=='-') for(const [,s,l] of t.matchAll(/([A-D])([0-2])/g)) if(E.SEATS.indexOf(s)<n) o[s]=+l; return o; };
-function head(rest){ const m=/^([a-z])([a-z])([2-9])([0-9a-f])([A-DL])/.exec(rest); if(!m) return null; const n=+m[3], x=parseInt(m[4],16), newer=!SETS.includes(m[1])||!E.MAPS[m[2]]||n>4; if(!newer&&m[5]!=='L'&&E.SEATS.indexOf(m[5])>=n) return null; return {set:m[1],map:m[2],n,x,hostSeat:m[5],newer}; }
+function head(rest){ const m=/^([a-z])([a-z])([2-9])([0-9a-v])([A-DL])/.exec(rest); if(!m) return null; const n=+m[3], x=parseInt(m[4],32), newer=!SETS.includes(m[1])||!E.MAPS[m[2]]||n>4; if(!newer&&m[5]!=='L'&&E.SEATS.indexOf(m[5])>=n) return null; return {set:m[1],map:m[2],n,x,hostSeat:m[5],newer}; }
 function parse(t){
   t=String(t||'').trim(); const type=t[0], gid=t.slice(1,6), rest=t.slice(6); if(!/^[0-9a-z]{5}$/.test(gid)) return null;
   if(type==='S'){

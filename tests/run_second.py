@@ -12,9 +12,29 @@ MUTANTS = [('great', 'atleast'), ('great', 'tie'), ('tieBelow', True), ('loneFor
            ('surplus', False), ('ownTower', True), ('greatCounts', 1), ('touches', True), ('tieFrees', True), ('tieTakes', True), ('absent', False), ('vilOrder', 'number'), ('backFirst', False)]
 
 
+# The hand-written scenes stand on fixed spaces, so they have a map of their own that never changes (Willow Reach as it was first drawn)
+SCENE_MAP = """MAPS_SRC.push(['z', 'Scenes', 'Only for tests.', `
+..A.......B.
+............
+.....CC....*
+D..........E
+....*.......
+......m.....
+.F........G.
+...g....i...
+............
+H...........
+.....*....II
+...J........
+.......K....
+.*........L.`]);"""
+
+
 def run(games, seed, mutant=None, part='all', show=1):
+    if part == 'all':
+        a, b = run(games, seed, mutant, 'games', show), run(games, seed, mutant, 'scenes', show); return a[0] and b[0], a[1] + b[1]
     head = f'const GAMES={games}, SEED={seed}, MUTANT={json.dumps(mutant)}, PART="{part}", SHOW={show};\n'
-    js = head + '\n'.join(open(os.path.join(R, f), encoding='utf-8').read() for f in FILES)
+    js = head + '\n'.join(open(os.path.join(R, f), encoding='utf-8').read() + ('\n' + SCENE_MAP if f == 'src/maps.js' and part == 'scenes' else '') for f in FILES)
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as t: t.write(js)
     p = subprocess.run([JSC, t.name], capture_output=True, text=True); os.unlink(t.name)
     return p.returncode == 0 and p.stdout.rstrip().endswith('all passed'), p.stdout + p.stderr

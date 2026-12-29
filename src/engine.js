@@ -1,7 +1,9 @@
 // ===== ENGINE: the rules of Thousand Eaves. DESIGN.md says them in words. No screen, no sound, no clock; every device gets the same result. =====
 const E = (() => {
 const W = 12, H = 14, N = W * H, SEATS = ['A', 'B', 'C', 'D'], PLANT = {m: 1, g: 2, i: 3}, KINDS = [[1, 1], [2, 2], [3, 3], [1, 2], [1, 3], [2, 3]], EACH = 12, HAND = 3, GREAT = 5;
-const X = {OPEN: 1, GATES: 2}, rounds = x => (x >> 2 & 3) + 1, TOWERS = {2: 24, 3: 19, 4: 15};
+const X = {OPEN: 1, GATES: 2, EVEN: 16}, rounds = x => (x >> 2 & 3) + 1, TOWERS = {2: 24, 3: 19, 4: 15};
+// The option "even start": how many towers fewer the first, second, third and fourth to play have to place. Measured: tests/run_balance.py
+const EVEN = {2: [0, 1], 3: [0, 1, 2], 4: [0, 0, 1, 1]}, start = (S, w) => TOWERS[S.n] - (S.x & X.EVEN ? EVEN[S.n][(idx(w) - idx(S.first) + S.n) % S.n] : 0);
 const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
 const NEAR = [...Array(N)].map((_, i) => { const x = i % W, y = i / W | 0, o = []; for (let d = 0; d < 4; d++) { const a = x + DX[d], b = y + DY[d]; if (a >= 0 && a < W && b >= 0 && b < H) o.push(b * W + a); } return o; });   // the spaces beside each space
 const step = (i, d) => { const x = i % W + DX[d], y = (i / W | 0) + DY[d]; return x < 0 || x >= W || y < 0 || y >= H ? -1 : y * W + x; };
@@ -73,13 +75,13 @@ function settle(map, b, w, kind, a, t, fx){
 // ---------- a game ----------
 const mapAt = S => { const L = Object.keys(MAPS); return L[(L.indexOf(S.map) + 1) % L.length]; };        // the long road goes on to the next letter
 function deal(S){
-  const m = MAPS[S.map], b = S.b = {c: Array(N).fill(0), p: Array(N).fill(-1), pr: [], v: m.vill.map(() => -1), left: seatsOf(S).map(() => TOWERS[S.n])};
+  const m = MAPS[S.map], b = S.b = {c: Array(N).fill(0), p: Array(N).fill(-1), pr: [], v: m.vill.map(() => -1), left: seatsOf(S).map(w => start(S, w))};
   for (const [i, plant] of m.starts) { b.c[i] = plant; b.p[i] = b.pr.length; b.pr.push([plant, -1, 0, 1, i]); }
   const d = S.deck = KINDS.flatMap((_, k) => Array(EACH).fill(k)); for (let i = d.length - 1; i > 0; i--) { const j = roll(S, i + 1); [d[i], d[j]] = [d[j], d[i]]; }
   S.hand = {}; for (const w of seatsOf(S)) S.hand[w] = d.splice(-HAND).sort(); S.show = S.x & X.OPEN ? d.splice(-3) : null; S.need = 0; S.twice = false;
 }
 function newGame({gid, n = 2, map = 'a', x = 0}){
-  if (!TOWERS[n] || !MAPS[map] || x < 0 || x > 15) throw new Error('no such game'); const S = {v: 0, n, map, x, rng: hash('eaves:' + gid), round: 0, sum: {}, past: [], fx: [], over: null, by: null}; for (const w of seatsOf(S)) S.sum[w] = 0;
+  if (!TOWERS[n] || !MAPS[map] || x < 0 || x > 31) throw new Error('no such game'); const S = {v: 0, n, map, x, rng: hash('eaves:' + gid), round: 0, sum: {}, past: [], fx: [], over: null, by: null}; for (const w of seatsOf(S)) S.sum[w] = 0;
   S.first = SEATS[roll(S, n)]; deal(S); S.on = S.cur = S.first; S.ask = {k: 'place', w: S.on}; return S;
 }
 const drawable = S => S.deck.length + (S.show ? S.show.filter(k => k != null).length : 0);
@@ -117,5 +119,5 @@ function apply(S0, code){
 // ---------- what others ask ----------
 function garden(S, at){ const i = S.b.p[at]; if (i == null || i < 0) return null; const q = S.b.pr[i], cells = []; S.b.p.forEach((k, c) => { if (k === i) cells.push(c); }); return {i, plant: q[0], w: q[1] < 0 ? null : SEATS[q[1]], towers: q[2], size: q[3], at: q[4], cells}; }
 const tally = (S, v) => { const o = {}; tallyB(S.map, S.b, v).forEach((n, i) => { o[SEATS[i]] = n; }); return o; }, villAt = (S, at) => MAPS[S.map].vill.findIndex(v => v.cells.includes(at)), left = (S, w) => S.b.left[idx(w)];
-return {W, H, N, SEATS, KINDS, EACH, HAND, GREAT, X, TOWERS, NEAR, MAPS, rounds, step, enc, dec, why, whyB, places, owner, touched, settle, copyB, tallyB, newGame, legal, isLegal, apply, garden, tally, villAt, left, seatsOf, idx, drawable, hash};
+return {W, H, N, SEATS, KINDS, EACH, HAND, GREAT, X, TOWERS, EVEN, start, NEAR, MAPS, rounds, step, enc, dec, why, whyB, places, owner, touched, settle, copyB, tallyB, newGame, legal, isLegal, apply, garden, tally, villAt, left, seatsOf, idx, drawable, hash};
 })();

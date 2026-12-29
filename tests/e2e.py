@@ -33,7 +33,7 @@ class Dev:
     def tap(s, q): s.p.locator(q).first.click(timeout=6000)
     def host(s, name, n=2, comp=(), x=0, road=1, m='a'):
         s.p.fill('#myname', name); s.tap('[data-act=via][data-v=internet]'); s.tap(f'[data-act=map][data-m="{m}"]')
-        for b in (1, 2):
+        for b in (1, 2, 16):
             if x & b: s.tap(f'[data-act=xp][data-b="{b}"]')
         if road > 1: s.tap(f'[data-act=road][data-n="{road}"]')
         s.tap(f'[data-act=n][data-n="{n}"]')
@@ -90,6 +90,9 @@ def t_four(b):
 def t_road(b):
     a, c, code, ok = pair(b, road=2, m='c'); check('two maps in a row', ok and a.ev('X.E.rounds(X.S.x)') == 2); first = a.ev('X.S.map'); play([a, c], "X.S.ask&&X.S.ask.k==='next'"); check('after the first map everybody is asked to go on', a.ev("X.S.ask&&X.S.ask.k==='next'") and settle(a, c), where(a, c)); t = Dev(b, 'Table'); t.table(code); t.wait('X.G&&X.G.table&&X.G.known'); settle(a, c, t)
     check('the table may go on to the next map', t.wait("X.canAct()&&X.legal().includes('w')"), t.ev('[X.S.ask,X.legal()]')); t.ev("X.act('w')"); check('and everybody follows', settle(a, c, t) and a.ev('X.S.round===1') and a.ev('X.S.map') != first, where(a, c, t)); play([a, c], watch=[t]); check('the road ends the same everywhere', same(a, c, t) and a.ev('!!X.S.over') and a.ev("X.S.over.why==='sum'&&X.S.past.length===2"), (where(a, c, t), a.ev('X.S.over')))
+def t_even(b):
+    a, c, code, ok = pair(b, x=16, road=2, m='d'); L = lambda d: d.ev("X.E.seatsOf(X.S).map(w=>X.E.left(X.S,w)+(w===X.S.first?'*':'')).sort().join()"); check('an even start: 24 towers for whoever begins, 23 for the other, on both devices', ok and settle(a, c) and L(a) == L(c) == '23,24*', (L(a), L(c)))
+    t = Dev(b, 'Table'); t.table(code); t.wait('X.G&&X.G.known'); check('a device that joins later knows it too', settle(a, c, t) and L(t) == '23,24*', L(t)); play([a, c], "X.S.round===1"); check('and it starts afresh on the next map', settle(a, c, t) and L(a) == L(c) == '23,24*', (L(a), L(c)))
 def t_table(b):
     a, c, code, _ = pair(b); settle(a, c); t = Dev(b, 'Table', size=(1194, 834)); t.table(code); check('the table joins with no seat', t.wait('X.G&&X.G.table&&X.G.known&&!X.G.mySeat')); play([a, c], 'X.G.moves.length>14', watch=[t]); check('the table never shows a tile from a hand', not t.spied(), t.spied()[:3])
     for _ in range(60):

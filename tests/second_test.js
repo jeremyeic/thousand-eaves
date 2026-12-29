@@ -32,6 +32,7 @@ function table(cfg) {
 }
 function begin(T, map, first) {
   T.B = TWO.fresh(map, T.n, T.cfg.towers && T.round === 0 ? T.cfg.towers : 0); T.map = map; T.first = first; T.on = first; T.phase = 'place'; T.need = 0; T.twice = false; T.over = null;
+  if (T.x & 16 && !(T.cfg.towers && T.round === 0)) { const less = [0, 0, [0, 1], [0, 1, 2], [0, 0, 1, 1]][T.n]; T.B.start = Array(T.n).fill(0).map((_, s) => T.B.start - less[(s - first + T.n) % T.n]); T.B.left = T.B.start.slice(); }      // an even start: later players have fewer to build
   T.vix = E.MAPS[map].vill.map(v => T.B.m.vill.findIndex(u => u.join() === [...v.cells].sort((x, y) => x - y).join()));
   must(T.S.hand && SEATS.slice(0, T.n).split('').every(w => T.S.hand[w].length === 3), 'three tiles each at the start');
   tiles(T); must(TWO.can(T.B, R, first, T.S.hand[seat(first)]), 'the first player can begin');
@@ -280,7 +281,7 @@ let positions = 0, scenes = 0, lates = 0, crosses = 0;
 // ----- scenes with the outcome written down by hand: the examples of the published sheet, in our own places, and the cases it leaves open -----
 const M = 1, G = 2, I = 3;
 function scene(name, o) {
-  scenes++; const T = table({ gid: 'scene', map: 'a', n: o.n || 2, x: 0, fed: 1 }); T.on = o.by || 0; const B = T.B, wrong = t => { bad++; print('SCENE ' + name + ': ' + t); };
+  scenes++; const T = table({ gid: 'scene', map: 'z', n: o.n || 2, x: 0, fed: 1 }); T.on = o.by || 0; const B = T.B, wrong = t => { bad++; print('SCENE ' + name + ': ' + t); };
   B.c.fill(0);                                                                  // scenes begin with an empty valley, without the first patches
   for (const [p, w, cells] of o.put) for (const q of cells) { B.c[q] = p; B.own[q] = w; }
   for (const k in o.vo || {}) B.vo[B.m.names.indexOf(k)] = o.vo[k];
@@ -339,7 +340,7 @@ function SCENES() {
 
 const TABLES = [];
 const ALL_WAYS = Object.keys(WAYS);
-for (let i = 0; i < 4; i++) for (const fed of [0, 1]) for (const x of [0, [1, 2, 3, 4, 8, 12, 7, 15][i * 2 + fed]]) TABLES.push({ fed, x });
+for (let i = 0; i < 4; i++) for (const fed of [0, 1]) for (const x of [0, [1, 2, 16, 20, 8, 12, 23, 31][i * 2 + fed]]) TABLES.push({ fed, x });
 function GO() {
   let g = 0; maps();
   for (let k = 0; k < GAMES * 40; k++) for (const m of MAPS_SRC) for (const n of [2, 3, 4]) { g++; built({ gid: 'two-b' + g, seed: SEED * 7919 + g, map: m[0], n, x: k % 5 ? 0 : 2, fed: 1, built: 1 }); if (bad && !SHOW) return; }

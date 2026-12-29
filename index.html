@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Thousand Eaves">
-<meta name="build" content="20261229-0710-bf065171">
+<meta name="build" content="20261229-0725-dd36477a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -141,7 +141,7 @@ J...K..L....
 .........~~.
 .M....*.~~~~
 .*.N......~~
-P...O..Q..R.
+O...P..Q..R.
 ..m...g...i.`],
 ['c', 'The Long River', 'Two banks, and only a few places to cross.', `
 ...A....~...
@@ -195,8 +195,8 @@ Q...^^.....R`],
 .....~~~....
 E...~~~~~..F
 ...~~...~~..
-...~..J..~..
-G..~~...~~.H
+...~..G..~..
+H..~~...~~.J
 .m..~~..~i..
 ............
 ....K..L....
@@ -207,7 +207,9 @@ Q....RR....S`]];
 // ===== ENGINE: the rules of Thousand Eaves. DESIGN.md says them in words. No screen, no sound, no clock; every device gets the same result. =====
 const E = (() => {
 const W = 12, H = 14, N = W * H, SEATS = ['A', 'B', 'C', 'D'], PLANT = {m: 1, g: 2, i: 3}, KINDS = [[1, 1], [2, 2], [3, 3], [1, 2], [1, 3], [2, 3]], EACH = 12, HAND = 3, GREAT = 5;
-const X = {OPEN: 1, GATES: 2}, rounds = x => (x >> 2 & 3) + 1, TOWERS = {2: 24, 3: 19, 4: 15};
+const X = {OPEN: 1, GATES: 2, EVEN: 16}, rounds = x => (x >> 2 & 3) + 1, TOWERS = {2: 24, 3: 19, 4: 15};
+// The option "even start": how many towers fewer the first, second, third and fourth to play have to place. Measured: tests/run_balance.py
+const EVEN = {2: [0, 1], 3: [0, 1, 2], 4: [0, 0, 1, 1]}, start = (S, w) => TOWERS[S.n] - (S.x & X.EVEN ? EVEN[S.n][(idx(w) - idx(S.first) + S.n) % S.n] : 0);
 const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
 const NEAR = [...Array(N)].map((_, i) => { const x = i % W, y = i / W | 0, o = []; for (let d = 0; d < 4; d++) { const a = x + DX[d], b = y + DY[d]; if (a >= 0 && a < W && b >= 0 && b < H) o.push(b * W + a); } return o; });   // the spaces beside each space
 const step = (i, d) => { const x = i % W + DX[d], y = (i / W | 0) + DY[d]; return x < 0 || x >= W || y < 0 || y >= H ? -1 : y * W + x; };
@@ -279,13 +281,13 @@ function settle(map, b, w, kind, a, t, fx){
 // ---------- a game ----------
 const mapAt = S => { const L = Object.keys(MAPS); return L[(L.indexOf(S.map) + 1) % L.length]; };        // the long road goes on to the next letter
 function deal(S){
-  const m = MAPS[S.map], b = S.b = {c: Array(N).fill(0), p: Array(N).fill(-1), pr: [], v: m.vill.map(() => -1), left: seatsOf(S).map(() => TOWERS[S.n])};
+  const m = MAPS[S.map], b = S.b = {c: Array(N).fill(0), p: Array(N).fill(-1), pr: [], v: m.vill.map(() => -1), left: seatsOf(S).map(w => start(S, w))};
   for (const [i, plant] of m.starts) { b.c[i] = plant; b.p[i] = b.pr.length; b.pr.push([plant, -1, 0, 1, i]); }
   const d = S.deck = KINDS.flatMap((_, k) => Array(EACH).fill(k)); for (let i = d.length - 1; i > 0; i--) { const j = roll(S, i + 1); [d[i], d[j]] = [d[j], d[i]]; }
   S.hand = {}; for (const w of seatsOf(S)) S.hand[w] = d.splice(-HAND).sort(); S.show = S.x & X.OPEN ? d.splice(-3) : null; S.need = 0; S.twice = false;
 }
 function newGame({gid, n = 2, map = 'a', x = 0}){
-  if (!TOWERS[n] || !MAPS[map] || x < 0 || x > 15) throw new Error('no such game'); const S = {v: 0, n, map, x, rng: hash('eaves:' + gid), round: 0, sum: {}, past: [], fx: [], over: null, by: null}; for (const w of seatsOf(S)) S.sum[w] = 0;
+  if (!TOWERS[n] || !MAPS[map] || x < 0 || x > 31) throw new Error('no such game'); const S = {v: 0, n, map, x, rng: hash('eaves:' + gid), round: 0, sum: {}, past: [], fx: [], over: null, by: null}; for (const w of seatsOf(S)) S.sum[w] = 0;
   S.first = SEATS[roll(S, n)]; deal(S); S.on = S.cur = S.first; S.ask = {k: 'place', w: S.on}; return S;
 }
 const drawable = S => S.deck.length + (S.show ? S.show.filter(k => k != null).length : 0);
@@ -323,7 +325,7 @@ function apply(S0, code){
 // ---------- what others ask ----------
 function garden(S, at){ const i = S.b.p[at]; if (i == null || i < 0) return null; const q = S.b.pr[i], cells = []; S.b.p.forEach((k, c) => { if (k === i) cells.push(c); }); return {i, plant: q[0], w: q[1] < 0 ? null : SEATS[q[1]], towers: q[2], size: q[3], at: q[4], cells}; }
 const tally = (S, v) => { const o = {}; tallyB(S.map, S.b, v).forEach((n, i) => { o[SEATS[i]] = n; }); return o; }, villAt = (S, at) => MAPS[S.map].vill.findIndex(v => v.cells.includes(at)), left = (S, w) => S.b.left[idx(w)];
-return {W, H, N, SEATS, KINDS, EACH, HAND, GREAT, X, TOWERS, NEAR, MAPS, rounds, step, enc, dec, why, whyB, places, owner, touched, settle, copyB, tallyB, newGame, legal, isLegal, apply, garden, tally, villAt, left, seatsOf, idx, drawable, hash};
+return {W, H, N, SEATS, KINDS, EACH, HAND, GREAT, X, TOWERS, EVEN, start, NEAR, MAPS, rounds, step, enc, dec, why, whyB, places, owner, touched, settle, copyB, tallyB, newGame, legal, isLegal, apply, garden, tally, villAt, left, seatsOf, idx, drawable, hash};
 })();
 
 /*@@ENGINE-END@@*/
@@ -352,7 +354,7 @@ const news = (a,b) => a.deck.length!==b.deck.length||a.round!==b.round||a.rng!==
 function replay(G,upto){ let st=fresh(G); const n=upto==null?G.moves.length:upto; for(let i=0;i<n;i++) st=step(st,G.moves[i]); return st; }
 // ---- messages: one line each, at most 20 characters, except the internet-only snapshot S. Move numbers have two base-36 digits
 // (1295 at most): the shared SYNC block reads them that way. After the game's code: rules letter, map letter, players, options (one hex digit), host's seat
-const setOf = () => 'a', X1 = x => (x&15).toString(16);
+const setOf = () => 'a', X1 = x => (x&31).toString(32);
 const bots = G => Object.keys(G.bots||{}).sort().map(s => s+G.bots[s]).join('');
 const head5 = (G,seat) => setOf(G)+(G.map||'a')+(G.n||2)+X1(G.x)+seat;
 const msgN = G => 'N'+G.gid+head5(G,G.hostSeat)+cleanName(G.names[G.hostSeat]);                      // the invite
@@ -365,7 +367,7 @@ const msgL = (G,seat) => 'L'+G.gid+seat+cleanName(G.names[seat]);               
 const msgR = G => 'R'+G.gid+b36(Math.min(G.moves.length,1295),2)+rand3();                           // "I have this many moves"
 const msgS = G => 'S'+G.gid+head5(G,G.role==='local'?'L':G.hostSeat||'A')+'|'+(bots(G)||'-')+'|'+seatsN(G.n).map(s => cleanName(G.names[s])).join('|')+'|'+G.moves.join('.');
 const readBots = (t,n) => { const o={}; if(t&&t!=='-') for(const [,s,l] of t.matchAll(/([A-D])([0-2])/g)) if(E.SEATS.indexOf(s)<n) o[s]=+l; return o; };
-function head(rest){ const m=/^([a-z])([a-z])([2-9])([0-9a-f])([A-DL])/.exec(rest); if(!m) return null; const n=+m[3], x=parseInt(m[4],16), newer=!SETS.includes(m[1])||!E.MAPS[m[2]]||n>4; if(!newer&&m[5]!=='L'&&E.SEATS.indexOf(m[5])>=n) return null; return {set:m[1],map:m[2],n,x,hostSeat:m[5],newer}; }
+function head(rest){ const m=/^([a-z])([a-z])([2-9])([0-9a-v])([A-DL])/.exec(rest); if(!m) return null; const n=+m[3], x=parseInt(m[4],32), newer=!SETS.includes(m[1])||!E.MAPS[m[2]]||n>4; if(!newer&&m[5]!=='L'&&E.SEATS.indexOf(m[5])>=n) return null; return {set:m[1],map:m[2],n,x,hostSeat:m[5],newer}; }
 function parse(t){
   t=String(t||'').trim(); const type=t[0], gid=t.slice(1,6), rest=t.slice(6); if(!/^[0-9a-z]{5}$/.test(gid)) return null;
   if(type==='S'){
@@ -3325,7 +3327,7 @@ function said(f, S, nm){
     case 'gate': return S.ask && S.ask.k === 'more' ? `The wind gate opens: ${P.n(w)} may place a second tile.` : `${N} ${v('cover')} a wind gate.`;
     case 'draw': return f.from < 3 ? `${N} ${v('take')} an open tile.` : `${N} ${v('draw')} a tile from the pile.`;
     case 'pass': return `${N} can’t place a tile and ${v('are', 'is')} passed over.`;
-    case 'next': return `The next map: ${E.MAPS[f.map].name}. Everybody has ${E.TOWERS[S.n]} towers again.`;
+    case 'next': return `The next map: ${E.MAPS[f.map].name}. Everybody ${S.x & E.X.EVEN ? 'starts afresh, and whoever plays later has fewer towers' : `has ${E.TOWERS[S.n]} towers again`}.`;
     case 'undo': return w ? `${N} ${v('take')} that back.` : 'That was taken back.';
     case 'over': { const last = f.why === 'last' || f.why === 'sum' && S.b && S.b.left.includes(0) ? E.seatsOf(S).find(z => E.left(S, z) <= 0) : null, head = last ? `${P.N(last)} ${P.v(last, 'place')} the last tower` : 'Nobody can place another tile';
       return f.more ? `${head}. This map is over.` : f.why === 'sum' ? `${head}. In all, ${wins(f.win, P).replace(/^You/, 'you')} with the fewest left over.` : f.why === 'last' ? `${head} and ${P.v(f.win[0], 'win')}.` : `${head}. ${wins(f.win, P)} with the fewest towers left.`; }
@@ -3453,6 +3455,9 @@ const SECTIONS = [
 
 ['gates', 'Option: wind gates', x => badge(x, x & E.X.GATES) + p(cap(word(GATES_)) + ' spaces of the map hold a wind gate. <b>Cover one, and you may place a second tile straight away.</b>', 'Your first tile is settled completely before you place the second.') + kids([{rows: ['.....', '.gg*.', '.....'], own: {A: [[1, 1]]}, size: 38, label: 'A wind gate beside your grain garden'}, 'A wind gate. It is meadow like any other space.'], [{rows: ['.....', '.gg*.', '.....'], own: {A: [[1, 1]]}, tile: ['g', 3, 1, 'g', 4, 1], size: 38, label: 'A tile covers the gate'}, 'Covered: now you may place another tile.'])
   + ul('It works once a turn. A second tile on another gate gives you nothing more.', 'You can leave the second tile.', `Afterwards you draw until you hold ${word(HAND)} again.`)],
+
+['even', 'Option: an even start', (x, n) => badge(x, x & E.X.EVEN) + p('Whoever goes first wins a little more often. <b>With this option, players who start later have fewer towers to build.</b>')
+  + `<table class="gt"><tr><th>To play</th>${['first', 'second', 'third', 'fourth'].map(t => `<td>${t}</td>`).join('')}</tr>${[2, 3, 4].map(k => `<tr><th>${cap(word(k))} players</th>${[0, 1, 2, 3].map(i => `<td${k === n ? ' class="at"' : ''}>${i < k ? TOWERS[k] - E.EVEN[k][i] : ''}</td>`).join('')}</tr>`).join('')}</table>` + p('Everything else stays the same. On the long road it is worked out afresh for every map.')],
 
 ['road', 'Option: the long road', (x, n) => badge(x, E.rounds(x || 0) > 1) + (x != null && E.rounds(x) > 1 ? p(`This game goes over ${word(E.rounds(x))} maps.`) : '') + p('You play two, three or four maps in a row, each with all your towers. The towers you have left over at the end of each map are added up. <b>The lowest total after the last map wins.</b> A tie is shared.', 'So a map you can’t win is still worth playing well: every tower you place counts.', 'Whoever has the most left over so far begins the next map.')],
 
@@ -3690,7 +3695,7 @@ const legalNow = () => live() && !gate() ? E.legal(S).filter(c => !isTable() || 
 const mineNow = () => live() && !!S.ask && !gate(), v3 = () => !!(WD && ui.w3 && !prefs.simple), BD = () => v3() ? WD : FLAT;
 
 // ---------- what the board is told to show ----------
-const dayOf = st => { const full = E.TOWERS[st.n], low = Math.min(...st.b.left); return Math.max(0, Math.min(1, (full - low) / full)); };
+const dayOf = st => { return Math.max(0, Math.min(1, Math.max(...E.seatsOf(st).map(w => 1 - E.left(st, w) / E.start(st, w))))); };
 const gardensOf = st => { const o = new Map(); st.b.p.forEach((i, c) => { if (i < 0) return; let g = o.get(i); if (!g) { const q = st.b.pr[i]; o.set(i, g = {i, plant: q[0], w: q[1] < 0 ? null : E.SEATS[q[1]], towers: q[2], size: q[3], at: q[4], cells: []}); } g.cells.push(c); }); return [...o.values()]; };
 const model = st => ({map: st.map, gates: !!(st.x & E.X.GATES), c: st.b.c, gardens: gardensOf(st), v: st.b.v.map(o => o < 0 ? null : E.SEATS[o]), on: st.on, day: st.over ? 1 : dayOf(st), over: st.over ? st.over.win : null});
 const moodOf = st => { if (st.over) return 'night'; const d = dayOf(st); return d < .3 ? 'dawn' : d < .6 ? 'day' : d < .82 ? 'dusk' : 'night'; };
@@ -3936,8 +3941,8 @@ let tagT = 0; const onValleyMove = () => { if (!tagT) tagT = requestAnimationFra
 
 // ===== UI 3: home, sheets, saved games, and what the buttons do =====
 const LV = typeof AI !== 'undefined' && AI.levels ? AI.levels : [['Gentle', 'Plays by feel'], ['Steady', 'Plans its turn'], ['Sharp', 'Thinks ahead']], lv = i => LV[i] || LV[1], BN = typeof AI !== 'undefined' && AI.names || ['Wren', 'Sorrel', 'Fen', 'Aster', 'Rowan', 'Tansy', 'Moss'];
-const OPTS = [[1, 'Open tiles', 'Three tiles lie face up. Take one of them, or an unknown one'], [2, 'Wind gates', 'Cover a gate and build a second tile straight away']];
-const roadOf = x => E.rounds(x), withRoad = (x, n) => x & 3 | (n - 1) << 2, mapPick = () => ui.map === '?' ? Object.keys(E.MAPS)[Math.random() * Object.keys(E.MAPS).length | 0] : ui.map;
+const OPTS = [[1, 'Open tiles', 'Three tiles lie face up. Take one of them, or an unknown one'], [2, 'Wind gates', 'Cover a gate and build a second tile straight away'], [16, 'Even start', 'Going first helps a little. With this, whoever plays later has fewer towers to build']];
+const roadOf = x => E.rounds(x), withRoad = (x, n) => x & 19 | (n - 1) << 2, mapPick = () => ui.map === '?' ? Object.keys(E.MAPS)[Math.random() * Object.keys(E.MAPS).length | 0] : ui.map;
 function homeHTML(){
   const list = Object.values(games).sort((a, b) => (b.updated || 0) - (a.updated || 0)), cur = list.find(g => !g.done && g.known), here = ui.via === 'here', snds = SND.available(), n = ui.via === 'sound' ? 2 : ui.n, pk = here ? prefs.seats : prefs.nseats, v = (k, t) => `<button data-act="via" data-v="${k}" class="${ui.via === k ? 'on' : ''}">${t}</button>`, kinds = [...Array(n)].map((_, i) => i === 0 ? 'p' : pk[i] || (here ? '1' : 'p')), fresh = !prefs.seen['l-' + LESSONS[0].id] && !list.length;
   const who = kinds.map((k, i) => i ? `<button class="who" data-act="kind" data-j="${i}" style="--h:${HUE[E.SEATS[i]]}">${PIC.emblem(E.SEATS[i])}<span><b>${k === 'p' ? here ? 'Someone here' : 'Someone else' : BN[i - 1]}</b><small>${k === 'p' ? here ? 'Shares this device' : 'Joins on their own device' : `Computer, ${lv(+k)[0].toLowerCase()}: ${lv(+k)[1].toLowerCase()}`}</small></span></button>` : `<div class="who" style="--h:${HUE.A}">${PIC.emblem('A')}<input id="myname" maxlength="8" value="${esc(myName)}" placeholder="Your name" autocomplete="off" aria-label="Your name"></div>`).join('');
@@ -4277,10 +4282,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || window.EA
 // The app opens a game from its own list of games in progress
 window.__openSaved = id => { const g = games[id]; if (!g || !g.known && g.role === 'local') return false; if (G && !ui.home) { if (G.gid === id) { closeSheet(); return true; } goHome(); } openGame(id); return true; };
 window.__EA = {lessons: LESSONS, redraw: () => { render(); }, get S(){ return S; }, get V(){ return V; }, get G(){ return G; }, get games(){ return games; }, get stack(){ return stack; }, get playing(){ return playing; }, ui, prefs, act, canAct, sees, tableMay, openGame, goHome, legal: legalNow, held, onText, NET, NEAR, SND, SYNC, P, E, DO, AI: typeof AI !== 'undefined' ? AI : null, get board(){ return BD(); }, whyNotBack}; window.NET = NET; window.NEAR = NEAR;
-{ const q = new URLSearchParams(location.search), code = v => /^[0-9a-z]{5}$/.test(v || ''), j = (q.get('j') || '').toLowerCase(), g = q.get('g') || '', s = q.get('s') || '', h = q.get('h') || '', n = +q.get('n'), m = q.get('m') || 'a', x = parseInt(q.get('x') || '0', 16), o = q.get('open') || ''; if (g || j || o) try { history.replaceState(null, '', location.pathname); } catch (_) {}
+{ const q = new URLSearchParams(location.search), code = v => /^[0-9a-z]{5}$/.test(v || ''), j = (q.get('j') || '').toLowerCase(), g = q.get('g') || '', s = q.get('s') || '', h = q.get('h') || '', n = +q.get('n'), m = q.get('m') || 'a', x = parseInt(q.get('x') || '0', 32), o = q.get('open') || ''; if (g || j || o) try { history.replaceState(null, '', location.pathname); } catch (_) {}
   tellApp();
   if (code(o) && games[o]) openGame(o);
-  else if (code(g) && /^[A-D]$/.test(s) && /^[A-D]$/.test(h) && n > 1 && n <= 4 && P.SETS.includes(q.get('v') || 'a') && E.MAPS[m] && x >= 0 && x < 16) { if (!games[g]) games[g] = makeGame({gid: g, n, map: m, x, role: s === h ? 'host' : 'join', hostSeat: h, mySeat: s, known: true, roster: {[h]: {nonce: HOST}, [s]: {nonce: HOST}}, net: {internet: true, sound: false}}); else if (games[g].role !== 'local') games[g].net.internet = true; openGame(g); }
+  else if (code(g) && /^[A-D]$/.test(s) && /^[A-D]$/.test(h) && n > 1 && n <= 4 && P.SETS.includes(q.get('v') || 'a') && E.MAPS[m] && x >= 0 && x < 32) { if (!games[g]) games[g] = makeGame({gid: g, n, map: m, x, role: s === h ? 'host' : 'join', hostSeat: h, mySeat: s, known: true, roster: {[h]: {nonce: HOST}, [s]: {nonce: HOST}}, net: {internet: true, sound: false}}); else if (games[g].role !== 'local') games[g].net.internet = true; openGame(g); }
   else if (code(j) || code(g)) { const c = code(j) ? j : g; if (games[c]) openGame(c); else { ui.jcode = c; render(); if (myName) joinCode(c); else { ui.sheet = {k: 'invited', c}; renderLayer(); } } }
   else { const c = LS.get('cur', null); if (c && games[c]) openGame(c); else { SX.music('home'); render(); } } }
 
