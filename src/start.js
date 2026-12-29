@@ -6,7 +6,10 @@ FLAT.init($('#flat'), {onMove: onValleyMove});
 if (WD) try { ui.w3 = WD.init($('#world'), {gfx: prefs.gfx, still: RM, onMove: () => { if (!ui.home) onValleyMove(); }}) !== false; if (ui.w3) { WD.home(0); if (prefs.simple) WD.pause(true); } } catch (e) { console.warn('no 3D valley here', e); ui.w3 = false; }
 listenBoard();
 const relay2 = () => { if (WD && ui.w3) try { WD.resize(); } catch (_) {} FLAT.resize(); fitK = ''; if (!ui.home && V) { last.hand = last.top = ''; render(); } else render(); };
-addEventListener('resize', relay2); addEventListener('sbox', relay2); document.addEventListener('visibilitychange', () => { if (WD && ui.w3) WD.pause(document.hidden || prefs.simple); });
+addEventListener('resize', relay2); addEventListener('sbox', relay2);
+// Safari on a phone held sideways lays out what is fixed to the screen between the phone's edges first and widens it a moment later. No 'resize' comes, and the page itself keeps its size: so an empty sheet, fixed like everything here, is watched
+if (self.ResizeObserver) { const f = document.createElement('i'); f.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); const k = () => f.offsetWidth + 'x' + f.offsetHeight; let was = k(); new ResizeObserver(() => { if (k() !== was) { was = k(); relay2(); } }).observe(f); }
+document.addEventListener('visibilitychange', () => { if (WD && ui.w3) WD.pause(document.hidden || prefs.simple); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitK = last.top = ''; if (!ui.home && V) render(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || window.EA_SW)) navigator.serviceWorker.register('sw.js').catch(NOP);
 // The app opens a game from its own list of games in progress

@@ -72,7 +72,9 @@ function panelHTML(){
 }
 // A button that has only just come up under the finger doesn't count yet: the second tap of a double tap on "Build" would draw a tile
 let panK = '', panT = 0; const early = () => performance.now() - panT < LOOK_MS;
-function drawPanel(){ put('panel', panelHTML()); const m = $('#panel .btn.main'), k = m ? JSON.stringify(m.dataset) : ''; if (k !== panK) { panK = k; panT = performance.now(); } }
+function drawPanel(){ put('panel', panelHTML()); const m = $('#panel .btn.main'), k = m ? JSON.stringify(m.dataset) : ''; if (k !== panK) { panK = k; panT = performance.now(); } tight(); }
+// A card with a lot to say is set smaller, so that it never lies over the map
+let mapEnd = 0; function tight(){ const c = $('#panel .pre'); if (!c || wide()) return; c.classList.remove('lng'); if (mapEnd && $('#hand').getBoundingClientRect().top - 7 - c.offsetHeight < mapEnd) c.classList.add('lng'); }
 
 // ---------- the hand ----------
 function handList(){ const w = me(), h = !gate() && handNow(); if (!h || !h.length || V.over) return null; const st = planS(); return h.map((kind, k) => ({kind, dir: ui.k === k ? ui.dir : BD().dirOnMap(0), sel: ui.k === k, can: !st || canAny(kind)})); }
@@ -84,7 +86,7 @@ function deckHTML(L){ if (isTable()) return ''; const id = mineNow() && (S.ask.k
 let handL = [];
 function render(){
   const b = document.body; b.className = (ui.home ? 'in-home' : 'in-game') + (isTable() ? ' table' : '') + (G && !G.known ? ' waiting' : '') + (NEAR.on ? ' app' : '') + (v3() ? ' v3' : ' plain') + (wide() ? ' side' : ' up') + (corner() ? ' corner' : '') + (G && G.lesson ? ' lesson' : '') + (G && V && !ui.home && gate() ? ' gated' : ''); if (ui.home) { put('home', homeHTML()); renderLayer(); return; }
-  if (!V) return; const L = handList(); handL = L || []; b.classList.toggle('nohand', !L); putTop(); drawPanel(); put('hand', deckHTML(L)); fitBoard(); syncBoard(); const B = BD(); try { B.hand(L); } catch (e) { console.warn('hand', e); } drawPlace(); drawTags(); renderLayer(); if (G.lesson) pointOut();
+  if (!V) return; const L = handList(); handL = L || []; b.classList.toggle('nohand', !L); putTop(); drawPanel(); put('hand', deckHTML(L)); fitBoard(); tight(); syncBoard(); const B = BD(); try { B.hand(L); } catch (e) { console.warn('hand', e); } drawPlace(); drawTags(); renderLayer(); if (G.lesson) pointOut();
 }
 // the held tile over the map, and every space that matters to what is being looked at
 function drawPlace(){ const B = BD(), h = held(), m = []; let g = null; if (playing) { B.marks([]); B.ghost(null); return; }
@@ -101,7 +103,7 @@ function lastPlace(){ for (let i = stack.length - 1; i >= Math.max(0, stack.leng
 // How much of the page the valley may use. Only sizes that don't change with the words count, so the view holds still.
 let fitK = ''; function fitBoard(){ const top = $('#top').getBoundingClientRect(), hand = $('#hand').getBoundingClientRect(), W = innerWidth, H = innerHeight, side = wide(), pan = $('#probe').offsetHeight || 130, c = window.__sbox || {}, cr = c.h ? c.r || 0 : 0, cl = c.h ? c.l || 0 : 0; let F;
   if (side) { const col = $('#g').getBoundingClientRect(), sl = parseFloat(getComputedStyle($('#g')).getPropertyValue('--sl')) || 0; F = {x: 6 + sl, y: 6, w: Math.max(120, col.left - 12 - sl), h: H - 12}; } else { const y = Math.round(top.bottom) + 2, by = y < c.h, x = 4 + (by ? cl : 0), w = W - 4 - x - (by ? cr : 0), h = Math.max(140, Math.round((isTable() ? H - 96 : hand.top - pan) - top.bottom) - 4); F = {x, y, w, h: isTable() ? h : Math.min(h, Math.round(w * E.H / E.W) + 8)}; }      // room to spare stays below the map, for the words
-  const sb = $('#slabs'), r = sb && handL.length ? sb.getBoundingClientRect() : null, F2 = r && r.width > 20 ? {x: r.left, y: r.top, w: r.width, h: r.height} : null, k = JSON.stringify([F, F2, v3()]); if (k === fitK) return; fitK = k; const was = BD().turned; BD().frame(F); BD().frame2(F2); if (was !== BD().turned) { if (ui.k != null && ui.s == null) ui.dir = BD().dirOnMap(0); } }
+  mapEnd = side ? 0 : F.y + F.h; const sb = $('#slabs'), r = sb && handL.length ? sb.getBoundingClientRect() : null, F2 = r && r.width > 20 ? {x: r.left, y: r.top, w: r.width, h: r.height} : null, k = JSON.stringify([F, F2, v3()]); if (k === fitK) return; fitK = k; const was = BD().turned; BD().frame(F); BD().frame2(F2); if (was !== BD().turned) { if (ui.k != null && ui.s == null) ui.dir = BD().dirOnMap(0); } }
 
 // ---------- labels that stay on their places while the view moves ----------
 let tagL = [];
@@ -114,6 +116,13 @@ function drawTags(){ const L = [], h = held(); if (!playing && V && !V.over) {
   tagL = L; put('tags', L.map(o => o.h).join('')); placeTags(); }
 // a garden's size stands on the planted space farthest from the tile in the hand, and never on the tower
 function farCell(g, h){ const L = g.cells.filter(c => c !== g.at); if (h.a == null) return L.pop(); const d = (c, s) => Math.abs(c % E.W - s % E.W) + Math.abs((c / E.W | 0) - (s / E.W | 0)), f = c => Math.min(d(c, h.a), d(c, h.b)); return L.sort((p, q) => f(q) - f(p))[0]; }
-function placeTags(){ const el = $('#tags'), B = BD(); if (!el || ui.home || !V) return; [...el.children].forEach((e, i) => { const o = tagL[i]; if (!o || o.at == null) { e.style.display = 'none'; return; } const p = o.k === 'arrow' || o.k === 'tal' ? B.top(o.at) : B.at(o.at); if (!p) { e.style.display = 'none'; return; } let x = p.x, y = p.y; const r = p.r || 16; if (o.k === 'turn') { const q = B.at(o.b) || p, R = q.x > p.x + 2 ? q : p, L = R === q ? p : q; x = R.x + r + 26; y = R.y; if (x > innerWidth - 24) { x = L.x - r - 26; y = L.y; } } if (o.k === 'arrow') y -= 30; if (o.k === 'tal') y -= 18; if (o.k === 'num') y += r * .35; x = Math.max(24, Math.min(innerWidth - 24, x)); y = Math.max(24, Math.min(innerHeight - 24, y)); e.style.display = ''; e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`; });
+// The turn button stands beside the tile, on the side where it hides the fewest gardens and villages: to the right if it can
+function turnAt(o, p, r){
+  const B = BD(), q = B.at(o.b) || p, by = f => f(q) > f(p) + 2 ? q : p, R = by(z => z.x), L = by(z => -z.x), D = by(z => z.y), U = by(z => -z.y), g = r + 26, card = $('.pre'), low = card ? card.getBoundingClientRect() : null, m = E.MAPS[V.map], near = [];
+  for (let c = 0; c < m.terrain.length; c++) if ((V.b.c[c] || m.terrain[c] === 'v') && [o.at, o.b].some(s => Math.abs(c % E.W - s % E.W) < 4 && Math.abs((c / E.W | 0) - (s / E.W | 0)) < 4)) { const z = B.at(c); if (z) near.push(z); }
+  const hides = ([x, y]) => (x < 24 || x > innerWidth - 24 || y < 24 || y > innerHeight - 24 || low && y + 23 > low.top && y - 23 < low.bottom && x + 23 > low.left && x - 23 < low.right ? 100 : 0) + near.filter(z => Math.hypot(z.x - x, z.y - y) < 23 + r * .9).length;
+  return [[R.x + g, R.y], [L.x - g, L.y], [D.x, D.y + g], [U.x, U.y - g]].map(c => [hides(c), c]).reduce((a, b) => b[0] < a[0] ? b : a)[1];
+}
+function placeTags(){ const el = $('#tags'), B = BD(); if (!el || ui.home || !V) return; [...el.children].forEach((e, i) => { const o = tagL[i]; if (!o || o.at == null) { e.style.display = 'none'; return; } const p = o.k === 'arrow' || o.k === 'tal' ? B.top(o.at) : B.at(o.at); if (!p) { e.style.display = 'none'; return; } let x = p.x, y = p.y; const r = p.r || 16; if (o.k === 'turn') [x, y] = turnAt(o, p, r); if (o.k === 'arrow') y -= 30; if (o.k === 'tal') y -= 18; if (o.k === 'num') y += r * .35; x = Math.max(24, Math.min(innerWidth - 24, x)); y = Math.max(24, Math.min(innerHeight - 24, y)); e.style.display = ''; e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`; });
   const sb = $('#slabs'); if (sb && handL.length) { const r = sb.getBoundingClientRect(), h = handL.map((o, k) => { const p = B.handAt(k); return p ? `<button class="hb ${o.sel ? 'sel' : ''}" data-act="tile" data-k="${k}" style="left:${Math.round(p.x - r.left)}px;top:${Math.round(p.y - r.top)}px" aria-label="${Cap(tileN(o.kind))}${o.sel ? ', in your hand' : ''}" aria-pressed="${o.sel}"></button>` : ''; }).join(''); if (sb.dataset.h !== h) { sb.dataset.h = h; sb.innerHTML = h; } } }
 let tagT = 0; const onValleyMove = () => { if (!tagT) tagT = requestAnimationFrame(() => { tagT = 0; placeTags(); }); };
