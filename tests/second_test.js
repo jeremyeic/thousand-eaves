@@ -107,7 +107,7 @@ function reasons(L) {
 }
 
 function play(T, code) {
-  const S = T.S, was = JSON.stringify(S), w = T.on, h = [...(S.hand[seat(w)] || [])]; T.codes.push(code); const ev = [];
+  const S = T.S, B0 = T.B, was = JSON.stringify(S), w = T.on, h = [...(S.hand[seat(w)] || [])]; T.codes.push(code); const ev = [];
   const N = E.apply(S, code); must(JSON.stringify(S) === was, 'the engine changed the state it was given'); must(N !== S, 'the engine gave the same object back');
   T.S = N; T.can = null; T.cut = false;
   if (code[0] === 'p') {
@@ -131,8 +131,11 @@ function play(T, code) {
     draw(T, ev);
   } else if (code === 'e') turn(T, ev);
   else if (code === 'w') { T.round++; let order = [], most = Math.max(...T.sum); for (let i = 1; i <= T.n; i++) order.push((T.first + i) % T.n); T.laid = []; if (T.sum.filter(k => k === most).length > 1) ev.push('road: a tie for who begins the next map'); ev.push('road: on to the next map'); must(!T.past.some(p => p.map === N.map) && E.MAPS[N.map], 'the next map is a new one'); begin(T, N.map, order.find(s => T.sum[s] === most)); }
-  check(T, code); T.ev.push(...ev); for (const e of ev) { const c = EV[T.built ? 'built' : T.fed ? 'fed' : 'natural']; c[e] = (c[e] || 0) + 1; }
+  check(T, code); T.ev.push(...ev); for (const e of ev) { if (e.startsWith('OPEN') && !EX[e]) EX[e] = example(T, code, S, B0); const c = EV[T.built ? 'built' : T.fed ? 'fed' : 'natural']; c[e] = (c[e] || 0) + 1; }
 }
+// the first position seen for each case the published rules leave open: spaces as plant (. empty) and owner (- nobody), before the move
+const EX = {};
+function example(T, code, S, B) { const rows = []; for (let y = 0; y < 14; y++) rows.push([...Array(12)].map((_, x) => { const q = y * 12 + x; return B.c[q] ? ' mgi'[B.c[q]] + (B.own[q] < 0 ? '-' : seat(B.own[q])) : B.m.land[q] ? '..' : E.MAPS[T.map].terrain[q] === 'v' ? '##' : '~~'; }).join(' ')); return { map: T.map, n: T.n, turn: S.on, move: code, hands: S.hand, pile: S.deck.length, left: B.left, villages: B.vo.map((w, i) => B.m.names[i] + (w < 0 ? '-' : seat(w))).join(' '), then: T.S.over ? { win: T.S.over.win, why: T.S.over.why, left: T.B.left } : { turn: T.S.on }, rows }; }
 const nothing = S => !S.deck.length && !(S.show || []).some(t => t !== null);
 function draw(T, ev) { if (T.need > 0 && !nothing(T.S)) { T.phase = 'draw'; return; } if (T.need > 0) { ev.push('draw: nothing left to draw'); if (T.S.ask && T.S.ask.k === 'end') { T.phase = 'end'; return; } } turn(T, ev); }
 function turn(T, ev) {
@@ -354,4 +357,5 @@ for (const f of FIRST) print('DIFFERS ' + JSON.stringify(f));
 print('games ' + finished + ', turns ' + turns + ', states compared ' + compared + ', sweeps of every kind and place ' + whySweeps + ' (' + whyAsked + ' questions), moves from built positions ' + positions + ', nearly full maps played out ' + lates + ', crossroads ' + crosses + ', scenes ' + scenes);
 const names = [...new Set([...Object.keys(EV.natural), ...Object.keys(EV.fed), ...Object.keys(EV.built)])].sort();
 if (SHOW) print(' natural     fed   built'); if (SHOW) for (const e of names) print(String(EV.natural[e] || 0).padStart(8) + String(EV.fed[e] || 0).padStart(8) + String(EV.built[e] || 0).padStart(8) + '  ' + e);
+if (SHOW) for (const e in EX) { const { rows, ...o } = EX[e]; print('EXAMPLE ' + e + '\n  ' + JSON.stringify(o) + '\n  ' + rows.join('\n  ')); }
 print(bad ? bad + ' DIFFERENCES' : 'all passed');
