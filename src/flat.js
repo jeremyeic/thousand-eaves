@@ -32,7 +32,7 @@ const FLAT = (() => {
   const on = () => el && !v3();
   const xy = i => { const c = i % NSW, r = i / NSW | 0; return turned ? [r, NSW - 1 - c] : [c, r]; }, px = i => { const [c, r] = xy(i); return [ox + c * sz, oy + r * sz]; };
   const dirOnPage = d => turned ? [3, 0, 1, 2][d] : d, dirOnMap = d => turned ? [1, 2, 3, 0][d] : d;
-  function fit(){ turned = F.w > F.h * 1.08; const c = turned ? NSH : NSW, r = turned ? NSW : NSH; sz = Math.max(8, Math.min((F.w - 6) / c, (F.h - 6) / r, 74)); ox = F.x + (F.w - c * sz) / 2; oy = F.y + (F.h - r * sz) / 2; }
+  function fit(){ const z = (c, r) => Math.min((F.w - 6) / c, (F.h - 6) / r); turned = z(NSH, NSW) > z(NSW, NSH) * 1.03; const c = turned ? NSH : NSW, r = turned ? NSW : NSH; sz = Math.max(8, Math.min((F.w - 6) / c, (F.h - 6) / r, 74)); ox = F.x + (F.w - c * sz) / 2; oy = F.y + (F.h - r * sz) / 2; }
   const use = (id, i, x = '') => { const [a, b] = px(i); return `<use href="#${id}" x="${a.toFixed(1)}" y="${b.toFixed(1)}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}" ${x}/>`; };
   const SIDES = [[1, 0, 1, 1], [0, 1, 1, 1], [0, 0, 0, 1], [0, 0, 1, 0]];          // on the page: right, down, left, up
   function outline(cells, col, w, x = ''){ const set = new Set(cells), d = []; for (const i of cells) for (let k = 0; k < 4; k++) { const j = E.step(i, k); if (j >= 0 && set.has(j)) continue; const [a, b] = px(i), s = SIDES[dirOnPage(k)]; d.push(`M${(a + s[0] * sz).toFixed(1)} ${(b + s[1] * sz).toFixed(1)}L${(a + s[2] * sz).toFixed(1)} ${(b + s[3] * sz).toFixed(1)}`); } return `<path d="${d.join('')}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none" ${x}/>`; }
