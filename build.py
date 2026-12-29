@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Build the standalone site from the files in src/ (GitHub Pages serves the repo root): index.html, sw.js, manifest, icons.
 The cache name in sw.js changes on every build so devices pick up new versions. Icons need Pillow.
-EA_DRAFT=1 builds even when a file is still missing. EA_SKIP=world.js,sfx.js leaves files out of a draft. EA_OUT=<folder> writes somewhere else."""
-import hashlib, json, os, re, time
+EA_DRAFT=1 builds even when a file is still missing. EA_SKIP=world.js,sfx.js leaves files out of a draft. EA_HEAD=models.js,world.js takes files as they were last committed (while somebody is still editing them). EA_OUT=<folder> writes somewhere else."""
+import hashlib, json, os, re, subprocess, time
 from PIL import Image
 ROOT = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('EA_OUT') or ROOT; S = lambda *p: os.path.join(ROOT, 'src', *p); O = lambda f: os.path.join(OUT, f); os.makedirs(OUT, exist_ok=True)
 src = open(S('eaves.src.html'), encoding='utf-8').read()
 for name in ('ENGINE', 'PROTO', 'NET', 'NEAR', 'SYNC', 'UI'): assert f'/*@@{name}-BEGIN@@*/' in src and f'/*@@{name}-END@@*/' in src, f'missing {name} markers'
 def include(m):
     if not os.path.exists(S(m.group(1))) or os.environ.get('EA_DRAFT') and m.group(1) in os.environ.get('EA_SKIP', '').split(','): assert os.environ.get('EA_DRAFT'), m.group(1) + ' is missing'; print('left out:', m.group(1)); return {'lessons.js': "const LESSONS = [{id: 'x', title: 'Draft', line: '', steps: [], broken: 'draft'}];", 'guide.js': "const GUIDE = {toc: [], html: () => ''};"}.get(m.group(1), '')
-    text = open(S(m.group(1)), encoding='utf-8').read(); assert '</script' not in text.lower(), m.group(1); return text
+    text = subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:src/' + m.group(1)], capture_output=True, text=True, check=True).stdout if m.group(1) in os.environ.get('EA_HEAD', '').split(',') else open(S(m.group(1)), encoding='utf-8').read(); assert '</script' not in text.lower(), m.group(1); return text
 src = re.sub(r'/\*@@INCLUDE ([\w.-]+)@@\*/', include, src)
 three = open(S('vendor', 'three.module.min.js'), encoding='utf-8').read()          # a module: turn its export list into one global
 m = re.search(r'export\{([^}]*)\};?\s*$', three); names = [n.strip().split(' as ') for n in m.group(1).split(',') if n.strip()]

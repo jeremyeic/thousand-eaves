@@ -22,14 +22,14 @@ function lessonHTML(){
 }
 const askButtons = () => { const L = legalNow().filter(c => c[0] !== 'p'); return L.length === 1 ? `<div class="yn">${btn('code', {d: 'Draw a tile', e: 'End your turn', n: 'No second tile', w: 'On to the next map'}[L[0][0]], '', 'main', `data-k="${L[0]}"`)}</div>` : S.ask.k === 'draw' && S.show ? openRow(true) + (ui.pre ? `<div class="yn">${btn('code', ui.pre === 'd3' ? 'Take an unknown one' : `Take ${tileN(S.show[+ui.pre[1]])}`, '', 'main', `data-k="${ui.pre}"`)}</div>` : '') : ''; };
 // Where the hint points besides the map: the tile to pick up, as long as none is held
-function pointOut(){ $$('.point').forEach(e => e.classList.remove('point')); const t = lessonWaits() ? stepNow() : null; if (!t || t.want == null || ui.k != null || !S.ask || S.ask.k !== 'place' && S.ask.k !== 'more') return; const h = S.hand.A, good = h.findIndex(k => E.places(S.map, S.b, [k]).some(c => LESSONS.ok(t, S, c))); const e = $$('.hb')[good]; if (e) e.classList.add('point'); }
+function pointOut(){ $$('.point').forEach(e => e.classList.remove('point')); const t = lessonWaits() ? stepNow() : null; if (!t || t.want == null || t.hint && t.hint.tries < t.hint.after || ui.k != null || !S.ask || S.ask.k !== 'place' && S.ask.k !== 'more') return; const h = S.hand.A, good = h.findIndex(k => E.places(S.map, S.b, [k]).some(c => LESSONS.ok(t, S, c))); const e = $$('.hb')[good]; if (e) e.classList.add('point'); }
 const ARROW = '<svg viewBox="0 0 34 40" aria-hidden="true"><path d="M17 38L3 20h8V3h12v17h8z" fill="#ffd97a" stroke="#2c1c06" stroke-width="2.500" stroke-linejoin="round"/></svg>';
 
 // ---------- the sheets ----------
-const lessonRow = (L, i) => `<button class="btn lrow" data-act="lesson" data-l="${L.id}"><span><b>${i + 1}. ${L.title}</b><small>${L.line}</small></span>${prefs.seen['l-' + L.id] ? '<em>Done</em>' : ''}</button>`;
+const lessonRow = (L, i, x = '') => `<button class="btn lrow ${x}" data-act="lesson" data-l="${L.id}"><span><b>${i + 1}. ${L.title}</b><small>${L.line}</small></span>${prefs.seen['l-' + L.id] ? '<em>Done</em>' : ''}</button>`;
 Object.assign(SHEET, {
   learn: () => `<h2>Learn to play</h2><p>Each lesson is a short piece of a real game. The words point, and you make every move.</p><div class="stack">${LESSONS.map((L, i) => L.broken ? '' : lessonRow(L, i)).join('')}</div><div class="stack">${btn('guide', 'The full guide')}</div>`,
-  ldone: s => { const i = LESSONS.findIndex(l => l.id === s.l), nx = LESSONS[i + 1]; return `<h2>${nx ? 'Lesson finished' : 'You know the valley'}</h2><p>${nx ? 'Carry on, or start a game of your own.' : 'That was the last lesson. The guide has the rest whenever you want it.'}</p><div class="stack">${nx && !nx.broken ? lessonRow(nx, i + 1) : ''}${btn('lhome', 'Start a game', '', nx ? '' : 'main')}</div>`; },
+  ldone: s => { const i = LESSONS.findIndex(l => l.id === s.l), nx = LESSONS[i + 1]; return `<h2>${nx ? 'Lesson finished' : 'You know the valley'}</h2><p>${nx ? 'Carry on, or start a game of your own.' : 'That was the last lesson. The guide has the rest whenever you want it.'}</p><div class="stack">${nx && !nx.broken ? lessonRow(nx, i + 1, 'main') : ''}${btn('lhome', 'Start a game', '', nx ? '' : 'main')}</div>`; },
   guide: () => `<h2>How to play</h2><nav class="toc" aria-label="Chapters">${GUIDE.toc.map(([id, t]) => `<button data-act="gto" data-g="g-${id}">${t}</button>`).join('')}</nav><div class="guide">${GUIDE.html(G && !G.lesson ? {x: G.x, n: G.n} : {n: ui.n})}</div>`
 });
 Object.assign(DO, {

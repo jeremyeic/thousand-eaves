@@ -1,5 +1,5 @@
 // Random games on every map, seat count and mix of options. After every move the whole land is worked out again from nothing, a second way, and compared.
-const IDS = Object.keys(E.MAPS); let games = 0, moves = 0, ends = {}, r = 12345; const rnd = n => (r = (r * 1103515245 + 12345) & 0x7fffffff) % n;
+const IDS = Object.keys(E.MAPS); let games = 0, moves = 0, ends = {}, r = 12345; const rnd = n => { r = Math.imul(r ^ r >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; let t = r ^ r >>> 12; t = Math.imul(t, 0x297a2d39); return ((t ^ t >>> 15) >>> 0) % n; };      // all bits vary (a plain multiplication loses the low ones)
 for (const id of IDS) { const m = E.MAPS[id]; eq(id + ': three starting patches, one of each', m.starts.map(z => z[1]).sort(), [1, 2, 3]); eq(id + ': four gates', m.gates.length, 4); ok(id + ': villages are one or two spaces, side by side', m.vill.every(v => v.cells.length === 1 || v.cells.length === 2 && E.NEAR[v.cells[0]].includes(v.cells[1]))); ok(id + ': every village can be reached', m.vill.every(v => v.near.length > 1), m.vill.filter(v => v.near.length < 2));
   const seen = new Set([m.starts[0][0]]), q = [...seen]; while (q.length) for (const k of E.NEAR[q.pop()]) if (m.open[k] && !seen.has(k)) { seen.add(k); q.push(k); } eq(id + ': all meadow hangs together', seen.size, m.open.filter(Boolean).length); }
 function audit(S, prev, code){
