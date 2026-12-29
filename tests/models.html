@@ -9,10 +9,10 @@ const sh = document.createElement('script'); sh.textContent = 'self.M=MODELS'; d
 const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) ? +q.get(k) : d, lerp = (a, b, t) => a + (b - a) * t, RAD = Math.PI / 180;
 // the world's light and tones (copied from src/world.js, HOURS and TONES), so colours here are the colours in the game
 const HOURS = [
-  {t: 0, sun: ['#ffc391', 3.7], pos: [-.80, .50, -.40], sky: ['#a4c0ee', 1.75], gnd: ['#5a6654', 1.0], exp: 1.0, night: .3, far: '#a9c3e0'},
+  {t: 0, sun: ['#ffcfa0', 4.6], pos: [-.74, .62, -.34], sky: ['#b4caf0', 2.5], gnd: ['#6a7660', 1.3], exp: 1.06, night: .22, far: '#a9c3e0'},
   {t: .28, sun: ['#fff0d2', 4.5], pos: [-.50, .80, -.44], sky: ['#9ccbf6', 1.75], gnd: ['#66743e', 1.1], exp: 1.0, night: 0, far: '#aed4ee'},
   {t: .58, sun: ['#ffdc9c', 4.5], pos: [.42, .70, -.48], sky: ['#a6bfe8', 1.6], gnd: ['#72643c', 1.1], exp: 1.0, night: .1, far: '#b4c6e2'},
-  {t: .82, sun: ['#ff9c5a', 4.3], pos: [.78, .46, -.40], sky: ['#9f98d4', 1.55], gnd: ['#66485a', 1.0], exp: 1.02, night: .62, far: '#a78fbe'},
+  {t: .82, sun: ['#ffa564', 5.4], pos: [.74, .56, -.36], sky: ['#b4a6e0', 2.1], gnd: ['#7a5668', 1.3], exp: 1.06, night: .55, far: '#a78fbe'},
   {t: 1, sun: ['#a9c4ff', 2.0], pos: [-.42, .80, -.42], sky: ['#5674bc', 1.45], gnd: ['#2c3658', .9], exp: 1.08, night: 1, far: '#263c68'}];
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\([^}]*\}/, `vec3 CustomToneMapping( vec3 c ) { c *= toneMappingExposure * .86; c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); float g = dot(c, vec3(.27, .60, .13)); return clamp(mix(vec3(g), c, 1.10), 0., 1.); }`);
 const cv = document.getElementById('c'), gl = new T.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'}); gl.outputColorSpace = T.SRGBColorSpace; gl.toneMapping = T.CustomToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.setPixelRatio(devicePixelRatio); gl.info.autoReset = false;
