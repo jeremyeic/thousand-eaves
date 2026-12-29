@@ -3,7 +3,7 @@
 // of a kind with one instanced mesh and follows them by itself. So sixty towers are a handful of draw calls. See notes/models.md for how to call it all.
 const MODELS = (() => {
 'use strict';
-let T = null, Q = 1, OPT = {}, MAT = null, ATLAS = null, Thing = null;
+let T = null, Q = 1, GEN = 0, OPT = {}, MAT = null, ATLAS = null, Thing = null;
 const HOUSE = {
   A: {roof: '#2fb894', trim: '#e8f0b4', wall: '#f3e2c4', glow: '#8dffc9'},
   B: {roof: '#b765d6', trim: '#f0dcff', wall: '#f2dfe6', glow: '#e6a0ff'},
@@ -238,13 +238,16 @@ function patchMat(m, name, plant) {
 // ===== the crowd: one instanced mesh per kind of thing and scene; handles only say where and how =====
 const KINDS = {};                 // name -> {make: () => geometry, mat, cast, receive, order, geo}
 const kind = (name, make, o = {}) => { KINDS[name] = {name, make, mat: 'solid', cast: true, receive: true, order: 0, ...o}; return name; };
-const geoOf = k => k.geo || (k.geo = (g => g.isBufferGeometry ? g : g.done())(k.make()));
+// k.part(material, move, triangle, how level it lies): does this triangle matter for the shadow? Those go first, and the shadow pass draws only them.
+const sorted = (g, k) => { if (!k.part) return g; const I = g.index.array, U = g.attributes.aU, X = g.attributes.aX, N = g.attributes.normal, a = [], b = []; for (let i = 0; i < I.length; i += 3) (k.part(Math.round(U.getZ(I[i])), Math.round(X.getX(I[i])), i / 3, Math.abs(N.getY(I[i]))) ? a : b).push(I[i], I[i + 1], I[i + 2]); g.setIndex(a.concat(b)); g.userData.part = a.length; return g; };
+const geoOf = k => k.geo || (k.geo = sorted((g => g.isBufferGeometry ? g : g.done())(k.make()), k));
 const share = g => { const s = new T.BufferGeometry(); for (const n in g.attributes) s.setAttribute(n, g.attributes[n]); s.setIndex(g.index); s.boundingSphere = g.boundingSphere; s.boundingBox = g.boundingBox; return s; };
 const inst = (n, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(T.DynamicDrawUsage); return a; };
 function instanced(k, cap) {      // an InstancedMesh with room for cap things and our two own numbers-of-four each
-  const g = share(geoOf(k)); g.setAttribute('aI', inst(cap, 4)); g.setAttribute('aT', inst(cap, 4)); const m = new T.InstancedMesh(g, MAT[k.mat], cap); m.name = 'eaves ' + k.name; m.frustumCulled = false; m.castShadow = k.cast && OPT.shadows !== false; m.receiveShadow = k.receive; m.renderOrder = k.order; m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const g = share(geoOf(k)); g.setAttribute('aI', inst(cap, 4)); g.setAttribute('aT', inst(cap, 4)); const m = new T.InstancedMesh(g, MAT[k.mat], cap); m.name = 'eaves ' + k.name; m.gen = GEN; m.frustumCulled = false; m.castShadow = k.cast && OPT.shadows !== false; m.receiveShadow = k.receive; m.renderOrder = k.order; m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const part = geoOf(k).userData.part; if (part) { m.shadowPart = part / g.index.count; m.onBeforeShadow = () => g.setDrawRange(0, part); m.onAfterShadow = () => g.setDrawRange(0, Infinity); }
   if (MAT[k.mat + 'Depth']) m.customDepthMaterial = MAT[k.mat + 'Depth']; m.count = 0; m.matrixAutoUpdate = false; return m; }
-const CROWDS = new WeakMap(), dropMesh = m => { m.removeFromParent(); for (const n of ['aI', 'aT']) m.geometry.deleteAttribute(n); m.dispose(); };
+const CROWDS = new WeakMap(), dropMesh = m => { m.removeFromParent(); if (m.gen !== GEN) m.geometry.dispose(); for (const n of ['aI', 'aT']) m.geometry.deleteAttribute(n); m.dispose(); };
 function defineThings() {
   class Crowd extends T.Group {
     constructor() { super(); this.name = 'eaves crowd'; this.kinds = new Map(); this.matrixAutoUpdate = false; }
@@ -256,7 +259,8 @@ function defineThings() {
       const last = scene && scene.children[scene.children.length - 1] === this;
       for (const [name, e] of this.kinds) { let n = 0, keep = 0; const L = e.list;
         for (let i = 0; i < L.length; i++) { const t = L[i]; let seen = t.visible, r = t; while (r.parent) { r = r.parent; if (!r.visible) seen = false; } if (r !== scene || t.kind !== name) { t.crowd = null; if (r === scene) this.moved = (this.moved || []).concat(t); continue; } L[keep++] = t; if (!last) t.updateWorldMatrix(true, false); t.seen = seen && t.on; if (t.seen) n++; }
-        L.length = keep; if (!n) { if (e.mesh) e.mesh.visible = false; continue; }
+        L.length = keep; if (e.mesh && e.mesh.gen !== GEN) { dropMesh(e.mesh); e.mesh = null; }      // the quality has changed: build it again
+        if (!n) { if (e.mesh) e.mesh.visible = false; continue; }
         if (!e.mesh || e.mesh.instanceMatrix.count < n) { if (e.mesh) dropMesh(e.mesh); e.mesh = instanced(KINDS[name], Math.max(4, Math.ceil(n * 1.5))); this.add(e.mesh); }
         const m = e.mesh, A = m.instanceMatrix.array, I = m.geometry.attributes.aI, B = m.geometry.attributes.aT; let s = 0, da = false, di = false, dt = false; m.visible = true;
         for (let i = 0; i < keep; i++) { const t = L[i]; if (!t.seen) continue; const w = t.matrixWorld.elements, o = s * 16; for (let q = 0; q < 16; q++) if (A[o + q] !== Math.fround(w[q])) { A.set(w, o); da = true; break; }
@@ -297,10 +301,10 @@ kind('smoke', () => { const g = new Geo(); for (let k = 0; k < 7; k++) { const x
 
 // ===== towers: many-eaved, one house each. Storeys share their heights (Y1, H2); each house has its own plan, roof line, windows and finial. =====
 const TW = {
-  A: {plan: 'square', bow: .14, lift: .066, lp: 3.4, prof: v => Math.pow(v, 1.5), hip: '#d3eaa6', post: '#93472a', stone: '#8d8a7c', under: '#c98a56', dark: '#0a5a58', tip: [.03, .042]},      // leaf: sides drawn in, corners sweeping up
+  A: {plan: 'square', bow: .14, lift: .066, lp: 3.4, prof: v => Math.pow(v, 1.5), hip: '#d3eaa6', post: '#93472a', stone: '#8d8a7c', under: '#c98a56', dark: '#0a5a58', tip: [.02, .044], fit: .93},      // leaf: sides drawn in, corners sweeping up
   B: {plan: 'round', bow: 0, lift: .026, lp: 1, prof: v => Math.pow(v, 1.8), hip: '#f0dcff', post: '#54305c', stone: '#8c8494', under: '#c596b4', dark: '#5a1c80'},                             // moon: round, brims turned up
   C: {plan: 'square', bow: -.2, lift: -.01, lp: 2, wave: .056, prof: v => v + .075 * Math.sin(TAU * v), hip: '#79aab6', post: '#36606e', stone: '#9a988c', under: '#b9a88a', dark: '#b39668'},   // wave: bulging sides, a crest in the middle of each eave
-  D: {plan: 'square', bow: -.02, lift: .024, lp: 9, prof: v => Math.pow(v, 1.06), hip: '#f6b93a', post: '#4a251a', stone: '#6f6a6a', under: '#a8713f', dark: '#16151f', tip: [.006, .012]}};    // mountain: straight and steep, pointed gables, gold ridges
+  D: {plan: 'square', bow: -.02, lift: .024, lp: 9, prof: v => Math.pow(v, 1.06), hip: '#f6b93a', post: '#4a251a', stone: '#6f6a6a', under: '#a8713f', dark: '#16151f', tip: [.006, .012], fit: .984}};    // mountain: straight and steep, pointed gables, gold ridges
 const corner = (t, e) => t.bow < 0 ? e * (1 + t.bow) : e;   // where the hips meet the eave
 // one roof: from the eave (half width e, height ye) in and up to ri at height yt; w, yw: the wall it hangs from
 function roof(g, s, e, ye, ri, yt, o = {}) {
@@ -356,8 +360,9 @@ const FIN = {                     // finials: y from 0 up to about H; n 1 or 2. 
   D(g, H, n, h) { const o = {c: h.trim, m: M.metal}; g.lathe([[.034, 0, mul(h.trim, .6)], [.036, .018], [.018, .028]], 4, o); const k = n > 1 ? 4 : 2; for (let i = 0; i < k; i++) { const a = .02 + (H - .02) * i / (k + .35), b = .02 + (H - .02) * (i + 1.35) / (k + .35), r = lerp(.045, .024, i / k); g.lathe([[.006, a], [r, a + (b - a) * .18], [0, b]], 4, o); } }};
 const FL = [{y: Y1[0], h: Y1[1] - Y1[0], e: .31, w: .182}, {y: Y1[1], h: Y1[2] - Y1[1], e: .276, w: .156}, {y: Y1[2], h: H2[0], e: .25, w: .138}, {y: Y1[2] + H2[0], h: H2[1], e: .222, w: .121}, {y: Y1[2] + H2[0] + H2[1], h: H2[2], e: .196, w: .105}], CROWN = {y: Y1[2], h: .275, e: .25, w: .138};
 const eaveY = f => f.y + f.h * .56;
-function floorOf(g, s, f, next, o) { storey(g, s, f, o); roof(g, s, f.e, eaveY(f), next.w + .03, f.y + f.h, {w: f.w + f.e * .1, yw: f.y + f.h * .69, gable: o.gable}); if (o.bells !== false) bells(g, s, f.e, eaveY(f)); }
-function crownOf(g, s, f, o) { storey(g, s, f, {...o, crown: true}); roof(g, s, f.e, eaveY(f), .005, f.y + f.h, {w: f.w + f.e * .1, yw: f.y + f.h * .57, crown: true}); bells(g, s, f.e, eaveY(f)); }
+const fit = (s, f) => ({...f, e: f.e * (TW[s].fit || 1)});      // swept corner tips count too: no tower is wider than .62
+function floorOf(g, s, f, next, o) { f = fit(s, f); storey(g, s, f, o); roof(g, s, f.e, eaveY(f), next.w + .03, f.y + f.h, {w: f.w + f.e * .1, yw: f.y + f.h * .69, gable: o.gable}); if (o.bells !== false) bells(g, s, f.e, eaveY(f)); }
+function crownOf(g, s, f, o) { f = fit(s, f); storey(g, s, f, {...o, crown: true}); roof(g, s, f.e, eaveY(f), .005, f.y + f.h, {w: f.w + f.e * .1, yw: f.y + f.h * .57, crown: true}); bells(g, s, f.e, eaveY(f)); }
 function towerGeo(s, n) {
   const g = new Geo(), tall = n > 1, last = tall ? 5 : 2; g.move(tall ? MV.base2 : MV.base1, 0); plinth(g, s, FL[0].w);
   for (let i = 0; i < last; i++) { const f = FL[i], nx = FL[i + 1] || {w: CROWN.w * CS}; g.move(tall ? MV.g1 + i : MV.f1 + i, f.y); floorOf(g, s, f, nx, {door: i === 0, rail: i > 0, bells: i !== 2 && i !== 4, gable: s === 'D' ? (i % 2 === 0 ? 1 : 0) : 0}); }
@@ -366,7 +371,8 @@ function towerGeo(s, n) {
   return g; }
 function smallGeo(s) {            // for a village square: one storey and a crown, 0.7 high
   const g = new Geo(), f = {y: .05, h: .235, e: .225, w: .124}, c = {y: .285, h: .225, e: .19, w: .094}; g.move(MV.base1, 0); plinth(g, s, f.w); g.move(MV.f1, f.y); floorOf(g, s, f, c, {door: true, gable: s === 'D' ? 1 : 0}); g.move(MV.crown1, c.y); crownOf(g, s, c, {rail: true}); g.move(MV.fin1, .5).in(0, .5, 0); FIN[s](g, .2, 1, HOUSE[s]); g.out(); return g; }
-for (const s of SEATS) { kind('T1' + s, () => towerGeo(s, 1)); kind('T2' + s, () => towerGeo(s, 2)); kind('TS' + s, () => smallGeo(s)); }
+const part = (m, v, i, up) => m === M.tile || m === M.wall || m === M.frieze || m === M.stone || v === MV.fin1 || v === MV.fin2 || m === M.wood && up > .98;      // the level boards close each roof from above: without them light falls through
+for (const s of SEATS) { kind('T1' + s, () => towerGeo(s, 1), {part}); kind('T2' + s, () => towerGeo(s, 2), {part}); kind('TS' + s, () => smallGeo(s), {part}); }
 function makeTower(seat, small) {
   const o = new Thing(small ? 'TS' + seat : 'T1' + seat), i = SEATS.indexOf(seat), gl = C(HOUSE[seat].glow); o.C = [gl[0], gl[1], gl[2], -1 - i]; o.I = [1, -99, Math.random(), 1]; const hs = [], HA = small ? [.28, .24] : seat === 'C' ? [.42, .26] : [.45, .42];
   const halo = (y, s, a, c) => { const h = pick(o, 'halo', [0, y, 0, 0, s], c || HOUSE[seat].glow); h.C[3] = a; hs.push(h); return h; }, low = halo(small ? .16 : .2, small ? .56 : .74, HA[0], '#ffa552'), top = halo(small ? .42 : .72, small ? .46 : .66, HA[1]), foot = pick(o, 'shade', [0, .016, 0, 0, small ? .34 : .46]);
@@ -401,24 +407,24 @@ function treeGeo() {
   const g = new Geo(), R = rng(5), hi = Q > 0, cy = .3, lit = y => lerp(.4, 1.12, smooth(-1, .9, y));
   g.move(MV.tree, 0, 0, .1); g.tube([[0, -.01, 0], [.006, .1, .004], [-.004, .2, 0]], t => lerp(.021, .012, t), hi ? 4 : 3, {c: (u, v) => mix('#5a4238', '#8a6450', v), m: M.bark, x: (u, v) => [MV.tree, 0, 0, v * .3]});
   g.in(0, cy, 0).ball(TREE_R * .8, hi ? 6 : 5, hi ? 4 : 3, {sq: .86, cut: .82, m: M.crown, c: (u, v, p) => mul('#ffffff', .5 * lit(p[1] / TREE_R)), x: () => [MV.tree, 0, 0, .6]}).out();
-  const N = hi ? 32 : 15, up = new T.Vector3(0, 1, 0);
-  for (let i = 0; i < N; i++) { const h = 1 - (i + .5) / N * 1.5, a = i * 2.39996 + R() * .3, q = Math.sqrt(Math.max(0, 1 - h * h)), d = new T.Vector3(Math.cos(a) * q, h * .9, Math.sin(a) * q), r = TREE_R * (.86 + R() * .24), s = (hi ? .093 : .125) * (.85 + R() * .35), c = d.clone().multiplyScalar(r).add(new T.Vector3(0, cy, 0));
+  const N = hi ? 28 : 15, up = new T.Vector3(0, 1, 0);
+  for (let i = 0; i < N; i++) { const h = 1 - (i + .5) / N * 1.5, a = i * 2.39996 + R() * .3, q = Math.sqrt(Math.max(0, 1 - h * h)), d = new T.Vector3(Math.cos(a) * q, h * .9, Math.sin(a) * q), r = TREE_R * (.86 + R() * .24), s = (hi ? .099 : .125) * (.85 + R() * .35), c = d.clone().multiplyScalar(r).add(new T.Vector3(0, cy, 0));
     const nn = d.clone().add(new T.Vector3((R() - .5) * .9, .35 + (R() - .5) * .5, (R() - .5) * .9)).normalize(), e = nn.clone().cross(Math.abs(nn.y) > .9 ? new T.Vector3(1, 0, 0) : up).normalize(), f = nn.clone().cross(e), t = R() * TAU, ca = Math.cos(t), sa = Math.sin(t), A = e.clone().multiplyScalar(ca).add(f.clone().multiplyScalar(sa)), B = f.clone().multiplyScalar(ca).sub(e.clone().multiplyScalar(sa)), nl = d.clone().add(new T.Vector3(0, .35, 0)).normalize(), k0 = g.p.length / 3, rx = R(), rz = R();
     for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const uv = onSheet('leaves', u, v), p = c.clone().addScaledVector(A, (u - .5) * 2 * s).addScaledVector(B, (v - .5) * 2 * s); g.vert([p.x, p.y, p.z], [nl.x, nl.y, nl.z], mul('#ffffff', lit((p.y - cy) / TREE_R / .9) * (.86 + R() * .22)), [uv[0], uv[1], M.leaf, 0], [MV.card, rx, rz, .7]); } g.i.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); }
   return g; }
 function bedGrid(g, m, y, c, n) { g.move(MV.bed); g.grid(n, n, (u, v) => [u - .5, y, .5 - v], {c, m, nrm: () => [0, 1, 0], uv: (u, v) => [u, v]}); }
 kind('litter', () => { const g = new Geo(); bedGrid(g, M.litter, .012, '#ffffff', 1); return g; }, {mat: 'plant', cast: false});
-kind('tree', treeGeo, {mat: 'plant'});
+kind('tree', treeGeo, {mat: 'plant', part: (m, v, i) => m !== M.leaf || (i >> 1) % 2 === 0});
 function card(g, bx, bz, w, h, a, tilt, m, mv, y0, col, nrm) {   // a standing picture, tilted outward, of width w and height h
   const ca = Math.cos(a), sa = Math.sin(a), k = g.p.length / 3, tx = -sa * Math.sin(tilt) * h, tz = ca * Math.sin(tilt) * h, ty = Math.cos(tilt) * h; for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const uv = onSheet(m === M.ear ? 'ears' : 'blades', u, v); g.vert([bx + ca * (u - .5) * w + tx * v, y0 + ty * v, bz + sa * (u - .5) * w + tz * v], nrm || [sa * -.3, .9, ca * .3], mul(col, lerp(mv === MV.ear ? .46 : .42, 1.06, v)), [uv[0], uv[1], m, 0], [mv, bx, bz, v]); } g.i.push(k, k + 1, k + 2, k, k + 2, k + 3); }
 kind('grain', () => { const g = new Geo(), R = rng(9), hi = Q > 0, rows = 4; bedGrid(g, M.furrow, .01, '#4a3517', 1);
   for (let r = 0; r < rows; r++) { const z = (r + .5) / rows - .5; g.grid(hi ? 4 : 2, 2, (u, v) => { const s = (v - .5) * 2; return [u - .5, .011 + (1 - s * s) * .055, z - s * .09]; }, {c: (u, v) => mul('#94691f', v === .5 ? 1.05 : .72), m: M.furrow, uv: (u, v) => [u, v], x: () => [MV.bed, 0, 0, 1]});
     const n = hi ? 15 : 8; for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const x = (i + .5) / n - .5; card(g, x, z + s * .02, .16 + R() * .03, .27 + R() * .06, (R() - .5) * .9 + (s > 0 ? 0 : PI), .26 + R() * .34, M.ear, MV.ear, .03, '#ffffff'); }
     if (hi) for (let i = 0; i < 9; i++) card(g, (i + R()) / 9 - .5, z, .13, .3, PI / 2 + (R() - .5) * .5, (R() - .5) * .5, M.ear, MV.ear, .03, '#fff2d8'); }
-  return g; }, {mat: 'plant'});
+  return g; }, {mat: 'plant', part: (m, v, i) => m === M.ear && (i >> 1) % 2 === 0});
 kind('iris', () => { const g = new Geo(), R = rng(21), hi = Q > 0; bedGrid(g, M.pond, .01, '#ffffff', 1);
   const P = [], n = hi ? 5 : 4; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) P.push([(i + .5 + (j % 2 ? .22 : -.22)) / n - .5, (j + .5 + (R() - .5) * .3) / n - .5]);
-  P.forEach(([x, z], i) => { const a = R() * TAU; for (let k = 0; k < 2; k++) card(g, x + (R() - .5) * .05, z + (R() - .5) * .05, .21, .28 + R() * .06, a + k * 1.7, .2 + R() * .3, M.blade, MV.blade, .0, '#ffffff'); bloom(g, x + (R() - .5) * .05, z + (R() - .5) * .05, .24 + R() * .1, R, hi, i); }); return g; }, {mat: 'plant'});
+  P.forEach(([x, z], i) => { const a = R() * TAU; for (let k = 0; k < 2; k++) card(g, x + (R() - .5) * .05, z + (R() - .5) * .05, .21, .28 + R() * .06, a + k * 1.7, .2 + R() * .3, M.blade, MV.blade, .0, '#ffffff'); bloom(g, x + (R() - .5) * .05, z + (R() - .5) * .05, .24 + R() * .1, R, hi, i); }); return g; }, {mat: 'plant', part: m => m === M.blade});
 function bloom(g, x, z, h, R, hi, i) {                      // an iris: three broad petals falling outward, three standing, painted on cards that bend
   const a0 = R() * TAU, s = .95 + R() * .32, tint = [C('#ffffff'), C('#d6dcff'), C('#ffd9f4'), C('#cfc6f6')][R() * 4 | 0], mv = f => [MV.bloom, x, z, f]; if (hi) { const k = g.p.length / 3, c = C('#3f7a52'); for (const [px, py, f] of [[-.004, .02, .1], [.004, .02, .1], [0, h, .9]]) g.vert([x + px, py, z], [0, .8, .6], c, [0, 0, M.bark, 0], mv(f)); g.i.push(k, k + 1, k + 2); } g.in(x, h, z);
   for (let k = 0; k < 3; k++) { const a = a0 + k * TAU / 3, sa = Math.sin(a), ca = Math.cos(a), L = hi ? [0, .056, .094] : [0, .09], Y = hi ? [0, .008, -.034] : [.004, -.026], n = L.length - 1, W = .047 * s; g.grid(1, n, (u, v) => { const j = Math.round(v * n), q = (u - .5) * 2 * W, l = L[j] * s; return [sa * l + ca * q, Y[j] * s, ca * l - sa * q]; }, {flip: true, m: M.petal, c: (u, v) => mul(tint, lerp(.92, 1.08, v)), nrm: (u, v) => [sa * .4 * v + ca * (u - .5) * .5, 1, ca * .4 * v - sa * (u - .5) * .5], uv: (u, v) => onSheet('fall', u, v), x: () => mv(.95)}); }
@@ -433,19 +439,20 @@ function plants(plant) {
   const grp = new T.Group(), names = plant === 1 ? ['litter', 'tree'] : [plant === 2 ? 'grain' : 'iris'], L = names.map(() => []), at = new Map(), meshes = []; grp.name = 'eaves plants ' + plant; const key = (x, z) => Math.round(x * 100) + ',' + Math.round(z * 100), mt = [];
   const one = (i, x, y, z, ry, s, I, tint, k) => { L[i].push([x, y, z, ry, s, I, tint]); const e = at.get(k) || at.set(k, []).get(k); e.push([i, L[i].length - 1]); };
   const setI = (x, z, q, v) => { for (const [i, j] of at.get(key(x, z)) || []) { L[i][j][5][q] = v; const m = meshes[i]; if (m && j < m.count) { const a = m.geometry.attributes.aI; a.array[j * 4 + q] = v; a.needsUpdate = true; } } };
-  return {obj: grp, plant,
+  const P = {obj: grp, plant,
     add(x, z, seed = 1, mask = 0, o = {}) { const R = rng(seed * 7.13 + 3 | 0), k = key(x, z), w = mask + (o.tower ? 240 : 0), g = o.grow == null ? 1 : o.grow, gy = +o.grey || 0; if (at.has(k)) return;
       if (plant !== 1) { const c = R(); one(0, x, 0, z, plant === 3 ? 0 : 0, 1, [g, c, gy, w], [x, z, 1, 0], k); return; }
-      one(0, x, 0, z, 0, 1, [g, R(), gy, w], [x, z, 1, 0], k); const E = b => mask & b;
-      const tree = (dx, dz, s) => { const c = C(REDS[R() * REDS.length | 0]), v = .85 + R() * .3; one(1, x + dx, 0, z + dz, R() * TAU, [s * (.94 + R() * .12), s * (.92 + R() * .16), s], [g, R(), gy, w], [c[0] * v, c[1] * v, c[2] * v, Math.hypot(dx, dz)], k); }, j = a => (R() - .5) * a;
-      const c = .245; for (const [a, b, e, f] of [[-1, -1, 4, 8], [1, -1, 1, 8], [-1, 1, 4, 2], [1, 1, 1, 2]]) tree(a * (E(e) ? .27 : c) + j(.07), b * (E(f) ? .27 : c) + j(.07), .84 + R() * .3); tree(j(.08), j(.08), .78 + R() * .34);
+      one(0, x, 0, z, 0, 1, [g, R(), gy, w], [x, z, 1, 0], k); const E = b => mask & b, tg = geoOf(KINDS.tree); if (!tg.boundingBox) tg.computeBoundingBox(); const top = tg.boundingBox.max.y;      // no tree higher than .55
+      const tree = (dx, dz, s) => { const c = C(REDS[R() * REDS.length | 0]), v = .85 + R() * .3; one(1, x + dx, 0, z + dz, R() * TAU, [s * (.94 + R() * .12), Math.min(Math.min(s, 1.02) * (.9 + R() * .15), .548 / top), s], [g, R(), gy, w], [c[0] * v, c[1] * v, c[2] * v, Math.hypot(dx, dz)], k); }, j = a => (R() - .5) * a;
+      const c = .245; for (const [a, b, e, f] of [[-1, -1, 4, 8], [1, -1, 1, 8], [-1, 1, 4, 2], [1, 1, 1, 2]]) tree(a * (E(e) ? .27 : c) + j(.07), b * (E(f) ? .27 : c) + j(.07), .84 + R() * .3); if (!(E(1) && E(2))) tree(j(.08), j(.08), .78 + R() * .34);      // inside a wood the trees on the seams fill the middle
       if (E(1)) tree(.5 + j(.05), j(.3), .72 + R() * .3); if (E(2)) tree(j(.3), .5 + j(.05), .72 + R() * .3); },
     clear() { for (const l of L) l.length = 0; at.clear(); for (const m of meshes) if (m) m.count = 0; },
-    commit() { names.forEach((nm, i) => { const n = L[i].length; let m = meshes[i]; if (!m || m.instanceMatrix.count < n) { if (m) dropMesh(m); if (!n) return; m = meshes[i] = instanced(KINDS[nm], Math.max(4, Math.ceil(n * 1.4))); grp.add(m); } const M4 = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3(), up = new T.Vector3(0, 1, 0), I = m.geometry.attributes.aI, B = m.geometry.attributes.aT;
+    commit() { names.forEach((nm, i) => { const n = L[i].length; let m = meshes[i]; if (!m || m.gen !== GEN || m.instanceMatrix.count < n) { if (m) dropMesh(m); meshes[i] = null; if (!n) return; m = meshes[i] = instanced(KINDS[nm], Math.max(4, Math.ceil(n * 1.4))); grp.add(m); } const M4 = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3(), up = new T.Vector3(0, 1, 0), I = m.geometry.attributes.aI, B = m.geometry.attributes.aT;
       L[i].forEach(([x, y, z, ry, sc, a, t], j) => { M4.compose(p.set(x, y, z), q.setFromAxisAngle(up, ry), typeof sc === 'number' ? s.setScalar(sc) : s.set(...sc)); M4.toArray(m.instanceMatrix.array, j * 16); I.array.set(a, j * 4); B.array.set(t, j * 4); }); m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = I.needsUpdate = B.needsUpdate = true; }); },
     grow(x, z, k) { setI(x, z, 0, clamp(k)); }, grey(x, z, g) { setI(x, z, 2, clamp(g)); },
     clearing(x, z, k) { for (const [i, j] of at.get(key(x, z)) || []) { const v = L[i][j][5][3] % 16 + 16 * Math.round(clamp(k) * 15); setI(x, z, 3, v); break; } },
-    get tris() { return meshes.reduce((a, m) => a + (m ? m.count * m.geometry.index.count / 3 : 0), 0); }}; }
+    get tris() { return meshes.reduce((a, m) => a + (m ? m.count * m.geometry.index.count / 3 : 0), 0); }};
+  const base = grp.updateMatrixWorld; let gen = GEN; grp.updateMatrixWorld = function (f) { if (gen !== GEN) { gen = GEN; if (meshes.some(m => m)) P.commit(); } base.call(this, f); }; return P; }      // a new quality: the same plants from new shapes
 
 // ===== villages, crags, reeds, wind gates, boats, lanterns, birds and fish =====
 const rr = (a, W, D, p = .42) => { const c = Math.cos(a), s = Math.sin(a); return [Math.sign(s) * Math.pow(Math.abs(s), p) * W, Math.sign(c) * Math.pow(Math.abs(c), p) * D]; };   // a rounded rectangle
@@ -465,15 +472,15 @@ kind('hutA', () => { const g = new Geo(); walls(g, .092, .064, .082, '#e8d3aa');
 kind('hutB', () => { const g = new Geo(); walls(g, .062, .056, .076, '#e2c79b'); thatch(g, .092, .086, .068, .09, .022, {c: '#d4ae6c'}); return g; });
 kind('hutC', () => { const g = new Geo(); walls(g, .074, .058, .098, '#efe2c6'); shed(g, .1, .084, .09, .062, '#5b6a70'); g.in(0, .046, .058).box(.13, .006, .03, {c: '#5b6a70', ao: .7}).out(); return g; });
 kind('hutD', () => { const g = new Geo(); walls(g, .06, .05, .056, '#d8b98a'); shed(g, .08, .076, .05, .05, '#a2624a'); return g; });
-kind('lampPost', () => { const g = new Geo(); g.tube([[0, 0, 0], [0, .09, 0], [.012, .115, 0], [.03, .118, 0]], .0045, 4, {c: '#4a3324'}); g.in(.03, .088, 0).ball(.0145, 6, 5, {sq: 1.25, c: '#ffe3ae', m: M.lamp, g: 1}).out(); return g; });
+kind('lampPost', () => { const g = new Geo(); g.tube([[0, 0, 0], [0, .09, 0], [.012, .115, 0], [.03, .118, 0]], .0045, 4, {c: '#4a3324'}); g.in(.03, .088, 0).ball(.0145, 6, 5, {sq: 1.25, c: '#ffe3ae', m: M.lamp, g: 1}).out(); return g; }, {cast: false});
 kind('well', () => { const g = new Geo(); g.lathe([[.034, 0, '#6f6a60'], [.032, .03, '#a49d8e'], [.024, .03, '#b8b1a0'], [.022, .012, '#1c2a30'], [0, .012, '#1c3a44']], 8, {m: M.stone, uv: (u, v) => [u * .3, v * .06]}); for (const s of [-1, 1]) g.in(s * .03, 0, 0).box(.007, .075, .007, {c: '#5b3a25'}).out(); g.in(0, .068, 0); shed(g, .045, .03, 0, .022, '#8a6a44'); g.out(); return g; });
 kind('stack', () => { const g = new Geo(); for (const [x, y, z, r] of [[0, 0, 0, 0], [.028, 0, .006, .4], [.012, .022, .003, .2]]) g.in(x, y, z, r).box(.026, .022, .026, {c: '#a87b4a', m: M.wood, top: '#c49a62'}).out(); g.in(-.034, 0, .004).lathe([[.012, 0, '#6d4326'], [.016, .014, '#8a5a34'], [.012, .028, '#7a4c2a'], [0, .027, '#3a2618']], 7).out(); return g; });
 const GREENS = ['#35702c', '#4a7a2a', '#2b6238', '#64802c'];
 const live = (g, kind, P, R, s = 1) => { const t = pick(g, kind, P); t.live = true; t.I = [1, R(), 0, 15]; if (kind === 'tree') { const c = C(GREENS[R() * 4 | 0]); t.C = [c[0], c[1], c[2], 1]; } return t; };      // a growing thing outside the gardens
-kind('plot', () => { const g = new Geo(); g.box(.105, .012, .08, {c: '#6b4826', ao: .7, m: M.moss}); for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const x = -.038 + i * .025, z = -.025 + r * .025; g.in(x, .011, z, i + r).grid(5, 1, (u, v) => { const k = v ? .002 : .0115; return [Math.sin(u * TAU) * k, v * .013, Math.cos(u * TAU) * k]; }, {wrap: true, c: (u, v) => r === 1 ? mix('#8a3a5a', '#c08aa0', v) : mix('#3f6a24', '#9ac050', v)}).out(); } return g; });
+kind('plot', () => { const g = new Geo(); g.box(.105, .012, .08, {c: '#6b4826', ao: .7, m: M.moss}); for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const x = -.038 + i * .025, z = -.025 + r * .025; g.in(x, .011, z, i + r).grid(5, 1, (u, v) => { const k = v ? .002 : .0115; return [Math.sin(u * TAU) * k, v * .013, Math.cos(u * TAU) * k]; }, {wrap: true, c: (u, v) => r === 1 ? mix('#8a3a5a', '#c08aa0', v) : mix('#3f6a24', '#9ac050', v)}).out(); } return g; }, {cast: false});
 kind('fence', () => { const g = new Geo(); for (let i = 0; i < 4; i++) g.in(-.06 + i * .04, 0, 0).box(.006, .034, .006, {c: '#7d5b3a'}).out(); g.in(0, .022, 0).box(.13, .005, .004, {c: '#96714a', ao: 1}).out(); return g; });
 kind('stall', () => { const g = new Geo(); for (const [x, z] of [[-.034, .022], [.034, .022], [-.034, -.022], [.034, -.022]]) g.in(x, 0, z).box(.005, z > 0 ? .055 : .066, .005, {c: '#5b3a25'}).out(); g.in(0, .02, 0).box(.07, .006, .042, {c: '#b98a55', ao: .7}).out(); g.grid(4, 1, (u, v) => [lerp(-.044, .044, u), lerp(.055, .068, v) - .006 * Math.sin(u * PI), lerp(.036, -.03, v)], {c: '#efe3c8', m: M.cloth, g: 1, uv: (u, v) => [u * .42, v]}); g.grid(4, 1, (u, v) => [lerp(-.044, .044, u), lerp(.055, .068, v) - .006 * Math.sin(u * PI) - .002, lerp(.036, -.03, v)], {flip: true, c: '#a89878'}); for (let i = 0; i < 4; i++) g.in(-.026 + i * .017, .026, .006).ball(.007, 5, 3, {c: ['#d8632f', '#e0a93a', '#b3352a', '#8a9a3a'][i]}).out(); return g; });
-kind('bunting', () => { const g = new Geo(); for (const s of [-1, 1]) g.in(s * .1, 0, 0).box(.006, .125, .006, {c: '#5b3a25'}).out(); const P = Array.from({length: 7}, (_, i) => { const t = i / 6; return [lerp(-.1, .1, t), .12 - .026 * Math.sin(t * PI), 0]; }); g.tube(P, .0016, 3, {c: '#efe3c8'}); for (let i = 0; i < 6; i++) { const x = (P[i][0] + P[i + 1][0]) / 2, y = (P[i][1] + P[i + 1][1]) / 2; for (const f of [false, true]) g.grid(1, 1, (u, v) => [x + (u - .5) * .02 * (1 - v * .9), y - v * .026, 0], {flip: !f, c: '#efe3c8', m: M.cloth, g: 1, x: (u, v) => [MV.cloth, 0, v * .02, i]}); } return g; });
+kind('bunting', () => { const g = new Geo(); for (const s of [-1, 1]) g.in(s * .1, 0, 0).box(.006, .125, .006, {c: '#5b3a25'}).out(); const P = Array.from({length: 7}, (_, i) => { const t = i / 6; return [lerp(-.1, .1, t), .12 - .026 * Math.sin(t * PI), 0]; }); g.tube(P, .0016, 3, {c: '#efe3c8'}); for (let i = 0; i < 6; i++) { const x = (P[i][0] + P[i + 1][0]) / 2, y = (P[i][1] + P[i + 1][1]) / 2; for (const f of [false, true]) g.grid(1, 1, (u, v) => [x + (u - .5) * .02 * (1 - v * .9), y - v * .026, 0], {flip: !f, c: '#efe3c8', m: M.cloth, g: 1, x: (u, v) => [MV.cloth, 0, v * .02, i]}); } return g; }, {cast: false});
 function pave(n) { return () => { const g = new Geo(), R = rng(31 + n), N = 30, W = n > 1 ? .96 : .465, D = .465, cx = 0; const ring = (u, k, y) => { const a = u * TAU, [x, z] = rr(a, W, D, .5), j = 1 - .05 * (.5 + .5 * Math.sin(a * 5 + n)) - .035 * Math.sin(a * 9 + 2); return [cx + x * k * j, y, z * k * j]; };
   g.grid(N, 0, (u, v) => ring(u, v < .02 ? 1.02 : v < .5 ? .955 : v < .9 ? .55 : .001, v < .02 ? -.004 : .012), {vs: [0, .3, .6, 1], wrap: true, m: M.cobble, g: (u, v) => v < .02 ? 1.1 : v < .5 ? .93 : v < .9 ? .5 : 0}); return g; }; }
 kind('pave1', pave(1), {cast: false}); kind('pave2', pave(2), {cast: false});
@@ -539,7 +546,7 @@ function tileBase() { return new Thing('slab'); }
 
 // ===== start =====
 function init(three, o = {}) {
-  T = three || THREE; const q = o.q == null ? 1 : o.q ? 1 : 0, first = !MAT; if (!first && q !== Q) for (const n in KINDS) KINDS[n].geo = null; Q = q; OPT = {...o, a2c: o.a2c !== false};
+  T = three || THREE; const q = o.q == null ? 1 : o.q ? 1 : 0, first = !MAT; if (!first && q !== Q) { for (const n in KINDS) KINDS[n].geo = null; GEN++; } Q = q; OPT = {...o, a2c: o.a2c !== false};
   if (!first) return api; LIN.clear(); const t = uni.touch.value; uni.touch.value = new T.Vector4(t.x, t.y, t.z, t.w); defineThings(); ATLAS = drawAtlas();
   const solid = new T.MeshPhongMaterial({vertexColors: true, shininess: 46, specular: 0xffffff, shadowSide: T.DoubleSide}), plant = new T.MeshPhongMaterial({vertexColors: true, shininess: 60, specular: 0xffffff, side: T.DoubleSide, shadowSide: T.DoubleSide});
   if (OPT.a2c) Object.assign(plant, {alphaToCoverage: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor});

@@ -9,7 +9,9 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{srv.server_address[1]}/tests/models.html'
 USUAL = [f'board-{n}:393x560@3:s=board&day={d}' for n, d in (('day', .28), ('dusk', .82), ('night', 1))] + [f'{s}-{n}:900x460@2:s={s}&day={d}' for s in ('towers1', 'towers2') for n, d in (('day', .28), ('night', 1))] + [f'{s}:900x420@2:s={s}' for s in ('plants', 'maple', 'grain', 'iris', 'village', 'crag', 'bits', 'rise', 'grow', 'smalls')] + ['village-night:900x420@2:s=village&day=1', 'bits-night:900x420@2:s=bits&day=1']
-args = sys.argv[1:]; stats = '--stats' in args; args = [a for a in args if a != '--stats']
+USUAL += [f'{s}:900x420@2:s={s}' for s in ('states', 'slab', 'gates', 'life', 'reeds', 'hut', 'smalls') if not any(a.startswith(s + ':') for a in USUAL)] + ['full:393x640@3:s=full&day=.28']      # every scene once
+if '--low' in sys.argv: USUAL = [a.replace(':', '-low:', 1) + '&q=0' for a in USUAL]
+args = sys.argv[1:]; stats = '--stats' in args; args = [a for a in args if a not in ('--stats', '--low')]
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', headless=True, args=['--use-angle=metal', '--enable-gpu']); bad = 0
     for a in args or USUAL:
