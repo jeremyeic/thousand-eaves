@@ -31,11 +31,11 @@ function partLine(o, P){
       const them = o.others.length < 2 ? P.own(o.others[0].w) : n_(o.others.length, 'other'); return [80, m > 1 ? `${G} ${m === 2 ? 'two' : m} ${p} gardens join and swallow ${them}: ${all}` : `${G} ${p} garden swallows ${them}: ${all}`]; } }
 }
 // Towers that go back and come out because gardens were joined: what is left of it for each player
-function joinLine(T, L, P){
+function joinLine(T, L, P, inside){
   const js = L.filter(o => o.k === 'join'), net = {}; if (!js.length) return null; for (const f of T.fx) { if (f.k === 'back' && f.v == null) net[f.w] = (net[f.w] || 0) + f.n; if (f.k === 'tower' && js.some(o => o.i === f.i)) net[f.w] = (net[f.w] || 0) - 1; }
-  const back = P.first(Object.keys(net).filter(w => net[w] > 0)), add = P.first(Object.keys(net).filter(w => net[w] < 0)), first = back.concat(add)[0]; if (!first) return [79, js.length > 1 ? 'Every tower that is needed there stands already' : 'It needs 2 towers, and 2 stand there already'];
-  const N = w => w === first ? P.N(w) : P.n(w), adds = add.map(w => `${N(w)} ${P.v(w, 'add')} ${back.length ? -net[w] : n_(-net[w], 'tower')}`);
-  if (back.length > 2) return [79, `Towers back: ${back.map(w => P.n(w) + ' ' + net[w]).join(', ')}${adds.length ? '. ' + adds.map(t => t[0].toUpperCase() + t.slice(1)).join(', ') : ''}`];
+  const back = P.first(Object.keys(net).filter(w => net[w] > 0)), add = P.first(Object.keys(net).filter(w => net[w] < 0)), first = back.concat(add)[0]; if (!first) return inside ? null : [79, js.length > 1 ? 'Every tower that is needed there stands already' : 'It needs 2 towers, and 2 stand there already'];
+  const N = w => w === first && !inside ? P.N(w) : P.n(w), adds = add.map(w => `${N(w)} ${P.v(w, 'add')} ${back.length ? -net[w] : n_(-net[w], 'tower')}`);
+  if (back.length > 2) return [79, `${inside ? 't' : 'T'}owers back: ${back.map(w => P.n(w) + ' ' + net[w]).join(', ')}${adds.length ? '. ' + adds.map(t => t[0].toUpperCase() + t.slice(1)).join(', ') : ''}`];
   return [79, list([...back.map((w, i) => `${N(w)} ${P.v(w, 'take')} ${i ? net[w] : n_(net[w], 'tower')} back`), ...adds])];
 }
 function villLines(T, P, short){
@@ -63,8 +63,10 @@ function about(S, code, nm){
     if (end) o.push(...end.L);
     if (L.every(z => z.k === 'patch')) o.push([10, `Two patches, ${PL[L[0].plant]} and ${PL[L[1].plant]}. No garden yet, so no tower`]); else if (short && news.length > 1) o.push([78, `2 new gardens, ${PL[news[0].plant]} and ${PL[news[1].plant]}: ${n_(news[0].put + news[1].put, 'tower')}`]);
     else if (short && joins.length > 1) o.push([80, `Two joins: the ${joins.map(z => `${PL[z.plant]} goes to ${P.n(z.w)}`).join(', the ')}`]); else for (const z of L) o.push(partLine(z, P));
-    o.push(joinLine(T, L, P), ...villLines(T, P, short)); if (T.fx.some(f => f.k === 'gate')) o.push([50, 'It covers a wind gate: a second tile may follow, if one fits']); return o.filter(Boolean).sort((a, b) => b[0] - a[0]); };
-  let o = all(false); if (o.length > 3) o = all(true); return {t: end ? end.t : title(S, left, T.fx.some(f => (f.k === 'back' || f.k === 'tower' || f.k === 'take') && f.w === S.cur), P), lines: o.slice(0, 3).map(z => z[1]), left};
+    // too much for three lines: what a join costs moves into the line about it
+    const j = short && joins.length === 1 ? joinLine(T, L, P, true) : null, at = j ? o.findIndex(z => z && z[0] === 80) : -1; if (at >= 0) o[at] = [80, o[at][1].replace(/(: \d+ spaces, all .*| of \d+)$/, '') + ': ' + j[1]]; else o.push(short && joins.length === 1 ? null : joinLine(T, L, P));
+    o.push(...villLines(T, P, short)); if (T.fx.some(f => f.k === 'gate')) o.push([50, 'It covers a wind gate: a second tile may follow, if one fits']); return o.filter(Boolean).sort((a, b) => b[0] - a[0]); };
+  let o = all(false); if (o.length > 3 && o[3][0] > 10) o = all(true); return {t: end ? end.t : title(S, left, T.fx.some(f => (f.k === 'back' || f.k === 'tower' || f.k === 'take') && f.w === S.cur), P), lines: o.slice(0, 3).map(z => z[1]), left};
 }
 const nextMap = S => { const L = Object.keys(E.MAPS); return E.MAPS[L[(L.indexOf(S.map) + 1) % L.length]]; };
 function aboutOther(S, c, P){
@@ -100,7 +102,7 @@ function reach(S, i){
   const small = [...lose.values()].filter(l => ![...lose.values()].some(z => z !== l && z.length < l.length && z.every(k => l.includes(k)))); return {lose: small, gain: [...gain.values()]};
 }
 const gname = (S, l, P, i) => { const q = l.map(k => S.b.pr[k]), w = seat(q[0][1]), g = i ? '' : ' garden'; return l.length > 1 ? `${P.p(w)} gardens of ${list(q.map(z => z[3]))} together` : `${P.p(w)}${g} of ${q[0][3]}`; };
-const names = (S, L, P) => { const own = new Set(L.map(l => S.b.pr[l[0]][1])); if (L.length > 1 && own.size < 2 && L.every(l => l.length < 2)) return `${P.p(seat([...own][0]))} gardens of ${list(L.map(l => S.b.pr[l[0]][3]).sort((a, b) => b - a), 'or')}`; const o = L.slice(0, 2).map((l, i) => gname(S, l, P, i && L[0].length < 2)); return L.length > 2 ? o.join(', ') + ' or ' + (L.length - 2) + ' more' : list(o, 'or'); };
+const names = (S, L, P) => { const own = new Set(L.map(l => S.b.pr[l[0]][1])); if (L.length > 1 && own.size < 2 && L.every(l => l.length < 2)) return `${P.p(seat([...own][0]))} gardens of ${list(L.map(l => S.b.pr[l[0]][3]).sort((a, b) => b - a), 'or')}`; const o = L.slice(0, 2).map((l, i) => gname(S, l, P, i && L[0].length < 2)); const s = L.length > 2 ? o.join(', ') + ' or ' + (L.length - 2) + ' more' : list(o, 'or'); return s.length > 52 && L.length > 1 ? o[0] + ` or ${L.length - 1} more` : s; };
 const fresh = S => !S.over && !(S.ask && S.ask.k === 'next');
 function garden(S, i, nm){
   const P = who(S, nm), q = S.b.pr[i]; if (!q) return {t: '', lines: []}; const [plant, o, tw, size] = q, p = PL[plant], w = seat(o), cells = []; S.b.p.forEach((k, c) => { if (k === i) cells.push(c); }); const m = mapOf(S), free = [...new Set(cells.flatMap(c => E.NEAR[c]))].filter(c => m.open[c] && !S.b.c[c]);
