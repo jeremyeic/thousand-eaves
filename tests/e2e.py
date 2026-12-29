@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Thousand Eaves end to end: real pages in Chrome, tests/mock_relay.py standing in for the relay. e2e.py [test names]
-EA_SITE=<folder> tests another build. LIVE=1 plays on the published site through the real relay (alerts are caught, so no device buzzes): LIVE=1 e2e.py two table undo"""
+EA_SITE=<folder> tests another build. LIVE=1 plays on the published site through the real relay (alerts are caught, so no device buzzes): LIVE=1 e2e.py two table undo
+LIVE=local does the same with this folder's build instead of the published one."""
 import functools, http.server, os, sys, threading, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tests'))
@@ -9,8 +10,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 site = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=os.environ.get('EA_SITE') or ROOT)); threading.Thread(target=site.serve_forever, daemon=True).start()
 rel = serve_relay(0); URL = f'http://127.0.0.1:{site.server_address[1]}/index.html'
-LIVE = os.environ.get('LIVE') == '1'
-if LIVE: URL = 'https://jeremyeic.github.io/thousand-eaves/index.html'
+LIVE = os.environ.get('LIVE') in ('1', 'local')
+if os.environ.get('LIVE') == '1': URL = 'https://jeremyeic.github.io/thousand-eaves/index.html'
 PACE = float(os.environ.get('PACE', '.7')); FAILS, ERRS = [], []
 def check(n, ok, d=''):
     print(('ok   ' if ok else 'FAIL ') + n + ('' if ok else f'  {d}'), flush=True); ok or FAILS.append(n)
