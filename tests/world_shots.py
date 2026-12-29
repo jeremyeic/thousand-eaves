@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.pat
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def end_headers(self): self.send_header('Cache-Control', 'no-store'); super().end_headers()
-FRAME = {'393x852': ('6,104,381,470', '6,640,381,118'), '360x640': ('4,92,352,344', '4,470,352,96'), '852x393': ('196,44,500,338', '706,60,140,270'), '466x678': ('6,96,454,372', '6,500,454,110'), '951x669': ('200,64,560,592', '770,120,176,430'), '834x1194': ('10,104,814,800', '10,950,814,160'), '1194x834': ('230,70,730,750', '980,140,206,520'), '1440x900': ('250,72,930,812', '1196,150,236,560')}
+FRAME = {'393x852': ('4,96,385,470', '74,735,245,111'), '852x393': ('6,6,468,381', '554,305,224,80'), '466x678': ('4,92,458,360', '74,590,318,82'), '951x669': ('6,6,649,657', '735,547,142,114'), '834x1194': ('4,96,826,800', '111,1040,612,148'), '1194x834': ('6,6,812,822', '898,651,222,175'), '1440x900': ('6,6,982,888', '1068,703,298,189'), '1920x1080': ('6,6,1348,1068', '1434,845,412,227')}      # as the page gives them (28 December); broad pages: the map left, everything else in a column on the right
 FILM = [int(x) for x in os.environ.get('FILM', '').split(',') if x]; CLIP = dict(zip(('x', 'y', 'width', 'height'), map(int, os.environ['CLIP'].split(',')))) if os.environ.get('CLIP') else None      # FILM=80,240,600 CLIP=x,y,w,h: several moments of what the JS started (it must call W._t.freeze() first)
 USUAL = ['early:393x852:moves=4&day=.05', 'middle:393x852:moves=26&day=.4', 'full:393x852:moves=60&day=.75', 'night:393x852:moves=50&day=1'] + [f'map-{m}:393x852:map={m}&moves=22&day=.35' for m in 'bcdef'] + [f'size:{z}:moves=30&day=.4' for z in FRAME]
 def serve():
