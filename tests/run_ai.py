@@ -24,9 +24,9 @@ def gather(parts):
         o = json.loads(m[0][7:]); bad += o['fails']; yield o
 def whole():
     global bad
-    games = [(f'w{opt.seed}.{r}.{x}.{n}', n, opt.on[(x + n + r) % len(opt.on)], x, [(j + r + x) % 3 for j in range(n)]) for r in range(opt.rounds) for x in range(16) for n in (2, 3, 4)]; tot = collections.Counter(); asks = collections.Counter(); said = collections.Counter()
+    games = [(f'w{opt.seed}.{r}.{x}.{n}', n, opt.on[(x + n + r) % len(opt.on)], x | (x + n + r) % 2 * 16, [(j + r + x) % 3 for j in range(n)]) for r in range(opt.rounds) for x in range(16) for n in (2, 3, 4)]; tot = collections.Counter(); asks = collections.Counter(); said = collections.Counter()
     for o in gather([dict(part='whole', seed=opt.seed + i, every=opt.every, games=games[i:i + 4]) for i in range(0, len(games), 4)]): tot.update({k: o[k] for k in ('games', 'moves', 'views', 'tips', 'steps')}); asks.update(o['asks']); said.update(o['said'])
-    print(f"whole games: {tot['games']} of {len(games)}, 2 to 4 seats, 16 mixes of options, {tot['moves']} moves, all legal\n  no peeking: {tot['views']} views dealt again twice, same move and advice; in slices: {tot['steps']}; advice checked word for word: {tot['tips']}; asked for {dict(asks)}")
+    print(f"whole games: {tot['games']} of {len(games)}, 2 to 4 seats, the 16 mixes of options, every other game with an even start, {tot['moves']} moves, all legal\n  no peeking: {tot['views']} views dealt again twice, same move and advice; in slices: {tot['steps']}; advice checked word for word: {tot['tips']}; asked for {dict(asks)}")
     if tot['games'] < len(games): bad += 1; print('FAIL games are missing')
     if opt.quick: print('  what advice says, most often first:'); [print(f'    {n:4} {k}') for k, n in said.most_common(400)]
 def match(a, b, seats, deals, x=0):
