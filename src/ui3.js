@@ -57,9 +57,9 @@ const DO = {
   mine: () => { ui.open = V.cur; ui.lastMe = V.cur; clearPick(); snd('your'); render(); after(); },
   seatinfo: d => { snd('tap'); const on = ui.info && ui.info.k === 'seat' && ui.info.w === d.s; clearPick(); if (!on) ui.info = {k: 'seat', w: d.s}; render(); },
   undo: () => { if (!canUndo()) return; const before = S; clearPick(); stack = P.step(stack, 'u'); G.moves.push('u'); applied = G.moves.length; S = stack[stack.length - 1]; snd('back'); sendMove(before); jump(); }, noundo: () => { snd('no'); toast('Nothing to undo', whyNotBack()); },
-  code: d => { if (ui.at && performance.now() - ui.at < LOOK_MS) return; if (act(d.k)) ui.sheet = null; renderLayer(); }, pick: d => { if (!legalNow().includes(d.k)) return snd('no'); if (ui.pre !== d.k) { ui.pre = d.k; ui.at = performance.now(); snd('tap'); hap('light'); } render(); }
+  code: (d, t) => { if (ui.at && performance.now() - ui.at < LOOK_MS || t && early()) return; if (act(d.k)) ui.sheet = null; renderLayer(); }, pick: d => { if (!legalNow().includes(d.k)) return snd('no'); if (ui.pre !== d.k) { ui.pre = d.k; ui.at = performance.now(); snd('tap'); hap('light'); } render(); }
 };
-const LOOK_MS = 220;
+const LOOK_MS = 260;
 // A touch counts for the thing it began on. A button that came up under the finger in the meantime was never pressed.
 let pressed = null; const actKey = t => t ? JSON.stringify(t.dataset) : '';
 document.addEventListener('pointerdown', e => { pressed = {k: actKey(e.target.closest && e.target.closest('[data-act]')), up: 0}; }, true); document.addEventListener('pointerup', e => { if (pressed) pressed.up = e.timeStamp; }, true);

@@ -61,7 +61,7 @@ function listenBoard(){
 }
 Object.assign(DO, {
   tile: d => { if (performance.now() - ate < 350) return; takeTile(+d.k); }, turn: () => { if (ui.k == null) return snd('no'); turnTile(); }, unpick: () => { clearPick(); snd('tap'); render(); }, uninfo: () => { clearPick(); snd('tap'); render(); },
-  build: () => { const h = held(); if (h && h.code && mayBuild()) act(h.code); else snd('no'); },
+  build: (d, t) => { if (t && early()) return; const h = held(); if (h && h.code && mayBuild()) act(h.code); else snd('no'); },
   ideas: () => { if (ui.ideas) { ui.ideas = null; ui.idea = -1; return render(); } if (!mayBuild()) return snd('no'); clearPick(); ui.ideas = 'wait'; snd('tap'); render(); const s = S; setTimeout(() => { if (S !== s || ui.ideas !== 'wait') return; let L = []; try { L = AI.advice(AI.view(s, s.cur)).filter(o => o.code[0] === 'p' && E.isLegal(s, o.code)).slice(0, 3); } catch (e) { console.warn('ideas', e); } ui.ideas = L; render(); }, 60); },
   idea: d => { const o = Array.isArray(ui.ideas) && ui.ideas[+d.i]; if (!o) return; const t = E.dec(o.code), L = ui.ideas; clearPick(); ui.ideas = L; ui.idea = +d.i; ui.k = S.hand[S.cur].indexOf(t.kind); ui.dir = t.dir; ui.s = t.a; snd('lift'); render(); }, idealist: () => { const L = ui.ideas; clearPick(); ui.ideas = L; snd('tap'); render(); }, noideas: () => { clearPick(); snd('tap'); render(); }
 });

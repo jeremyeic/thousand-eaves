@@ -66,7 +66,9 @@ function panelHTML(){
   const les = G.lesson ? lessonHTML() : '', h = held(); if (ui.ideas && ui.idea < 0) return les + ideasHTML();
   if (h) return les + placeHTML(h); const inf = infoHTML(); if (inf) return les + inf; return les || (V.show && !(mineNow() && S.ask.k === 'draw') && !ui.cap ? askHTML() + openRow() : askHTML());
 }
-function drawPanel(){ put('panel', panelHTML()); }
+// A button that has only just come up under the finger doesn't count yet: the second tap of a double tap on "Build" would draw a tile
+let panK = '', panT = 0; const early = () => performance.now() - panT < LOOK_MS;
+function drawPanel(){ put('panel', panelHTML()); const m = $('#panel .btn.main'), k = m ? JSON.stringify(m.dataset) : ''; if (k !== panK) { panK = k; panT = performance.now(); } }
 
 // ---------- the hand ----------
 function handList(){ const w = me(), h = !gate() && handNow(); if (!h || !h.length || V.over) return null; const st = planS(); return h.map((kind, k) => ({kind, dir: ui.k === k ? ui.dir : BD().dirOnMap(0), sel: ui.k === k, can: !st || canAny(kind)})); }
