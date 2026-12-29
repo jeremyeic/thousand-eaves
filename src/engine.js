@@ -3,7 +3,7 @@ const E = (() => {
 const W = 12, H = 14, N = W * H, SEATS = ['A', 'B', 'C', 'D'], PLANT = {m: 1, g: 2, i: 3}, KINDS = [[1, 1], [2, 2], [3, 3], [1, 2], [1, 3], [2, 3]], EACH = 12, HAND = 3, GREAT = 5;
 const X = {OPEN: 1, GATES: 2, EVEN: 16}, rounds = x => (x >> 2 & 3) + 1, TOWERS = {2: 24, 3: 19, 4: 15};
 // The option "even start": how many towers fewer the first, second, third and fourth to play have to place. Measured: tests/run_balance.py
-const EVEN = {2: [0, 1], 3: [0, 1, 2], 4: [0, 0, 1, 1]}, start = (S, w) => TOWERS[S.n] - (S.x & X.EVEN ? EVEN[S.n][(idx(w) - idx(S.first) + S.n) % S.n] : 0);
+const EVEN = {2: [0, 1], 3: [0, 0, 1], 4: [0, 0, 1, 1]}, start = (S, w) => TOWERS[S.n] - (S.x & X.EVEN ? EVEN[S.n][(idx(w) - idx(S.first) + S.n) % S.n] : 0);
 const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
 const NEAR = [...Array(N)].map((_, i) => { const x = i % W, y = i / W | 0, o = []; for (let d = 0; d < 4; d++) { const a = x + DX[d], b = y + DY[d]; if (a >= 0 && a < W && b >= 0 && b < H) o.push(b * W + a); } return o; });   // the spaces beside each space
 const step = (i, d) => { const x = i % W + DX[d], y = (i / W | 0) + DY[d]; return x < 0 || x >= W || y < 0 || y >= H ? -1 : y * W + x; };

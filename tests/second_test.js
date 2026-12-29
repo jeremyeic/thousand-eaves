@@ -32,7 +32,7 @@ function table(cfg) {
 }
 function begin(T, map, first) {
   T.B = TWO.fresh(map, T.n, T.cfg.towers && T.round === 0 ? T.cfg.towers : 0); T.map = map; T.first = first; T.on = first; T.phase = 'place'; T.need = 0; T.twice = false; T.over = null;
-  if (T.x & 16 && !(T.cfg.towers && T.round === 0)) { const less = [0, 0, [0, 1], [0, 1, 2], [0, 0, 1, 1]][T.n]; T.B.start = Array(T.n).fill(0).map((_, s) => T.B.start - less[(s - first + T.n) % T.n]); T.B.left = T.B.start.slice(); }      // an even start: later players have fewer to build
+  if (T.x & 16 && !(T.cfg.towers && T.round === 0)) { const less = [0, 0, [0, 1], [0, 0, 1], [0, 0, 1, 1]][T.n]; T.B.start = Array(T.n).fill(0).map((_, s) => T.B.start - less[(s - first + T.n) % T.n]); T.B.left = T.B.start.slice(); }      // an even start: later players have fewer to build
   T.vix = E.MAPS[map].vill.map(v => T.B.m.vill.findIndex(u => u.join() === [...v.cells].sort((x, y) => x - y).join()));
   must(T.S.hand && SEATS.slice(0, T.n).split('').every(w => T.S.hand[w].length === 3), 'three tiles each at the start');
   tiles(T); must(TWO.can(T.B, R, first, T.S.hand[seat(first)]), 'the first player can begin');

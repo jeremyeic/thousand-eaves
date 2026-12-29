@@ -63,7 +63,7 @@ all villages are counted after each tile; "no place left" ends the game only whe
 | 1 | Open tiles | Three tiles lie face up. When you draw, take one of them or an unknown one from the pile. A taken one is replaced from the pile at once. |
 | 2 | Wind gates | Four spaces of each map hold a gate. Cover one and, once the tile has settled, you may place a second tile straight away. Once a turn. Then draw back to three. |
 | 4, 8 | The long road | Two, three or four maps in a row (bits 2 and 3 hold the number less one). Towers left over add up; the lowest total wins, ties are shared. The next map begins with whoever has most left over on the road so far (a tie: the one earliest in turn order after the last to begin). |
-| 16 | Even start | Going first helps (about 58 to 42 with two players, middle level). With this, whoever starts later has fewer towers to place: `E.EVEN`, by turn order, worked out afresh for each map of a road. |
+| 16 | Even start | Going first helps (about 58 to 42 with two players, middle level). With this, whoever starts last has one tower fewer to place; with four players, the last two do: `E.EVEN`, by turn order, worked out afresh for each map of a road. Measured at the middle level: 50/50, 36/32/32 and 27/23/27/23, instead of 58/42, 39/34/27 and 34/27/22/18. |
 
 ## State (`src/engine.js`)
 Seats are letters `A`-`D`. Spaces are numbers `row * 12 + column`, 12 wide, 14 down. Plants are 1 maple, 2 grain, 3 iris (0: nothing).

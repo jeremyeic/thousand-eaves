@@ -160,7 +160,7 @@ function said(f, S, nm){
     case 'gate': return S.ask && S.ask.k === 'more' ? `The wind gate opens: ${P.n(w)} may place a second tile.` : `${N} ${v('cover')} a wind gate.`;
     case 'draw': return f.from < 3 ? `${N} ${v('take')} an open tile.` : `${N} ${v('draw')} a tile from the pile.`;
     case 'pass': return `${N} can’t place a tile and ${v('are', 'is')} passed over.`;
-    case 'next': return `The next map: ${E.MAPS[f.map].name}. Everybody ${S.x & E.X.EVEN ? 'starts afresh, and whoever plays later has fewer towers' : `has ${E.TOWERS[S.n]} towers again`}.`;
+    case 'next': return `The next map: ${E.MAPS[f.map].name}. Everybody ${S.x & E.X.EVEN ? 'starts afresh, and whoever plays last has one tower fewer' : `has ${E.TOWERS[S.n]} towers again`}.`;
     case 'undo': return w ? `${N} ${v('take')} that back.` : 'That was taken back.';
     case 'over': { const last = f.why === 'last' || f.why === 'sum' && S.b && S.b.left.includes(0) ? E.seatsOf(S).find(z => E.left(S, z) <= 0) : null, head = last ? `${P.N(last)} ${P.v(last, 'place')} the last tower` : 'Nobody can place another tile';
       return f.more ? `${head}. This map is over.` : f.why === 'sum' ? `${head}. In all, ${wins(f.win, P).replace(/^You/, 'you')} with the fewest left over.` : f.why === 'last' ? `${head} and ${P.v(f.win[0], 'win')}.` : `${head}. ${wins(f.win, P)} with the fewest towers left.`; }

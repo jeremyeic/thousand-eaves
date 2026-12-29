@@ -22,7 +22,7 @@ nothing fits, the player with the fewest towers left wins.
 - A living 3D valley: maples and grain in the wind, water, mist, lanterns and a day that passes as the game goes on. A simple view
   shows the same game flat.
 - Several maps, each with its own shape, and four things to switch on: **open tiles** to draw from, **wind gates** that let you place
-  a second tile, **an even start**, where whoever plays later has fewer towers to place, and **the long road**, two to four maps in a row.
+  a second tile, **an even start**, where whoever starts last has one tower fewer to place, and **the long road**, two to four maps in a row.
 - Computer players in three levels, which only know what a player in their seat would know.
 - One device passed around, several devices online with a code, nearby in the Pocket Table app, by sound for two, and a spare
   device as the table that never shows a hand. Games can move from one device to several and between online and nearby.
