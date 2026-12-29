@@ -7,6 +7,8 @@ let tellT = 0; const tellApp = () => { clearTimeout(tellT); tellT = setTimeout((
 const prefs = Object.assign({simple: false, hide: true, explain: true, nums: true, autodraw: false, alerts: null, via: 'here', seen: {}, fx: true, music: true, haptic: true, gfx: 'auto', fast: false, lvl: 1, n: 2, map: 'a', x: 0, seats: {}, nseats: {}}, LS.get('prefs', {}) || {});
 const savePrefs = () => LS.set('prefs', prefs);
 const WD = typeof WORLD !== 'undefined' ? WORLD : null, SX = typeof SFX !== 'undefined' ? SFX : {init: NOP, unlock: NOP, play: NOP, music: NOP, on: NOP, musicOn: NOP, hold: NOP};
+// Pocket Table's own Settings (games-ios/docs/LAYOUT.md, part 5): window.__appAudio = {fx, music} counts on top of the switches here. A website has none
+const appSays = k => (window.__appAudio || {})[k] !== false, sounds = () => { SX.on(prefs.fx && appSays('fx')); SX.musicOn(prefs.music && appSays('music')); };
 const snd = (n, o) => { try { SX.play(n, o); } catch (_) {} };
 function hap(kind){ if (!prefs.haptic) return; try { if (NEAR.on) { window.webkit.messageHandlers.app.postMessage({op: 'haptic', kind}); return; } } catch (_) {} try { if (navigator.userActivation && navigator.userActivation.hasBeenActive && navigator.vibrate) navigator.vibrate({light: 8, medium: 18, ok: [12, 40, 18]}[kind] || 10); } catch (_) {} }
 

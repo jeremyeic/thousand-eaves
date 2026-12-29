@@ -141,6 +141,7 @@ Drawn on `#world`, a full-screen canvas behind the page.
 - `home(ms)` a slow drifting view for the home page, `board(ms)`, `look(cells, ms)` nearer to some spaces; `drag(dx, dy)`, `zoom(k, x, y)`, `release()`; `touch(x, y)` the place answers a finger.
 - Quick: 60 pictures a second on a recent iPhone, 30 on an old one; at most about 130 draw calls and 300,000 triangles; pixel ratio at most 2; nothing drawn while hidden or paused. A change to the land may not block for more than about 30 ms: build a space at a time.
 - A scrolling page over it must stay visible on iPhones: the canvas is `position: fixed; z-index: 0`, never negative.
+- In Pocket Table: `src/list.js` tells the app the games in progress and deletes one for it (`?applist=1`, `?appdelete=<gid>`, `__deleteSaved`), `sounds()` in `src/ui1.js` follows the app's sound settings (`__appAudio`, `appaudio`). The contract is games-ios/docs/LAYOUT.md, parts 3 to 5; `tests/e2e.py app audio`.
 - Words never lie over the map: `tight()` in `src/ui2.js` sets a card, a lesson or the ideas smaller (`lng`), then smaller still (`brief`), when they would.
 - Safari held sideways first lays out what is fixed to the screen 124 px too narrow and sends no `resize` when it widens it. `src/start.js` watches an empty fixed sheet, `src/world.js` its canvas.
 
