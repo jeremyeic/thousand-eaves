@@ -5,8 +5,8 @@ many-eaved towers over your gardens, and win over the villages around them. Whoe
 
 **Play:** https://jeremyeic.github.io/thousand-eaves/
 
-An original game in a familiar family: the way it plays was inspired by Reiner Knizia’s *Qin*. Its world, maps, names, words, models, sounds
-and music are its own, and it has no connection to that game’s makers.
+An original game in a familiar family: its world, maps, names, words, models, sounds and music
+are its own.
 
 ## A turn
 Place one of your three tiles, then draw a new one. Each tile covers two spaces, and one half must touch something planted.
@@ -59,4 +59,4 @@ Map ids and move codes are for life once released: add at the end, never reuse o
 Rules, without a page: `tests/run_engine.py`, `tests/run_second.py` (a second, separately written engine side by side), `tests/run_words.py`, `tests/run_ai.py`.
 On the page (need Playwright): `tests/e2e.py` devices together, `tests/layout.py` every screen at every device size,
 `tests/touch.py` fingers, mouse and keys, `tests/learn.py` the lessons, `tests/offline.py` no internet and updates,
-`tests/cards.py` the card for thousands of places (never over the map, buttons in view), `tests/grow.py` a page that widens while it starts, as in Safari held sideways.
+`tests/cards.py` the card for thousands of places (never over the map, buttons in view), `tests/ideas.py` the longest ideas, `tests/grow.py` a page that widens while it starts, as in Safari held sideways.

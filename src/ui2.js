@@ -73,8 +73,10 @@ function panelHTML(){
 // A button that has only just come up under the finger doesn't count yet: the second tap of a double tap on "Build" would draw a tile
 let panK = '', panT = 0; const early = () => performance.now() - panT < LOOK_MS;
 function drawPanel(){ put('panel', panelHTML()); const m = $('#panel .btn.main'), k = m ? JSON.stringify(m.dataset) : ''; if (k !== panK) { panK = k; panT = performance.now(); } tight(); }
-// A card with a lot to say is set smaller, so that it never lies over the map
-let mapEnd = 0; function tight(){ const c = $('#panel .pre, #panel .less, #panel .ideas'); if (!c || wide()) return; const over = () => mapEnd && $('#hand').getBoundingClientRect().top - 7 - c.offsetHeight < mapEnd; c.classList.remove('lng', 'brief'); if (over()) c.classList.add('lng'); if (over()) c.classList.add('brief'); }
+// Words never lie over the map. What would is set smaller, then smaller still; a lesson makes way for the card of the tile just laid down, unless it has something to say about it; and of three long ideas the last one goes
+let mapEnd = 0; function tight(last){ const p = $('#panel'), B = [...p.children].filter(e => e.matches('.pre, .less, .ideas')), over = () => mapEnd && $('#hand').getBoundingClientRect().top - 1 - p.offsetHeight < mapEnd; if (!B.length || wide()) return;
+  for (const e of B) e.classList.remove('lng', 'brief', 'fold'); for (const k of B.length > 1 ? ['lng', 'brief', 'fold'] : ['lng', 'brief']) if (over()) for (const e of B) e.classList.add(k);
+  if (last && Array.isArray(ui.ideas) && ui.idea < 0 && ui.ideas.length > 2 && over()) { ui.ideas = ui.ideas.slice(0, 2); put('panel', panelHTML()); tight(); } }
 
 // ---------- the hand ----------
 function handList(){ const w = me(), h = !gate() && handNow(); if (!h || !h.length || V.over) return null; const st = planS(); return h.map((kind, k) => ({kind, dir: ui.k === k ? ui.dir : BD().dirOnMap(0), sel: ui.k === k, can: !st || canAny(kind)})); }
@@ -86,7 +88,7 @@ function deckHTML(L){ if (isTable()) return ''; const id = mineNow() && (S.ask.k
 let handL = [];
 function render(){
   const b = document.body; b.className = (ui.home ? 'in-home' : 'in-game') + (isTable() ? ' table' : '') + (G && !G.known ? ' waiting' : '') + (NEAR.on ? ' app' : '') + (v3() ? ' v3' : ' plain') + (wide() ? ' side' : ' up') + (corner() ? ' corner' : '') + (G && G.lesson ? ' lesson' : '') + (G && V && !ui.home && gate() ? ' gated' : ''); if (ui.home) { put('home', homeHTML()); renderLayer(); return; }
-  if (!V) return; const L = handList(); handL = L || []; b.classList.toggle('nohand', !L); putTop(); drawPanel(); put('hand', deckHTML(L)); fitBoard(); tight(); syncBoard(); const B = BD(); try { B.hand(L); } catch (e) { console.warn('hand', e); } drawPlace(); drawTags(); renderLayer(); if (G.lesson) pointOut();
+  if (!V) return; const L = handList(); handL = L || []; b.classList.toggle('nohand', !L); putTop(); drawPanel(); put('hand', deckHTML(L)); fitBoard(); tight(true); syncBoard(); const B = BD(); try { B.hand(L); } catch (e) { console.warn('hand', e); } drawPlace(); drawTags(); renderLayer(); if (G.lesson) pointOut();
 }
 // the held tile over the map, and every space that matters to what is being looked at
 function drawPlace(){ const B = BD(), h = held(), m = []; let g = null; if (playing) { B.marks([]); B.ghost(null); return; }
