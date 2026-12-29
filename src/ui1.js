@@ -14,6 +14,13 @@ function hap(kind){ if (!prefs.haptic) return; try { if (NEAR.on) { window.webki
 
 // S is the real state, always up to date. V is what the screen shows: it follows S as each move is played out.
 let games = LS.get('games', {}) || {}, G = null, S = null, V = null, stack = [], applied = 0, myName = LS.get('name', '');
+// One name for every game in Pocket Table (games-ios/docs/LAYOUT.md, part 6): window.__appPlayer = {name} is this player's own name here, cleaned like the name box, and an appplayer event says it changed.
+// What the player types here goes to the app once they pause, never an empty name, and never a name the app has just sent. What the app sends while they type is older than what they type. A website has none of this
+let nameT = 0, told = null;
+const appName = () => P.cleanName((window.__appPlayer || {}).name || ''), tellName = () => { clearTimeout(nameT); nameT = 0; if (!APPH || !window.__appPlayer || !myName || myName === told) return; told = myName; try { APPH.postMessage({op: 'name', name: myName}); } catch (_) {} };
+const setName = v => { v = P.cleanName(v); if (v === myName) return; myName = v; LS.set('name', v); clearTimeout(nameT); nameT = setTimeout(tellName, 700); };
+const takeName = () => { const v = appName(); if (!v) { told = null; return; } if (nameT) return; told = v; if (v !== myName) { myName = v; LS.set('name', v); for (const e of $$('#myname, #jname')) { e.value = v; const w = e.closest('.who'); if (w) w.classList.toggle('full', v.length >= 8); } } };
+takeName(); addEventListener('appplayer', takeName); addEventListener('pagehide', () => { if (nameT) tellName(); });
 // The tile in the hand: ui.k which one, ui.dir which way it points, ui.s the space it was put on, ui.flip whether its second half is on that space
 const ui = {home: true, sheet: null, w3: false, open: -1, toastQ: [], over: false, overSeen: null, cap: '', lastMe: null, joining: null, invite: null, jcode: '', nearBox: false, asTable: false, quietUntil: 0, quietCap: 0,
   k: null, dir: 0, s: null, flip: false, pre: null, info: null, ideas: null, idea: -1, n: prefs.n, x: prefs.x, map: prefs.map, via: prefs.via === 'sound' ? 'here' : prefs.via, seenPast: 0};

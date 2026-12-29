@@ -21,12 +21,13 @@ SPY = """window.__spy=[];addEventListener('load',()=>{const X=window.__EA;if(!X)
 # Pocket Table's bridges (games-ios/docs/LAYOUT.md, parts 3 to 5): what the page sends them is kept in window.__sent
 APP = "(()=>{window.__sent=[];const keep=n=>({postMessage:m=>{try{window.__sent.push([n,JSON.parse(JSON.stringify(m))])}catch(_){}}});window.webkit={messageHandlers:{app:keep('app'),nearby:keep('nearby')}}})()"
 class Dev:
-    def __init__(s, b, name, prefs='{"fast":true}', size=(393, 852), app=False, audio=None):
+    def __init__(s, b, name, prefs='{"fast":true}', size=(393, 852), app=False, audio=None, player=None):
         s.ctx = b.new_context(viewport={'width': size[0], 'height': size[1]}, has_touch=True, service_workers='block', reduced_motion='reduce'); s.name = name
         if LIVE: s.ctx.route('**/alert', lambda q: q.fulfill(status=200, body='{}', headers={'Access-Control-Allow-Origin': '*'}))
         s.ctx.add_init_script(('' if LIVE else f"self.__RELAY='http://127.0.0.1:{rel.server_address[1]}'; ") + f"if(!localStorage.getItem('eaves.prefs')) localStorage.setItem('eaves.prefs','{prefs}');" + SPY + ("HTMLCanvasElement.prototype.getContext=(f=>function(k,...a){ return /webgl/.test(k)?null:f.call(this,k,...a); })(HTMLCanvasElement.prototype.getContext);" if PLAIN else ''))
         if app: s.ctx.add_init_script(APP)
         if audio is not None: s.ctx.add_init_script('window.__appAudio=' + audio)
+        if player is not None: s.ctx.add_init_script(f"window.__appPlayer={{name:{__import__('json').dumps(player)}}}")
         s.open()
     def sent(s, op=None, p=None): return [m for m in (p or s.p).evaluate('window.__sent||[]') if op is None or m[1].get('op') == op]
     def bare(s, q):
@@ -200,6 +201,20 @@ def t_audio(b):
     d = Dev(b, 'Ann', app=True, audio='{fx:true,music:false}'); up(d); d.p.wait_for_timeout(1500); check('audio: app music off from the start: no music, effects play', tune(d) is None and d.p.evaluate('SFX.stats().music') == 0 and fx(d) > 0, d.p.evaluate('SFX.stats()')); d.ev('(X.DO.settings(),0)'); check('audio: the Music switch says why, Sounds doesn’t', note(d) == 1 and 'Off in' in d.p.locator('[data-p=music]').locator('xpath=..').inner_text(), d.p.locator('#lsheet').inner_text()[:200]); d.ctx.close()
     d = Dev(b, 'Ann', prefs='{"fast":true,"fx":false,"music":false}', app=True, audio='{fx:true,music:true}'); d.p.locator('.hero h1').click(); d.p.wait_for_timeout(600); say(d, '{fx:true,music:true}'); check('audio: the game’s own switches off: the app doesn’t switch them on', fx(d) == 0 and tune(d) is None, d.p.evaluate('SFX.stats()')); d.ctx.close()
     d = Dev(b, 'Web'); up(d); check('website: effects and music as before', d.wait("SFX.stats().playing==='home'", 9) and fx(d) > 0, d.p.evaluate('SFX.stats()')); d.ev('(X.DO.settings(),0)'); check('website: no word of Pocket Table', 'Pocket Table' not in d.p.locator('#lsheet').inner_text())
+
+def t_player(b):
+    """Pocket Table: one name for every game, window.__appPlayer, the appplayer event and {op: 'name'} (LAYOUT.md, part 6)"""
+    told = lambda d: [m[1]['name'] for m in d.sent('name')]; box = lambda d: d.p.input_value('#myname'); mine = lambda d: d.p.evaluate("JSON.parse(localStorage.getItem('eaves.name'))"); say = lambda d, n: d.p.evaluate("n=>{window.__appPlayer={name:n};dispatchEvent(new Event('appplayer'))}", n); rest = lambda d: d.p.wait_for_timeout(900)
+    d = Dev(b, 'Ann', app=True, player='Jeremiah-Long!'); check('name: the app’s name is in the box, shortened as the box does', box(d) == 'Jeremiah' and mine(d) == 'Jeremiah', [box(d), mine(d)]); rest(d); check('name: and isn’t sent back shortened', told(d) == [], told(d))
+    d.ev("(X.ui.via='here',X.ui.n=2,X.prefs.seats={1:'0'},X.DO.start(),0)"); d.wait('X.G'); check('name: a new game uses it', d.ev('X.G.names.A') == 'Jeremiah', d.ev('X.G.names')); say(d, 'Mo'); check('name: a new name from the app leaves the game that has started alone', d.ev('X.G.names.A') == 'Jeremiah' and mine(d) == 'Mo'); d.ev('(X.goHome(),0)'); check('name: and is in the box at home', box(d) == 'Mo', box(d))
+    say(d, 'Mia'); check('name: changed in the app, the box follows at once', box(d) == 'Mia' and mine(d) == 'Mia', box(d)); rest(d); check('name: nothing is echoed', told(d) == [], told(d))
+    d.p.click('#myname'); d.p.fill('#myname', ''); d.p.keyboard.type('Zo', delay=40); say(d, 'Mia'); d.p.keyboard.type('e', delay=40); check('name: an older name from the app doesn’t disturb the typing', box(d) == 'Zoe', box(d)); rest(d); check('name: what was typed is told once', told(d) == ['Zoe'], told(d)); say(d, 'Zoe'); rest(d); check('name: and the app’s answer changes nothing', told(d) == ['Zoe'] and box(d) == 'Zoe')
+    d.p.fill('#myname', ''); rest(d); check('name: an empty box isn’t told', told(d) == ['Zoe'], told(d)); say(d, ''); check('name: no name in the app: the game keeps its own way', mine(d) == '' and box(d) == ''); say(d, '\u0416\u0435\u043d\u044f'); check('name: a name with no letter this game can write is left alone', box(d) == '' and told(d) == ['Zoe'])
+    d.p.fill('#myname', 'Kit'); d.p.evaluate("dispatchEvent(new Event('pagehide'))"); check('name: leaving at once still tells it', told(d) == ['Zoe', 'Kit'], told(d)); d.p.close(); d.open(); check('name: the app’s name counts again at the next start', box(d) == 'Jeremiah'); d.ctx.close()
+    d = Dev(b, 'Ann', app=True, player=''); rest(d); check('name: none anywhere: nothing told', told(d) == []); d.p.fill('#myname', 'Ann'); rest(d); d.p.close(); d.open(); rest(d); check('name: the game’s own name is told once at the start', told(d) == ['Ann'] and box(d) == 'Ann', told(d)); d.p.fill('#myname', 'Ann'); d.p.close()
+    for q in ('?applist=1', '?appdelete=zzzzz'): p = d.bare(q); check(f'name: not with {q}', d.sent('name', p) == [], d.sent('name', p)); p.close()
+    d.ctx.close(); h = Dev(b, 'Hal'); code = h.host('Hal'); j = Dev(b, 'Joi', app=True, player='Joi'); j.p.close(); j.open('?j=' + code); check('name: an invitation joins under it without asking', j.wait('X.G&&X.G.mySeat==="B"') and h.wait('X.G.names.B==="Joi"'), h.ev('X.G.names'))
+    j.ev('(X.DO.names(),0)'); j.p.fill('[data-name=B]', 'Jo'); j.tap('[data-act=rename]'); rest(j); check('name: changed in an online game, the app hears', told(j) == ['Jo'] and h.wait('X.G.names.B==="Jo"'), told(j)); w = Dev(b, 'Web'); w.p.fill('#myname', 'Web'); rest(w); check('website: as before', mine(w) == 'Web' and not w.sent())
 
 if __name__ == '__main__':
     want = sys.argv[1:]

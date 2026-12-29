@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Thousand Eaves">
-<meta name="build" content="20261229-0947-28bb723f">
+<meta name="build" content="20261229-1104-0cdd7b4a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3686,6 +3686,13 @@ function hap(kind){ if (!prefs.haptic) return; try { if (NEAR.on) { window.webki
 
 // S is the real state, always up to date. V is what the screen shows: it follows S as each move is played out.
 let games = LS.get('games', {}) || {}, G = null, S = null, V = null, stack = [], applied = 0, myName = LS.get('name', '');
+// One name for every game in Pocket Table (games-ios/docs/LAYOUT.md, part 6): window.__appPlayer = {name} is this player's own name here, cleaned like the name box, and an appplayer event says it changed.
+// What the player types here goes to the app once they pause, never an empty name, and never a name the app has just sent. What the app sends while they type is older than what they type. A website has none of this
+let nameT = 0, told = null;
+const appName = () => P.cleanName((window.__appPlayer || {}).name || ''), tellName = () => { clearTimeout(nameT); nameT = 0; if (!APPH || !window.__appPlayer || !myName || myName === told) return; told = myName; try { APPH.postMessage({op: 'name', name: myName}); } catch (_) {} };
+const setName = v => { v = P.cleanName(v); if (v === myName) return; myName = v; LS.set('name', v); clearTimeout(nameT); nameT = setTimeout(tellName, 700); };
+const takeName = () => { const v = appName(); if (!v) { told = null; return; } if (nameT) return; told = v; if (v !== myName) { myName = v; LS.set('name', v); for (const e of $$('#myname, #jname')) { e.value = v; const w = e.closest('.who'); if (w) w.classList.toggle('full', v.length >= 8); } } };
+takeName(); addEventListener('appplayer', takeName); addEventListener('pagehide', () => { if (nameT) tellName(); });
 // The tile in the hand: ui.k which one, ui.dir which way it points, ui.s the space it was put on, ui.flip whether its second half is on that space
 const ui = {home: true, sheet: null, w3: false, open: -1, toastQ: [], over: false, overSeen: null, cap: '', lastMe: null, joining: null, invite: null, jcode: '', nearBox: false, asTable: false, quietUntil: 0, quietCap: 0,
   k: null, dir: 0, s: null, flip: false, pre: null, info: null, ideas: null, idea: -1, n: prefs.n, x: prefs.x, map: prefs.map, via: prefs.via === 'sound' ? 'here' : prefs.via, seenPast: 0};
@@ -4240,7 +4247,7 @@ function joinHTML(){ if (!G || ui.home || G.role !== 'join' || G.known && (G.myS
   return K && !K.none ? joinBox(`Looking for ${G.gid}…`, 'Reading the game so far.') : joinBox(`Waiting for ${G.gid}`, near ? 'Keep the game open on the other device, close by.' : 'Check the code, and keep the game open on the other device.', st); }
 
 // ---------- hosting ----------
-const readName = () => { const e = $('#myname'); if (e) { myName = P.cleanName(e.value); LS.set('name', myName); } };
+const readName = () => { const e = $('#myname'); if (e) setName(e.value); };
 function startGame(){
   readName(); const via = ui.via, here = via === 'here', kinds = here ? prefs.seats : prefs.nseats, n = via === 'sound' ? 2 : ui.n, names = {}, bots = {}; if (via !== 'sound') for (let i = 1; i < n; i++) { const s = E.SEATS[i], k = kinds[i] || (here ? '1' : 'p'); if (k !== 'p') bots[s] = +k; }
   names.A = myName || (here ? Object.keys(bots).length === n - 1 ? 'You' : 'Player 1' : 'Host');
@@ -4274,7 +4281,7 @@ const copy = (t, done) => (navigator.clipboard ? navigator.clipboard.writeText(t
 Object.assign(DO, {
   link: () => openSheet({k: 'link'}), log: () => openSheet({k: 'log'}), names: () => openSheet({k: 'names'}), confirmok: () => { const f = ui.pending; ui.pending = null; closeSheet(); if (f) f(); }, rematch, askagain: () => ask('Start a new game?', 'The same players, map and options. This one stays in your list.', 'Start', rematch),
   via: d => { readName(); ui.via = prefs.via = d.v; savePrefs(); snd('tap'); render(); }, apphome: () => NEAR.home(),
-  joingo: () => { readName(); const c = ($('#jcode').value || '').trim().toLowerCase(); if (!/^[0-9a-z]{5}$/.test(c)) { snd('no'); toast('Check the code', 'It’s 5 letters or numbers.'); return; } ui.jcode = ''; joinCode(c); }, invgo: () => { const c = ui.sheet && ui.sheet.c, e = $('#jname'); if (!c) return; myName = P.cleanName(e && e.value); LS.set('name', myName); ui.jcode = ''; closeSheet(); joinCode(c); }, invtable: () => { ui.asTable = true; DO.invgo(); }, joinnear: () => { readName(); if (ui.nearBox) { ui.nearBox = false; NEAR.browse(null); } else browse(); render(); }, nearjoin: d => { readName(); if (/^[0-9a-z]{5}$/.test(d.g)) joinCode(d.g, true); }, astable: () => { readName(); ui.asTable = !ui.asTable; snd('tap'); if (NEAR.on && ui.asTable && !ui.nearBox) browse(); render(); },
+  joingo: () => { readName(); const c = ($('#jcode').value || '').trim().toLowerCase(); if (!/^[0-9a-z]{5}$/.test(c)) { snd('no'); toast('Check the code', 'It’s 5 letters or numbers.'); return; } ui.jcode = ''; joinCode(c); }, invgo: () => { const c = ui.sheet && ui.sheet.c, e = $('#jname'); if (!c) return; setName(e && e.value); ui.jcode = ''; closeSheet(); joinCode(c); }, invtable: () => { ui.asTable = true; DO.invgo(); }, joinnear: () => { readName(); if (ui.nearBox) { ui.nearBox = false; NEAR.browse(null); } else browse(); render(); }, nearjoin: d => { readName(); if (/^[0-9a-z]{5}$/.test(d.g)) joinCode(d.g, true); }, astable: () => { readName(); ui.asTable = !ui.asTable; snd('tap'); if (NEAR.on && ui.asTable && !ui.nearBox) browse(); render(); },
   joinsnd: () => { readName(); soundOn().then(ok => { if (ok) { ui.joining = true; openSheet({k: 'listen'}); } }); }, joinsndcancel: () => { ui.joining = null; SND.stop(); SX.hold(false); closeSheet(); },
   joincancel: () => { const g = G; if (g && !g.mySeat) { delete games[g.gid]; delete LOOK[g.gid]; } goHome(); }, seatpick: d => resumeSeat(d.s),
   share: () => { const url = (NEAR.on ? SITE : location.origin + location.pathname) + '?j=' + G.gid; if (navigator.share) navigator.share({title: 'Thousand Eaves', text: `Join my game of Thousand Eaves. Code ${G.gid}`, url}).catch(NOP); else copy(url, 'Link copied'); },
@@ -4283,7 +4290,7 @@ Object.assign(DO, {
   tnet: () => { if (!isNet() || NEAR.has(G.gid)) return; G.net.internet = !G.net.internet; if (G.net.internet) { NET.connect(G.gid); NET.publish(G.gid, [...fullSync(), P.msgR(G)]); } else NET.disconnect(); saveStore(); render(); }, tsnd: () => { if (G.net.sound) { G.net.sound = false; SND.stop(); SX.hold(false); saveStore(); render(); } else soundOn().then(ok => { if (ok && G) { G.net.sound = true; saveStore(); render(); } }); },
   resend: () => { if (G.net.internet) SYNC.force(G); if (G.net.sound && SND.started) chirp(fullSync()); toast('Sent again'); },
   onedev: () => { G.oneSeat = G.mySeat; G.hadX = true; sendAll([P.msgX(G, G.mySeat)]); saveStore(); closeSheet(); render(); after(); }, manydev: () => { G.oneSeat = null; sendAll([P.msgY(G, G.mySeat)]); saveStore(); closeSheet(); render(); after(); },
-  rename: () => { $$('[data-name]').forEach(e => { const s = e.dataset.name, v = P.cleanName(e.value); if (!v || v === G.names[s]) return; G.names[s] = uniq(G, s, v); if (isNet()) { myName = v; LS.set('name', myName); sendAll([P.msgL(G, s)]); NEAR.relabel(); } }); saveStore(); closeSheet(); render(); }, upseat: d => { ui.upSeat = d.s; renderLayer(); }, upvia: d => { ui.upVia = d.v; renderLayer(); },
+  rename: () => { $$('[data-name]').forEach(e => { const s = e.dataset.name, v = P.cleanName(e.value); if (!v || v === G.names[s]) return; G.names[s] = uniq(G, s, v); if (isNet()) { setName(v); sendAll([P.msgL(G, s)]); NEAR.relabel(); } }); saveStore(); closeSheet(); render(); }, upseat: d => { ui.upSeat = d.s; renderLayer(); }, upvia: d => { ui.upVia = d.v; renderLayer(); },
   upgo: () => { const L = people(), s = L.includes(ui.upSeat) ? ui.upSeat : L[0], near = (ui.upVia || (NEAR.on ? 'nearby' : '')) === 'nearby'; Object.assign(G, {role: 'host', hostSeat: s, mySeat: s, oneSeat: null, named: true, roster: {[s]: {nonce: HOST}}, net: {internet: true, sound: false}}); if (near) NEAR.mark(G.gid, true); NET.connect(G.gid); sendAll(fullSync()); saveStore(); render(); openSheet({k: 'link'}); },
   invno: () => { G.inv = (G.inv || []).concat(ui.invite.gid); ui.invite = null; saveStore(); renderLayer(); },
   invjoin: () => { const m = ui.invite, old = games[m && m.from] || G; ui.invite = null; if (!m) return; if (m.near || old && NEAR.has(old.gid)) NEAR.mark(m.gid); if (!games[m.gid]) { const g = games[m.gid] = makeGame({gid: m.gid, role: 'join', net: {...old.net}, ...(old.table ? {table: true} : {})}); learn(g, m); if (!g.table) askSeat(g, m.wish || old.mySeat); } openGame(m.gid); }
@@ -4318,7 +4325,7 @@ window.__openSaved = id => { const g = games[id]; if (!g || !g.known && g.role =
 window.__deleteSaved = id => { const g = games[id]; if (!g || g.lesson || !Object.prototype.hasOwnProperty.call(games, id)) return false; if (G && G.gid === id && !ui.home) goHome(); if (ui.sheet && ui.sheet.del === id) { ui.pending = null; closeSheet(); } delGame(id); clearTimeout(tellT); appList(games); return true; };
 window.__EA = {lessons: LESSONS, redraw: () => { render(); }, get S(){ return S; }, get V(){ return V; }, get G(){ return G; }, get games(){ return games; }, get stack(){ return stack; }, get playing(){ return playing; }, ui, prefs, act, canAct, sees, tableMay, openGame, goHome, legal: legalNow, held, onText, NET, NEAR, SND, SYNC, P, E, DO, AI: typeof AI !== 'undefined' ? AI : null, get board(){ return BD(); }, whyNotBack}; window.NET = NET; window.NEAR = NEAR;
 { const q = new URLSearchParams(location.search), code = v => /^[0-9a-z]{5}$/.test(v || ''), j = (q.get('j') || '').toLowerCase(), g = q.get('g') || '', s = q.get('s') || '', h = q.get('h') || '', n = +q.get('n'), m = q.get('m') || 'a', x = parseInt(q.get('x') || '0', 32), o = q.get('open') || ''; if (g || j || o) try { history.replaceState(null, '', location.pathname); } catch (_) {}
-  tellApp();
+  tellApp(); if (window.__appPlayer && !window.__appPlayer.name) tellName();      // the app takes it only while it has no name
   if (code(o) && games[o]) openGame(o);
   else if (code(g) && /^[A-D]$/.test(s) && /^[A-D]$/.test(h) && n > 1 && n <= 4 && P.SETS.includes(q.get('v') || 'a') && E.MAPS[m] && x >= 0 && x < 32) { if (!games[g]) games[g] = makeGame({gid: g, n, map: m, x, role: s === h ? 'host' : 'join', hostSeat: h, mySeat: s, known: true, roster: {[h]: {nonce: HOST}, [s]: {nonce: HOST}}, net: {internet: true, sound: false}}); else if (games[g].role !== 'local') games[g].net.internet = true; openGame(g); }
   else if (code(j) || code(g)) { const c = code(j) ? j : g; if (games[c]) openGame(c); else { ui.jcode = c; render(); if (myName) joinCode(c); else { ui.sheet = {k: 'invited', c}; renderLayer(); } } }
