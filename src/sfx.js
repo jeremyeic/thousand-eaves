@@ -431,7 +431,7 @@ const SFX = (() => {
   }
   function wipe(){ if (live) live.clear(); if (old) old.clear(); live = old = turn = null; if (air) air.stop(); air = null; if (timer){ clearInterval(timer); timer = 0; } for (const g in K.V) for (const v of [...K.V[g]]) free(v); }
   function sync(){                                           // run or rest, whichever is called for now
-    if (!ctx) return; const g = K.master.gain, t = ctx.currentTime;
+    if (warm) spare(); if (!ctx) return; const g = K.master.gain, t = ctx.currentTime;
     if (!held && !hidden() && (fxOn || musOn)){
       if (K.off){ K.off = false; g.cancelScheduledValues(0); g.setValueAtTime(0, t); g.linearRampToValueAtTime(1, t + .05); }
       if (ctx.state !== 'running'){ tried = ms(); quiet(ctx.resume()); } band();
@@ -448,7 +448,7 @@ const SFX = (() => {
     const now = ms(), ct = ctx.currentTime;                  // after a phone call an iPhone can say "running" with its clock stopped
     if (ctx.state === 'running' && ct === stuckCt && now - stuckAt > 700 && !K.off) quiet(ctx.suspend().then(() => K.off ? 0 : ctx.resume()));
     if (ct !== stuckCt){ stuckCt = ct; stuckAt = now; }
-    sync(); spare();
+    warm = true; sync();
   }
   const heard = () => !!ctx && !K.off && fxOn && (ctx.state === 'running' || ms() - tried < 600);      // otherwise it wouldn't sound soon: drop it
   function play(name, o){
@@ -462,8 +462,9 @@ const SFX = (() => {
   function made(m){                                          // are the instruments for this ready? If not they are made next, and band() is called again
     const L = needs(m); if (!L.length) return true; if (!list) list = every(); list = L.concat(list); waiting = true; if (busy) clearTimeout(busy); busy = 0; spare(); return false;
   }
-  function spare(){                                          // instruments not made yet, one at a time, with a breath between
-    if (busy) return; if (!list) list = every(); busy = setTimeout(() => { busy = 0; try { while (list.length){ const [n, k] = list.shift(); if (!bank.has(keyOf(n, k))){ raw(n, k); break; } }
+  const awake = () => (fxOn || musOn) && !held && !hidden(); let warm = false;
+  function spare(){                                          // instruments not made yet, one at a time, with a breath between; not while everything is switched off or out of sight
+    if (busy || !awake()) return; if (!list) list = every(); if (!list.length) return; busy = setTimeout(() => { busy = 0; if (!awake()) return; try { while (list.length){ const [n, k] = list.shift(); if (!bank.has(keyOf(n, k))){ raw(n, k); break; } }
       if (waiting && !(mood && (musOn && needs(mood).length || fxOn && needs('air').length))){ waiting = false; if (ctx && !K.off) band(); } } catch (_) {} if (list.length) spare(); }, waiting ? 7 : 45);
   }
   function hush(){ const g = K.ret.gain, t = ctx.currentTime; slide(g, 0, t, .004); g.setTargetAtTime(1, t + 1.7, .3); }      // the echo of what was just switched off goes too
@@ -473,7 +474,7 @@ const SFX = (() => {
   function music(m){ m = m || null; if (m && !own(MOOD, m)) return; if (m === mood) return; mood = m; if (ctx && !K.off) band(); }
   function init(){
     if (up || !DOC) return; up = true; const go = safe(unlock), look = safe(sync), P = {capture: true, passive: true}; for (const e of ['pointerup', 'touchend', 'click', 'keydown']) DOC.addEventListener(e, go, P);
-    DOC.addEventListener('visibilitychange', look); W.addEventListener('pagehide', look); W.addEventListener('pageshow', look); if (W.AudioContext || W.webkitAudioContext) setTimeout(safe(spare), 900);
+    DOC.addEventListener('visibilitychange', look); W.addEventListener('pagehide', look); W.addEventListener('pageshow', look); if (W.AudioContext || W.webkitAudioContext) setTimeout(safe(() => { warm = true; spare(); }), 900);
   }
   // for tests: 'tower/2@.5+music:day' -> what the speaker would get. opts {seed, v, pan, raw: before the limiter, key: the part of the day effects are tuned to, dry: no air}
   function render(what, seconds, o){
@@ -490,7 +491,7 @@ const SFX = (() => {
     } catch (_) { X = null; return Promise.resolve(none()); } finally { dice = was; }
   }
   const sounding = (s, t) => { let n = 0; for (const v of s) if (v.t0 <= t && t < v.t1 + SNIP) n++; return n; };
-  function stats(){ const t = ctx ? ctx.currentTime : 0, G = K ? K.V : {fx: [], mus: [], air: []}, all = K ? [...G.fx, ...G.mus, ...G.air] : []; return {state: ctx ? ctx.state : 'none', held, mood, playing: live ? live.mood : null, next: turn ? turn.mood : null, leaving: old ? old.mood : null, air: air ? air.mood : null, key: K ? K.mood : null,
+  function stats(){ const t = ctx ? ctx.currentTime : 0, G = K ? K.V : {fx: [], mus: [], air: []}, all = K ? [...G.fx, ...G.mus, ...G.air] : []; return {state: ctx ? ctx.state : 'none', timer: !!timer, held, mood, playing: live ? live.mood : null, next: turn ? turn.mood : null, leaving: old ? old.mood : null, air: air ? air.mood : null, key: K ? K.mood : null,
     voices: sounding(all, t), fx: sounding(G.fx, t), music: sounding(G.mus, t), life: sounding(G.air, t), nodes: all.reduce((n, v) => n + v.n.length, 0), made: bank.size, toMake: list ? list.length : -1}; }
   return {names, moods: Object.keys(MOOD), sets: SET, init: safe(init), unlock: safe(unlock), play: safe(play), music: safe(music), on: safe(on), musicOn: safe(musicOn), hold: safe(hold), get ready(){ return !!ctx && !K.off && ctx.state === 'running'; },
     render, stats, bank: () => every().map(([n, k]) => { const t = ms(), had = bank.has(keyOf(n, k)), x = raw(n, k); return {n, k, ms: had ? -1 : ms() - t, len: x.len}; }), LV};
