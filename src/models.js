@@ -251,7 +251,9 @@ function defineThings() {
     join(t) { t.crowd = this; let e = this.kinds.get(t.kind); if (!e) this.kinds.set(t.kind, e = {list: [], mesh: null}); e.list.push(t); }
     updateMatrixWorld(force) { this.sync(); super.updateMatrixWorld(force); }
     sync() {                      // copy every handle's place into its slot; only what changed goes to the graphics card
-      const scene = this.parent, last = scene && scene.children[scene.children.length - 1] === this;
+      const scene = this.parent, kids = scene.children, old = this.kids || []; let same = kids.length === old.length; for (let i = 0; same && i < old.length; i++) same = kids[i] === old[i];
+      if (!same) { const had = new Set(old); this.kids = kids.slice(); for (const k of this.kids) if (k !== this && !had.has(k)) k.traverse(o => { if (o.isThing && !o.crowd) this.join(o); }); }      // what has just come into the scene joins before this very frame is drawn
+      const last = scene && scene.children[scene.children.length - 1] === this;
       for (const [name, e] of this.kinds) { let n = 0, keep = 0; const L = e.list;
         for (let i = 0; i < L.length; i++) { const t = L[i]; let seen = t.visible, r = t; while (r.parent) { r = r.parent; if (!r.visible) seen = false; } if (r !== scene || t.kind !== name) { t.crowd = null; if (r === scene) this.moved = (this.moved || []).concat(t); continue; } L[keep++] = t; if (!last) t.updateWorldMatrix(true, false); t.seen = seen && t.on; if (t.seen) n++; }
         L.length = keep; if (!n) { if (e.mesh) e.mesh.visible = false; continue; }
@@ -263,7 +265,7 @@ function defineThings() {
       if (this.moved) { const a = this.moved; this.moved = null; for (const t of a) if (!t.crowd) this.join(t); } }
   }
   Thing = class extends T.Object3D {
-    constructor(kind, tint) { super(); this.kind = kind; this.I = [1, 0, Math.random(), 1]; this.C = [1, 1, 1, 0]; this.on = true; this.crowd = null; if (tint) this.tint(tint); this.addEventListener('added', () => this.find()); }
+    constructor(kind, tint) { super(); this.isThing = true; this.kind = kind; this.I = [1, 0, Math.random(), 1]; this.C = [1, 1, 1, 0]; this.on = true; this.crowd = null; if (tint) this.tint(tint); this.addEventListener('added', () => this.find()); }
     be(kind) { if (kind === this.kind) return this; const c = this.crowd; if (c) { const L = c.kinds.get(this.kind).list, i = L.indexOf(this); if (i >= 0) L.splice(i, 1); } this.kind = kind; if (c) c.join(this); return this; }
     find() { if (this.crowd) return; let r = this; while (r.parent) r = r.parent; if (!r.isScene) return; let c = CROWDS.get(r); if (!c) CROWDS.set(r, c = new Crowd()); if (c.parent !== r) r.add(c); c.join(this); }
     tint(h, a = 1) { const c = C(h); this.C[0] = c[0]; this.C[1] = c[1]; this.C[2] = c[2]; this.C[3] = a; return this; }
