@@ -5,7 +5,7 @@
 // E.places and E.settle, taking the first arrangement that has what the lesson needs. So towers, villages and tiles always add up, and a changed map only moves the scene.
 // A lesson that finds no place on the map says so in `broken` and is left out. The late valley is a list of moves; tests/run_words.py find looks for a new one.
 const LESSONS = (() => {
-/*LATE*/const LATE = {moves: 'p0221p4270p2241p41v3p1160p21h1p02l0p22x1p12y1p0181p2190p02r0p1331p00m1p2310p10w0p00j0p0370p23j1p31r1p2060p13w1p24k0p0131p11l1p00r0p03d1p2031', hand: [0, 1, 3], b: [0, 1, 2]};/*END*/
+/*LATE*/const LATE = {moves: 'p02l1p0161p0220p22y1p21x1p32d0p01y1p21s1p4383p01f0p02p1p23d1p0321p1120p20e1p0111p2330p01j1p20s1p01k0p11p0p1011p43k2p03u0p1251p2001p13b1p50f3p2190p40x0', hand: [1, 2, 4], b: [0, 1, 2]};/*END*/
 const {NEAR, GREAT, KINDS, N, W} = E, MAP = 'a', NM = {A: 'You', B: 'Wren'}, nm = w => NM[w], {PL, n_, tileName} = DEEP, [MM, GG, II, MG, MI, GI] = [0, 1, 2, 3, 4, 5], [M, G, I] = [1, 2, 3];
 const must = (v, what) => { if (v == null || v === false || Array.isArray(v) && !v.length) throw new Error('no place on this map for ' + what); return v; }, uniq = a => [...new Set(a)];
 const far = (a, b) => Math.abs(a % W - b % W) + Math.abs((a / W | 0) - (b / W | 0)), gap = (A, B) => { let d = 99; for (const a of A) for (const b of B) d = Math.min(d, far(a, b)); return d; };

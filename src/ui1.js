@@ -30,6 +30,8 @@ const live = () => !playing && V === S && canAct();
 const sees = w => !!V && !!w && !isTable() && (!!V.over || (shared() ? w === V.cur && (!prefs.hide || ui.open === w) : w === me()));
 const gate = () => !!V && shared() && prefs.hide && !V.over && !!V.cur && !bot(V.cur) && ui.open !== V.cur && !playing && V.ask.k !== 'next' && !(G.lesson);
 const nm = w => esc(G && G.names[w] || w), whose = w => nm(w) === 'You' ? 'Your' : nm(w) + (/s$/i.test(nm(w)) ? '’' : '’s'), vb = (w, v) => nm(w) === 'You' ? v : v + 's', sN = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+// On a player's own screen the words speak to them, whatever name they gave
+const mine1 = w => !!w && !!G && !!V && !shared() && !isTable() && w === me(), nmy = w => mine1(w) ? 'You' : nm(w);
 const legalNow = () => live() && !gate() ? E.legal(S).filter(c => !isTable() || tableMay(c)) : [];
 const mineNow = () => live() && !!S.ask && !gate(), v3 = () => !!(WD && ui.w3 && !prefs.simple), BD = () => v3() ? WD : FLAT;
 
@@ -43,15 +45,16 @@ const moodOf = st => { if (st.over) return 'night'; const d = dayOf(st); return 
 const Q = []; let playing = false, tok = 0, hurryF = NOP;
 const wait = ms => new Promise(r => { const t = setTimeout(r, ms * (prefs.fast ? .45 : 1)); hurryF = () => { clearTimeout(t); r(); }; });
 const hurry = () => { if (!playing) return; try { BD().rush(); } catch (_) {} hurryF(); };              // a finger on the valley hurries what is being shown, one thing at a time
-const said = (f, st) => { try { return DEEP.said(f, st || V, nm) || ''; } catch (_) { return ''; } };
+const said = (f, st, who = nmy) => { try { return DEEP.said(f, st || V, who) || ''; } catch (_) { return ''; } };
 const CUE = {place: f => ['place', {plant: E.KINDS[f.kind][0]}], grow: f => ['grow', {n: f.to}], join: () => ['join'], back: () => ['back'], tower: f => ['tower', {n: f.n}], take: () => ['take'], gate: () => ['gate'], draw: () => ['draw'], pass: () => ['pass'], next: () => ['next'], over: f => ['over', {n: f.win.includes(me()) || isTable() || shared() ? 1 : 0}]};
+const panOf = at => { try { const p = at == null ? null : BD().at(at); return p ? Math.max(-.7, Math.min(.7, (p.x / innerWidth * 2 - 1) * .7)) : 0; } catch (_) { return 0; } };      // a sound comes from where it happens
 const DUR = {place: 560, grow: 60, join: 640, back: 420, tower: 560, take: 620, gate: 640, draw: 240, pass: 700, next: 1500, over: 2600};
 async function pump(){
   if (playing) return; playing = true; const t = tok;
   while (Q.length && t === tok) {
     const N = Q.shift(), was = V; V = N; render();
     for (const f of N.fx) {
-      if (t !== tok) return; const c = CUE[f.k]; if (c) snd(...c(f)); if (f.k === 'place' || f.k === 'over') hap('medium');
+      if (t !== tok) return; const c = CUE[f.k]; if (c) { const [k, o] = c(f), pan = panOf(f.at != null ? f.at : f.a), two = f.k === 'place' && E.KINDS[f.kind]; snd(k, {...o, pan}); if (two && two[0] !== two[1]) snd(k, {...o, plant: two[1], v: .6, pan}); } if (f.k === 'place' || f.k === 'over') hap('medium');
       const cap = said(f, N); if (cap && f.k !== 'draw') { ui.cap = cap; drawPanel(); }
       const ms = RM ? Math.min(160, DUR[f.k] || 0) : DUR[f.k] || 0; if (f.k === 'draw' && Q.length) { await wait(ms / 2); continue; }
       const shown = Promise.resolve().then(() => BD().play(Object.assign({st: N, was}, f))).catch(NOP); await (prefs.fast || RM ? wait(ms).then(() => { try { BD().rush(); } catch (_) {} }) : Promise.race([Promise.all([shown, wait(ms)]), sleep(5000)]));

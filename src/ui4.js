@@ -5,7 +5,7 @@ const pickAt = (x, y) => { try { return BD().pick(x, y); } catch (_) { return nu
 const canHold = () => !!planS() && !gate() && !ui.home;
 
 // ---------- picking up, putting down, turning ----------
-function takeTile(k){ const st = planS(); if (!st || st.hand[st.cur][k] == null) return snd('no'); if (ui.k === k) return ui.s == null ? turnTile() : (ui.s = null, ui.note = '', snd('lift'), render()); const keep = ui.s; clearPick(); ui.k = k; ui.dir = BD().dirOnMap(0); snd('lift'); hap('light'); if (keep != null && !waysAt(st, st.hand[st.cur][k], keep).length) ui.s = null; else if (keep != null) putAt(keep, true); render(); }
+function takeTile(k){ const st = planS(); if (!st && mineNow() && S.ask.k !== 'next') { snd('no'); ui.toastQ.length = 0; toast(S.ask.k === 'end' ? 'End your turn first' : 'Draw first', 'You have built already. This tile is for your next turn.'); return; } if (!st || st.hand[st.cur][k] == null) return snd('no'); if (ui.k === k) return ui.s == null ? turnTile() : (ui.s = null, ui.note = '', snd('lift'), render()); const keep = ui.s; clearPick(); ui.k = k; ui.dir = BD().dirOnMap(0); snd('lift'); hap('light'); if (keep != null && !waysAt(st, st.hand[st.cur][k], keep).length) ui.s = null; else if (keep != null) putAt(keep, true); render(); }
 function putAt(s, quiet){
   const h = held(); if (!h) return; const L = waysAt(h.st, h.kind, s), order = [0, 1, 3, 2]; let w = null; for (const t of order) { const d = (ui.dir + t) % 4; w = L.find(q => q.dir === d && !q.flip) || L.find(q => q.dir === d); if (w) break; }
   if (!w) { const rank = {tie: 0, greats: 0, alone: 1, built: 2, off: 3}; let b = 9; for (const flip of [false, true]) for (const t of order) { const d = (ui.dir + t) % 4, {a, b: c} = spotOf(s, d, flip); if (a < 0 || c < 0) continue; const r = rank[E.why(h.st, h.kind, a, d)] + (flip ? .1 : 0); if (r < b) { b = r; w = {dir: d, flip}; } } if (!w) w = {dir: ui.dir, flip: false}; }
@@ -20,7 +20,7 @@ function turnTile(){
 }
 function tapSpace(t){
   const i = t.at, h = held(); if (h) { if (h.a != null && ui.s != null && (i === h.a || i === h.b)) return turnTile(); const c = V.b.c[i], v = E.villAt(V, i); if (!(c || v >= 0) || ui.s != null || waysAt(h.st, h.kind, i).length) return putAt(i); return putAt(i); }
-  const g = E.garden(V, i), v = E.villAt(V, i), was = JSON.stringify(ui.info); let n = null; if (g) { n = {k: 'garden', at: g.w ? g.at : i}; if (g.w && g.at === i) snd('bell'); } else if (v >= 0) n = {k: 'village', v}; else if (V.x & E.X.GATES && E.MAPS[V.map].gates.includes(i)) n = {k: 'gate'};
+  const g = E.garden(V, i), v = E.villAt(V, i), was = JSON.stringify(ui.info); let n = null; if (g) { n = {k: 'garden', at: g.w ? g.at : i}; if (g.w && g.at === i) snd('bell', {n: g.towers, pan: panOf(i)}); } else if (v >= 0) n = {k: 'village', v}; else if (V.x & E.X.GATES && E.MAPS[V.map].gates.includes(i)) n = {k: 'gate'};
   clearPick(); if (n && JSON.stringify(n) !== was) { ui.info = n; snd('tap'); } render();
 }
 function tapAt(t, x, y){ if (!t) { if (ui.info || ui.k != null && ui.s == null) { clearPick(); render(); } return; } if (t.kind === 'hand') return takeTile(t.k); if (t.kind === 'space') tapSpace(t); }

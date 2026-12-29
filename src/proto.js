@@ -31,6 +31,7 @@ const msgH = (G,name,seat) => 'H'+G.gid+G.nonce+(seat||'-')+cleanName(name);    
 const msgK = (G,seat,nonce,name) => 'K'+G.gid+(seat||'-')+nonce+cleanName(name);                     // the host gives it one (- when full)
 const msgM = (G,i,chk) => 'M'+G.gid+b36(i,2)+G.moves[i]+chk;
 const msgX = (G,seat) => 'X'+G.gid+seat, msgY = (G,seat) => 'Y'+G.gid+seat, msgA = (G,seat,id) => 'A'+G.gid+seat+(id||'-');
+const msgL = (G,seat) => 'L'+G.gid+seat+cleanName(G.names[seat]);                                    // somebody changed their name
 const msgR = G => 'R'+G.gid+b36(Math.min(G.moves.length,1295),2)+rand3();                           // "I have this many moves"
 const msgS = G => 'S'+G.gid+head5(G,G.role==='local'?'L':G.hostSeat||'A')+'|'+(bots(G)||'-')+'|'+seatsN(G.n).map(s => cleanName(G.names[s])).join('|')+'|'+G.moves.join('.');
 const readBots = (t,n) => { const o={}; if(t&&t!=='-') for(const [,s,l] of t.matchAll(/([A-D])([0-2])/g)) if(E.SEATS.indexOf(s)<n) o[s]=+l; return o; };
@@ -50,8 +51,9 @@ function parse(t){
   if(type==='M'){ const code=rest.slice(2,-1); return /^[0-9a-z]{2}/.test(rest)&&MOVE.test(code)?{type,gid,i:parseInt(rest.slice(0,2),36),code,chk:rest.slice(-1)}:null; }
   if(type==='X'||type==='Y') return /^[A-D]$/.test(rest)?{type,gid,seat:rest}:null;
   if(type==='A') return /^[A-D]([0-9a-z]{8}|-)$/.test(rest)?{type,gid,seat:rest[0],id:rest[1]==='-'?null:rest.slice(1)}:null;
+  if(type==='L') return (m=/^([A-D])(.+)$/.exec(rest))&&cleanName(m[2])?{type,gid,seat:m[1],name:cleanName(m[2])}:null;
   if(type==='R') return /^[0-9a-z]{5}$/.test(rest)?{type,gid,n:parseInt(rest.slice(0,2),36),nonce:rest.slice(2)}:null;
   return null;
 }
-return {SETS,setOf,X1,MOVE,UNDO_DEPTH,step,news,replay,fresh,seatsN,check,shortHash,stateHash,newGid,rand3,cleanName,msgN,msgC,msgH,msgK,msgM,msgX,msgY,msgA,msgR,msgS,parse,fnv};
+return {SETS,setOf,X1,MOVE,UNDO_DEPTH,step,news,replay,fresh,seatsN,check,shortHash,stateHash,newGid,rand3,cleanName,msgN,msgC,msgH,msgK,msgM,msgX,msgY,msgA,msgR,msgL,msgS,parse,fnv};
 })();

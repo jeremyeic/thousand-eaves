@@ -43,6 +43,8 @@ def tour(ctx, size):
         X(f"X.canAct()&&/place|more/.test(X.S.ask.k)&&X.act({best})"); until("X.canAct()"); 
         if X("X.S.ask.k==='draw'&&X.S.show"): break
     look(pg, size, '10-open'); X("X.DO.pick({k:'d0'})"); look(pg, size, '11-open-picked'); X("X.act('d0')"); until("X.canAct()"); X("X.S.ask.k==='draw'&&X.act('d3')"); until("X.canAct()&&/place|more/.test(X.S.ask.k)"); show(best); look(pg, size, '12-four-placed')
+    go(3, 'c', 3 | 8, 5); LONG = "X.G.names=Object.assign(X.G.names,{A:'Wilhelmi',B:'Maximili',C:'Annmarie'})"; X(LONG); until("X.canAct()&&/place|more/.test(X.S.ask.k)"); X("(X.V.past=[{map:'a',win:['A'],left:{A:0,B:11,C:4}}],X.V.sum={A:0,B:11,C:14},X.redraw(),1)"); look(pg, size, '14-three-road'); show(best); look(pg, size, '15-three-placed'); X('X.DO.unpick()')
+    X("(X.G.role='host',X.G.hostSeat=X.G.mySeat='A',X.G.roster={A:{nonce:'---'}},X.G.named=true,X.redraw(),1)"); look(pg, size, '16-online'); X("(X.G.oneSeat='B',X.redraw(),1)"); look(pg, size, '17-watching'); X("(X.G.oneSeat=null,X.G.role='local',X.redraw(),1)"); X("X.DO.pile()"); look(pg, size, '18-pile'); X('X.DO.uninfo()')
     if X("typeof X.lessons==='object'&&X.lessons.length>1"):
         X("X.DO.lesson({l:X.lessons[0].id})"); pg.wait_for_timeout(500); look(pg, size, '13-lesson')
     if errs: BAD.append((size, 'errors', errs)); print('  !! ', errs[:3])

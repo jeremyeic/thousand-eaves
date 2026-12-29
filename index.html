@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Thousand Eaves">
-<meta name="build" content="20261229-0059-3f027b94">
+<meta name="build" content="20261229-0656-31132734">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -28,11 +28,11 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 #g{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;pointer-events:none}.in-home #g,.in-home #tags{display:none}#g button,#g .nbar{pointer-events:auto}#mid{flex:1}#tags{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}.waiting #g,.waiting #tags{visibility:hidden}
 /* the bar and the players */
 #top{padding:calc(var(--sat) + 6px) max(10px,var(--cr),var(--sar)) 0 max(10px,var(--cl),var(--sal))}.bar{display:flex;align-items:center;gap:8px}.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#10201fc9;flex:none;box-shadow:0 2px 10px #0003}.ttl{flex:1;min-width:0;padding:5px 12px 6px;border-radius:14px;background:#10201fc9;height:44px;display:flex;flex-direction:column;justify-content:center}.ttl b{display:block;font:400 18px/1.05 var(--ser);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl span{font-size:12.5px;line-height:1.15;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pile{display:flex;align-items:center;gap:6px;height:44px;padding:0 11px 0 9px;border-radius:14px;background:#10201fc9;font-weight:700;font-variant-numeric:tabular-nums}.pile i{width:13px;height:20px;border-radius:4px;background:linear-gradient(#d2502f 50%,#edc04f 50%);box-shadow:2px -2px 0 -.500px #8b78f5}
+.pile{display:flex;align-items:center;gap:6px;height:44px;padding:0 11px 0 9px;border-radius:14px;background:#10201fc9;font-weight:700;font-variant-numeric:tabular-nums}button.pile{color:inherit}.pile.at{outline:2px solid #fff9;outline-offset:1px}.pile i{width:13px;height:20px;border-radius:4px;background:linear-gradient(#d2502f 50%,#edc04f 50%);box-shadow:2px -2px 0 -.500px #8b78f5}
 .ib.un{width:auto;min-width:50px;padding:3px 6px 2px;align-content:center;line-height:1;gap:1px}.un small,.hd small,.sq small{font-size:12px;font-weight:700;line-height:1;color:inherit}.off>*{opacity:.45}.dot i{width:12px;height:12px;border-radius:50%;background:#8fd07a;box-shadow:0 0 8px #8fd07a}.dot.warn i{background:#f0885a;animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.35}}
-.pls{display:grid;gap:6px;margin-top:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.pls.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.pls.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.pl{display:flex;align-items:center;gap:5px;min-width:0;min-height:40px;padding:3px 9px;border-radius:13px;background:#10201fc9;border:2px solid #0000;box-shadow:inset 0 -3px 0 -0px color-mix(in srgb,var(--h) 70%,#0000);position:relative}.pl b{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tw{display:flex;align-items:center;gap:2px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.pl small{font-size:12px}.pl.on{border-color:var(--h);background:#1c3a36f0;box-shadow:0 0 16px color-mix(in srgb,var(--h) 45%,#0000)}.pl.at{outline:2px solid #fff9;outline-offset:1px}.n4 .pl b{font-size:13.5px}.n4 .pl .em{width:15px;height:15px}.up .n4 .pl{padding:4px 7px 5px;gap:1px 5px;flex-wrap:wrap;min-height:46px}.up .n4 .pl b{order:-1;font-size:13.5px;line-height:1.15;flex:1 0 100%}.up .n4 .tw{font-size:17px;line-height:1}#probe{position:absolute;visibility:hidden;height:var(--panel);width:1px}.lesson{--panel:clamp(150px,25vh,220px)}
+.pls{display:grid;gap:6px;margin-top:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.pls.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.pls.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.pl{display:flex;align-items:center;gap:5px;min-width:0;min-height:40px;padding:3px 9px;border-radius:13px;background:#10201fc9;border:2px solid #0000;box-shadow:inset 0 -3px 0 -0px color-mix(in srgb,var(--h) 70%,#0000);position:relative}.pl b{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tw{display:flex;align-items:center;gap:2px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.pl small{font-size:12px}.pl.on{border-color:var(--h);background:#1c3a36f0;box-shadow:0 0 16px color-mix(in srgb,var(--h) 45%,#0000)}.pl.at{outline:2px solid #fff9;outline-offset:1px}.n4 .pl b{font-size:13.5px}.n4 .pl .em{width:15px;height:15px}.up .n4 .pl{padding:4px 7px 5px;gap:1px 5px;flex-wrap:wrap;min-height:46px}.up .n4 .pl b{order:-1;font-size:13.5px;line-height:1.15;flex:1 0 100%}.up .n4 .tw{font-size:17px;line-height:1}.pl small{white-space:nowrap}@media (max-width:620px){.up .n3 .pl{padding:4px 9px 5px;gap:1px 5px;flex-wrap:wrap;min-height:46px}.up .n3 .pl b{order:-1;font-size:14px;line-height:1.15;flex:1 0 100%}.up .n3 .tw{font-size:17px;line-height:1}}#probe{position:absolute;visibility:hidden;height:var(--panel);width:1px}.lesson{--panel:clamp(150px,25vh,220px)}
 /* under the map: words and buttons, then the hand */
-#deck{position:relative;padding:0 max(8px,var(--sar)) calc(var(--sab) + 6px) max(8px,var(--sal))}#panel{position:absolute;left:0;right:0;bottom:100%;padding:0 max(10px,var(--sar)) 6px max(10px,var(--sal));display:grid;gap:7px;justify-items:center;grid-template-columns:minmax(0,1fr)}#hand{height:var(--hand);display:flex;align-items:center;gap:6px;border-radius:24px;box-shadow:inset 0 0 0 1.500px #ffffff14}.table #hand{display:none}#slabs{flex:1;height:100%;position:relative}.hb{position:absolute;width:31%;height:94%;transform:translate(-50%,-50%);touch-action:none;border-radius:18px;pointer-events:auto}.hd{width:52px;height:56px;background:#ffffff12;box-shadow:none;align-content:center;gap:2px}#hand .hd:first-child{margin-left:8px}#hand .hd:last-child{margin-right:8px}.nohand .hd{visibility:hidden}
+#deck{position:relative;padding:0 max(8px,var(--sar)) calc(var(--sab) + 6px) max(8px,var(--sal))}#panel{position:absolute;left:0;right:0;bottom:100%;padding:0 max(10px,var(--sar)) 6px max(10px,var(--sal));display:grid;gap:7px;justify-items:center;grid-template-columns:minmax(0,1fr)}#hand{height:var(--hand);display:flex;align-items:center;gap:6px;border-radius:24px;box-shadow:inset 0 0 0 1.500px #ffffff14}.table #hand{display:none}#slabs{flex:1;height:100%;position:relative}.hb{position:absolute;width:31%;height:94%;transform:translate(-50%,-50%);touch-action:none;border-radius:18px;pointer-events:auto}.hd{width:52px;height:56px;background:#10201fb8;box-shadow:none;align-content:center;gap:2px}#hand .hd:first-child{margin-left:8px}#hand .hd:last-child{margin-right:8px}.nohand .hd{visibility:hidden}
 .say{display:grid;gap:8px;justify-items:center;width:100%;pointer-events:none}.say>span{display:inline-block;max-width:460px;padding:9px 17px;border-radius:18px;background:#10201fd9;font-weight:600;text-align:center;text-wrap:balance;box-shadow:0 4px 18px #0004}.say small{margin-top:2px;text-wrap:pretty;color:#cfdad2}.yn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .btn{min-height:46px;padding:7px 17px;border-radius:15px;background:#24433ff2;border:1.5px solid #3c5f59;font-weight:600;text-align:center;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}.btn.main{background:linear-gradient(#ffdc8a,#e9aa42);color:#2c1c06;border-color:#ffe9b4;box-shadow:0 4px 16px #0004}.btn.main small{color:#5a4210}.btn:disabled{opacity:.6}.say .yn .btn.main{min-width:210px;min-height:54px;font-size:18px}.btn.sq{min-width:54px;padding:5px 6px;gap:2px;line-height:1}
 .pre{width:100%;max-width:480px;pointer-events:auto;border-radius:20px;padding:10px 10px 10px 15px;background:linear-gradient(#fffaf0,#f3e8cf);color:var(--pink);box-shadow:0 8px 26px #0006;animation:up .16s ease-out;display:grid;gap:8px}.pre .pt b{font:400 19px/1.15 var(--ser)}.pre small{color:#5c5238;font-size:14.5px;margin-top:3px}.pre small{text-wrap:pretty}.th{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px}.th>b{min-width:0}.th .ch{margin:0;flex-wrap:wrap}.pre.go{box-shadow:0 8px 26px #0006,0 0 0 2.500px var(--gold2)}.pre.bad{box-shadow:0 8px 26px #0006,0 0 0 2.500px #e5785c}.pre .pb{display:flex;gap:7px}.pre .pb>.btn:not(.sq){flex:1}.pre .btn:not(.main){background:#2b2a1c14;border-color:#2b2a1c2e;color:inherit}.pre.inf,.pre.hold{grid-template-columns:minmax(0,1fr) auto;align-items:center}.pre.bad .main{flex:1;flex-direction:row;gap:8px}.pre.bad .main small{color:inherit;margin:0;font-size:16px}.pre .nt{color:#8a4b12;font-weight:600}
@@ -58,19 +58,20 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 .scrim{position:fixed;inset:0;background:#0a1413a8;display:flex;align-items:flex-end;justify-content:center;z-index:9;padding-top:max(calc(var(--sat) + 8px),var(--ch))}.sheet{position:relative;width:100%;max-width:560px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--pan);border-radius:26px 26px 0 0;padding:18px 18px calc(var(--sab) + 20px);animation:up .22s ease-out;-webkit-overflow-scrolling:touch}.still .sheet{animation:none}.sheet h2{font-size:29px;line-height:1.1;margin:4px 52px 8px 0}.sheet h3{font-size:20px;margin:16px 0 8px}.x{position:sticky;float:right;top:0;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#2b4b46;z-index:2;margin:-4px -4px 0 0}.mid{align-items:center;padding:16px;padding-top:max(16px,var(--ch))}.mid .sheet{border-radius:26px;max-width:420px}@keyframes up{from{transform:translateY(34px);opacity:0}}
 .sc{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sc td,.sc th{padding:9px 4px;border-top:1px solid var(--line);text-align:center}.sc th{font-size:12.5px;font-weight:500;color:var(--dim);border:0;line-height:1.15}.sc td:first-child{text-align:left;display:flex;align-items:center;gap:8px}.sc .n{font-weight:800;font-size:20px}.sc .win{background:#ffd97a1f}.bld{margin-top:16px;font-size:12px;opacity:.7}
 .lg{padding:8px 0 8px 12px;border-top:1px solid var(--line);box-shadow:inset 4px 0 0 var(--h)}.lg p{margin:2px 0;display:flex;gap:8px;align-items:center}.lg .grow,.lg .draw{color:var(--dim)}
-.toast{position:fixed;left:calc(50% - var(--cr) / 2);transform:translateX(-50%);width:min(440px,calc(100% - 28px - var(--cr)));top:calc(var(--sat) + 104px);background:#28504a;border:1px solid #47736b;border-radius:16px;padding:12px 16px;z-index:12;box-shadow:0 8px 30px #0007;animation:tin .2s}.toast b{display:block}.toast.inv{top:auto;bottom:calc(var(--sab) + 16px)}@keyframes tin{from{opacity:0}}
-.toc{display:flex;gap:7px;margin:6px 46px 10px -18px;padding:8px 14px 8px 18px;overflow-x:auto;position:sticky;top:-18px;background:var(--pan);z-index:1;scrollbar-width:none}.toc::-webkit-scrollbar{display:none}.toc button{flex:none;white-space:nowrap;min-height:44px;padding:0 14px;border-radius:13px;background:#ffffff14;font-weight:600;font-size:15px}.guide{font-size:16px;line-height:1.5}.guide section{scroll-margin-top:66px}.guide h3{font-size:25px;margin:26px 0 8px}.guide h4{font-size:16px;margin:16px 0 4px;color:var(--gold2)}.guide p{margin:0 0 10px}.guide ul,.guide ol{padding-left:20px;margin:0 0 12px}.guide li{margin:4px 0}.guide svg{max-width:100%}
+.toast{position:fixed;left:calc(50% - var(--cr) / 2);transform:translateX(-50%);width:min(440px,calc(100% - 28px - var(--cr)));top:calc(var(--sat) + 104px);background:#28504a;border:1px solid #47736b;border-radius:16px;padding:12px 16px;z-index:12;box-shadow:0 8px 30px #0007;animation:tin .2s}.toast:not(.inv){pointer-events:none}.toast b{display:block}.who.full::after{content:'8 letters at most';font-size:12.5px;color:var(--dim);white-space:nowrap;padding-right:12px}.toast.inv{top:auto;bottom:calc(var(--sab) + 16px)}@keyframes tin{from{opacity:0}}
+.toc{display:flex;gap:7px;margin:6px 46px 10px -18px;padding:8px 14px 8px 18px;box-shadow:64px 0 0 var(--pan);overflow-x:auto;position:sticky;top:-18px;background:var(--pan);z-index:1;scrollbar-width:none}.toc::-webkit-scrollbar{display:none}.toc button{flex:none;white-space:nowrap;min-height:44px;padding:0 14px;border-radius:13px;background:#ffffff14;font-weight:600;font-size:15px}.guide{font-size:16px;line-height:1.5}.guide section{scroll-margin-top:66px}.guide h3{font-size:25px;margin:26px 0 8px}.guide h4{font-size:16px;margin:16px 0 4px;color:var(--gold2)}.guide p{margin:0 0 10px}.guide ul,.guide ol{padding-left:20px;margin:0 0 12px}.guide li{margin:4px 0}.guide svg{max-width:100%}
 /* a page broader than high: the map on the left, everything else in a column on the right */
-.side #g{left:auto;right:0;width:clamp(290px,calc(100vw - 117vh - 20px),430px);--sl:0}.side #deck{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding-bottom:calc(var(--sab) + 8px)}.side #panel{position:static;flex:0 1 auto;min-height:0;overflow:auto;padding:4px 4px 8px;margin:0 -4px;scrollbar-width:none}.side #panel::-webkit-scrollbar{display:none}.side #hand{flex:none}.side #mid{min-height:4px}.side .pls{grid-template-columns:repeat(2,minmax(0,1fr))}.side{--hand:clamp(84px,17vh,150px)}.side .say>span{max-width:100%}.side .n4 .pl{padding:4px 9px 5px;gap:1px 5px;flex-wrap:wrap;min-height:48px}.side .n4 .pl b{order:-1;font-size:14.500px;line-height:1.15;flex:1 0 100%}
+.side #g{left:auto;right:0;width:clamp(290px,calc(100vw - 117vh - 20px),430px);--sl:0}.side #deck{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding-bottom:calc(var(--sab) + 8px)}.side #panel{position:static;flex:0 1 auto;min-height:0;overflow:auto;padding:4px 4px 8px;margin:0 -4px;scrollbar-width:none}.side #panel::-webkit-scrollbar{display:none}.side #hand{flex:none}.side #mid{min-height:4px}.side .pls{grid-template-columns:repeat(2,minmax(0,1fr))}.side{--hand:clamp(84px,17vh,150px)}.side .say>span{max-width:100%}.side .n4 .pl{padding:4px 9px 5px;gap:1px 5px;flex-wrap:wrap;min-height:48px}.side .n4 .pl b{order:-1;font-size:14.500px;line-height:1.15;flex:1 0 100%}.side .pls.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.side .n3 .pl{padding:4px 8px 5px;gap:1px 5px;flex-wrap:wrap;min-height:48px}.side .n3 .pl b{order:-1;font-size:14px;line-height:1.15;flex:1 0 100%}
 /* the clock corner beside the map: the title takes the room left of the clock, all buttons stand below it */
-.side.corner .bar{margin-right:0}.side.corner #top{padding-top:calc(var(--sat) + 8px);padding-right:max(10px,var(--sar))}.side.corner .bar{flex-wrap:wrap}.side.corner .ttl{order:-1;flex:0 0 100%;height:calc(var(--ch) - 8px);padding-right:var(--cr)!important;background:none;padding-left:4px}.side.corner .ttl b{font-size:26px;white-space:normal}.side.corner .ttl span{font-size:14px;margin-top:4px;white-space:normal}.side.corner .bar>.ib,.side.corner .pile{flex:1 1 44px;justify-content:center}
+.side.corner .bar{margin-right:0}.side.corner #top{padding-top:calc(var(--sat) + 8px);padding-right:max(10px,var(--sar))}.side.corner .bar{flex-wrap:wrap}.side.corner .ttl{order:-1;flex:0 0 calc(100% - var(--cr) - 8px);margin-right:calc(var(--cr) + 8px);height:calc(var(--ch) - 12px);padding:4px 14px}.side.corner .ttl b{font-size:26px;white-space:normal}.side.corner .ttl span{font-size:14px;margin-top:4px;white-space:normal}.side.corner .bar>.ib,.side.corner .pile{flex:1 1 44px;justify-content:center}
 @media (max-height:720px){.pre{padding:7px 8px 8px 13px;gap:6px;border-radius:18px}.pre .pt b{font-size:17.5px}.pre small{font-size:14px;line-height:1.25;margin-top:2px}.pre .btn,.say .yn .btn.main{min-height:44px;font-size:16.500px}.ih{display:none}.ideas{padding:5px;gap:4px;border-radius:17px}.idea{min-height:38px;padding:3px 9px;font-size:14px;line-height:1.2;gap:8px}.say{gap:6px}.say>span{padding:7px 14px}.say small{font-size:13px}.less{padding:8px 13px 9px;border-radius:18px}.less p{font-size:15px;line-height:1.3;margin-top:4px}.less .re,.less .no{font-size:14.500px}.less .btn{margin-top:7px;min-height:44px}.up{--hand:82px}:root{--panel:146px}.lesson{--panel:176px}}
 @media (max-height:520px){.side #top{padding-top:6px}.side .pls{margin-top:5px;gap:5px}.side .pl{min-height:34px;padding:2px 8px}.side{--hand:80px}.side .say small{display:none}.side .less p{font-size:14.500px;line-height:1.28}.side .less .re{display:none}.side .n4 .tp,.side .n4 .pl .em{display:none}.side .n4 .pl{flex-wrap:nowrap;min-height:34px;padding:2px 8px}.side .n4 .pl b{order:0;flex:1;font-size:13.5px}.scrim{padding-top:8px}}
 @media (max-height:520px) and (max-width:800px){.side .ttl{display:none}.side .bar>*{flex:1;justify-content:center}.side .pre small{font-size:13.500px}}
+@media (max-width:620px){.ideas{padding:6px;gap:4px}.idea{min-height:40px;padding:4px 10px;font-size:14.5px;line-height:1.2}.ih .btn{min-height:44px}}
 @media (max-height:850px){.ih{display:none}}
 @media (min-height:800px){.up{--panel:clamp(150px,20vh,216px)}}
 @media (min-width:860px){.hcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:34px;max-width:1080px;margin:0 auto;align-items:start}.corner .hcols{padding-top:max(0px,calc(var(--ch) - 44px))}.hl{position:sticky;top:0}.hr{margin:0}.hero h1{font-size:clamp(60px,8vw,104px)}.scrim{align-items:center;padding:20px;padding-top:max(20px,var(--ch))}.sheet{border-radius:26px;padding-bottom:20px}.s-guide,.s-log{max-width:720px}}
-@media (min-width:760px) and (min-height:760px){:root{--hand:148px}.up{--hand:148px;--panel:222px}.lesson{--panel:270px}.ttl b{font-size:22px}.ttl{height:52px}.ttl span{font-size:14.5px}.ib,.pile{height:52px;min-width:52px}.pl{min-height:50px;padding:4px 14px;gap:8px}.pl b{font-size:18px}.tw{font-size:22px}.em{width:22px;height:22px}.say>span{font-size:18px;max-width:560px}.say small{font-size:15.5px}.pre,.ideas,.less{max-width:560px;font-size:17px}.pre .pt b{font-size:22px}.pre small{font-size:16px}.pin.num{font-size:16px;min-width:27px;height:27px;border-radius:14px}.up #top{max-width:900px;width:100%;margin:0 auto}.up #deck{max-width:760px;width:100%;margin:0 auto}.side #g{width:clamp(340px,max(31vw,calc(100vw - 114vh)),560px)}.side .n4 .pl b{font-size:16.500px}.side .n4 .pl{min-height:62px;padding:6px 12px 7px}.table .ttl b{font-size:28px}.table .pl b{font-size:22px}.table .tw{font-size:28px}.table .say>span{font-size:22px}}
+@media (min-width:760px) and (min-height:760px){:root{--hand:148px}.up{--hand:148px;--panel:222px}.lesson{--panel:270px}.ttl b{font-size:22px}.ttl{height:52px}.ttl span{font-size:14.5px}.ib,.pile{height:52px;min-width:52px}.pl{min-height:50px;padding:4px 14px;gap:8px}.pl b{font-size:18px}.tw{font-size:22px}.em{width:22px;height:22px}.say>span{font-size:18px;max-width:560px}.say small{font-size:15.5px}.pre,.ideas,.less{max-width:560px;font-size:17px}.pre .pt b{font-size:22px}.pre small{font-size:16px}.pin.num{font-size:16px;min-width:27px;height:27px;border-radius:14px}.up #top{max-width:900px;width:100%;margin:0 auto}.up #deck{max-width:760px;width:100%;margin:0 auto}.side #g{width:clamp(340px,max(31vw,calc(100vw - 114vh)),560px)}.side .pls .pl{min-height:62px;padding:6px 12px 7px;gap:1px 6px;flex-wrap:wrap}.side .pls .pl b{order:-1;font-size:17px;line-height:1.15;flex:1 0 100%}.side .pls.n3 .pl{padding:6px 8px 7px}.side .pls.n3 .pl .em{width:18px;height:18px}.side .pls.n3 .pl b{order:0;flex:1 0 calc(100% - 26px);font-size:16px}.side:not(.corner) .bar{flex-wrap:wrap}.side:not(.corner) .ttl{order:-1;flex:0 0 100%}.side:not(.corner) .bar>.ib,.side:not(.corner) .pile{flex:1 1 44px;justify-content:center}.table .ttl b{font-size:28px}.table .pl b{font-size:22px}.table .tw{font-size:28px}.table .say>span{font-size:22px}}
 /* beside the map: the tiles take the whole width, Ideas and Turn stand below them */
 @media (min-height:600px){.side{--hand:clamp(150px,22vh,236px)}.side #hand{display:grid;grid-template:minmax(0,1fr) 44px/1fr 1fr;gap:4px 8px;padding:4px 6px 6px}.side #slabs{grid-area:1/1/2/3;width:100%}.side #hand .hd{width:auto;height:44px;margin:0;display:flex;justify-content:center;gap:9px}.side .hd small{font-size:14.500px}.side .hd:first-child{grid-area:2/1}.side .hd:last-child{grid-area:2/2}}
 @media (max-width:374px){.bar{gap:6px}.ttl{padding:5px 9px}.pile{padding:0 8px}.n4 .pl .em{display:none}.pre{padding:8px 8px 8px 12px}.pre .pt b{font-size:17.5px}.pre small{font-size:13.5px}}
@@ -116,47 +117,47 @@ const MAPS_SRC = [
 ..A.......B.
 ............
 .....CC....*
-D..........E
-....*.......
+D...........
+....*.....E.
 ......m.....
-.F........G.
-...g....i...
+.F..........
+...g....i.G.
 ............
-H...........
-.....*....II
-...J........
-.......K....
-.*........L.`],
+H....~~....*
+....~~~..II.
+..J..~......
+.......K...L
+.*..........`],
 ['b', 'Three Lakes', 'Everybody starts in the south, and water narrows the way.', `
-.A...~~...B.
+..A..~~~..B.
 .....~~.....
-..C.......D.
-~......E....
+.C......D...
+~.....E....F
 ~~..*.......
-~..F....G..H
-.........*..
-I..J..K.....
+~~~....G....
+.~..H.....I.
+..........*.
+J...K..L....
 .........~~.
-...L....~~~M
-.N....*..~..
-.*...O......
-P.......Q..R
+.M....*.~~~~
+.*.N......~~
+P...O..Q..R.
 ..m...g...i.`],
 ['c', 'The Long River', 'Two banks, and only a few places to cross.', `
 ...A....~...
 .......~~..B
 .C....~~....
-......~...D.
+.....~~...D.
 .m..E.....*.
-.....~~.....
+.....~......
 F...~~..G...
 ...~~.....i.
-.*....H.....
-..~..*....J.
-K.~..g......
+.*.~..H.....
+..........J.
+K.~~.g......
 ~~.....L..*.
-~..N........
-......O...QQ`],
+~...N.......
+....*..O..QQ`],
 ['d', 'Lantern Row', 'Villages everywhere, and all of them change hands.', `
 A....B....CC
 ..*.........
@@ -174,32 +175,32 @@ T..*........
 T......U...V`],
 ['e', 'Cloud Pass', 'Crags split the high ground. Every gap matters.', `
 A...^^....B.
-....^.....*.
+...^^.....*.
 ..C.....D...
 .........^^.
-m...E...^^..
-.^........F.
+m...E...^^^.
+^^........^F
 ^^..*.G.....
-^...........
-..H...J..g..
+^^..........
+.^H...J..g..
 .......^^...
-K.......^..L
-...N.....*..
+K.....^^^..L
+...N...^.*..
 ..*....O..i.
-Q....^^....R`],
+Q...^^.....R`],
 ['f', 'Mirror Isle', 'One great lake, with a village out in the middle of it.', `
 .*A......B..
 .......*....
 .C..g......D
+.....~~~....
+E...~~~~~..F
+...~~...~~..
+...~..J..~..
+G..~~...~~.H
+.m..~~..~i..
 ............
-...E.~~..F..
-....~~~~....
-G..~~..~~..H
-...~~.J.~...
-.m..~....i..
-.....~~.....
-K..*......L.
-....N..O....
+....K..L....
+N..*......O.
 ..........*.
 Q....RR....S`]];
 
@@ -360,6 +361,7 @@ const msgH = (G,name,seat) => 'H'+G.gid+G.nonce+(seat||'-')+cleanName(name);    
 const msgK = (G,seat,nonce,name) => 'K'+G.gid+(seat||'-')+nonce+cleanName(name);                     // the host gives it one (- when full)
 const msgM = (G,i,chk) => 'M'+G.gid+b36(i,2)+G.moves[i]+chk;
 const msgX = (G,seat) => 'X'+G.gid+seat, msgY = (G,seat) => 'Y'+G.gid+seat, msgA = (G,seat,id) => 'A'+G.gid+seat+(id||'-');
+const msgL = (G,seat) => 'L'+G.gid+seat+cleanName(G.names[seat]);                                    // somebody changed their name
 const msgR = G => 'R'+G.gid+b36(Math.min(G.moves.length,1295),2)+rand3();                           // "I have this many moves"
 const msgS = G => 'S'+G.gid+head5(G,G.role==='local'?'L':G.hostSeat||'A')+'|'+(bots(G)||'-')+'|'+seatsN(G.n).map(s => cleanName(G.names[s])).join('|')+'|'+G.moves.join('.');
 const readBots = (t,n) => { const o={}; if(t&&t!=='-') for(const [,s,l] of t.matchAll(/([A-D])([0-2])/g)) if(E.SEATS.indexOf(s)<n) o[s]=+l; return o; };
@@ -379,10 +381,11 @@ function parse(t){
   if(type==='M'){ const code=rest.slice(2,-1); return /^[0-9a-z]{2}/.test(rest)&&MOVE.test(code)?{type,gid,i:parseInt(rest.slice(0,2),36),code,chk:rest.slice(-1)}:null; }
   if(type==='X'||type==='Y') return /^[A-D]$/.test(rest)?{type,gid,seat:rest}:null;
   if(type==='A') return /^[A-D]([0-9a-z]{8}|-)$/.test(rest)?{type,gid,seat:rest[0],id:rest[1]==='-'?null:rest.slice(1)}:null;
+  if(type==='L') return (m=/^([A-D])(.+)$/.exec(rest))&&cleanName(m[2])?{type,gid,seat:m[1],name:cleanName(m[2])}:null;
   if(type==='R') return /^[0-9a-z]{5}$/.test(rest)?{type,gid,n:parseInt(rest.slice(0,2),36),nonce:rest.slice(2)}:null;
   return null;
 }
-return {SETS,setOf,X1,MOVE,UNDO_DEPTH,step,news,replay,fresh,seatsN,check,shortHash,stateHash,newGid,rand3,cleanName,msgN,msgC,msgH,msgK,msgM,msgX,msgY,msgA,msgR,msgS,parse,fnv};
+return {SETS,setOf,X1,MOVE,UNDO_DEPTH,step,news,replay,fresh,seatsN,check,shortHash,stateHash,newGid,rand3,cleanName,msgN,msgC,msgH,msgK,msgM,msgX,msgY,msgA,msgR,msgL,msgS,parse,fnv};
 })();
 
 /*@@PROTO-END@@*/
@@ -1925,7 +1928,7 @@ kind('gate', () => {              // a wind wheel in a slender fork, its face tu
   const hoop = (R, r, y, c, m, n = N) => g.grid(4, n, tip((u, v) => { const a = v * TAU, q = u * TAU, k = R + Math.cos(q) * r; return [Math.sin(a) * k, y + Math.cos(a) * k, Math.sin(q) * r]; }), {wrap: true, flip: true, c, m}); hoop(R, .012, cy, '#e2d2ac', M.wood); hoop(R - .026, .0035, cy, '#d9a545', M.metal);
   g.move(MV.spin, cy, TL); const sail = ['#c25a44', '#d9b160', '#3f9183']; for (let i = 0; i < 6; i++) { const a = i * TAU / 6; for (const f of [false, true]) g.in(0, cy, .006, 0, 1, 0, -a).grid(2, Q ? 4 : 2, (u, v) => { const w = .008 + .082 * Math.sin(Math.min(1, v * 1.12) * PI * .66); return [u * w - .004, .02 + v * .176, .002 + (f ? -.0008 : 0) + u * .034 * (1 - .4 * v)]; }, {flip: f, c: (u, v) => mul(sail[i % 3], lerp(.72, 1.12, v) * (1 - .22 * u)), m: M.paper}).out(); } g.in(0, cy, .018).ball(.022, 8, 5, {c: '#e9c667', m: M.metal}).out(); g.in(0, cy, 0).lathe([[.004, -.02], [.004, .02]], 4, {c: '#d9a545', m: M.metal}).out();
   g.move(MV.still); const rib = [['#d9553c', -1, .3], ['#f0c45a', -1, .2], ['#2fa090', 1, .3], ['#8f86f2', 1, .22]]; rib.forEach(([c, s, L], i) => { const x = s * .262, y = cy + .03 - (i % 2) * .02, n = Q ? 7 : 4; for (const f of [false, true]) g.grid(1, n, (u, v) => [x + (u - .5) * .004, y - v * L * .7, (u - .5) * .026 * (1 - .4 * v)], {flip: f, c: (u, v) => mul(c, 1.05 - .15 * v), m: M.paper, x: (u, v) => [MV.cloth, 0, v * L, i * 1.7]}); }); return g; });
-function gate() { const t = new Thing('gate'), H = {obj: t, tick(dt = .016) { const w = uni.wind.value; H.v = (H.v || 0) + ((.6 + w * 3 + (H.o || 0) * 16) - (H.v || 0)) * Math.min(1, dt * 3); t.I[0] += H.v * dt; H.o = Math.max(0, (H.o || 0) - dt * .7); t.I[1] = H.o * 1.6; }, open() { H.o = 1; return H; }}; t.I[0] = Math.random() * 6; return H; }
+function gate() { const t = new Thing('gate'); t.scale.setScalar(1.42); const H = {obj: t, tick(dt = .016) { const w = uni.wind.value; H.v = (H.v || 0) + ((.6 + w * 3 + (H.o || 0) * 16) - (H.v || 0)) * Math.min(1, dt * 3); t.I[0] += H.v * dt; H.o = Math.max(0, (H.o || 0) - dt * .7); t.I[1] = H.o * 1.6; }, open() { H.o = 1; return H; }}; t.I[0] = Math.random() * 6; return H; }
 kind('boat', () => { const g = new Geo(), L = .23, hull = (t, k) => { const s = Math.pow(Math.sin(clamp(t * .92 + .04) * PI), .62); return [k * .056 * s, .012 + .05 * Math.pow(Math.abs(t - .5) * 2, 2.6), lerp(-L, L, t)]; }, n = Q ? 10 : 6; for (const [f, sc, y] of [[false, 1, 0], [true, .86, .004]]) g.grid(6, n, (u, v) => { const q = (u - .5) * PI, [w, top, z] = hull(v, 1); return [Math.sin(q) * w * sc, top + .03 - Math.cos(q) * (.036 * sc) - (f ? 0 : .0), z * sc]; }, {flip: f, c: (u, v) => mul(f ? '#a87b4a' : '#6b3f28', .6 + .7 * Math.abs(u - .5) * 2), m: M.wood, uv: (u, v) => [v * .4, u * .1]});
   for (const s of [-1, 1]) g.tube(Array.from({length: n + 1}, (_, i) => { const [w, y, z] = hull(i / n, s); return [w, y + .031, z]; }), .005, 4, {c: '#e0c48a'}); for (const z of [-.1, .02, .12]) g.in(0, .032, z).box(.085, .006, .02, {c: '#c49a62', ao: 1}).out();
   g.grid(6, 1, (u, v) => { const a = (u - .5) * PI; return [Math.sin(a) * .05, .04 + Math.cos(a) * .06, lerp(-.09, .03, v)]; }, {flip: true, c: (u, v) => mix('#c9a869', '#8d6d3e', Math.abs(u - .5) * 2), m: M.thatch, uv: (u, v) => [v * .12, u * .2]}); g.grid(6, 1, (u, v) => { const a = (u - .5) * PI; return [Math.sin(a) * .047, .04 + Math.cos(a) * .056, lerp(-.09, .03, v)]; }, {c: '#6a4c2c'});
@@ -3080,7 +3083,7 @@ const SFX = (() => {
   }
   function wipe(){ if (live) live.clear(); if (old) old.clear(); live = old = turn = null; if (air) air.stop(); air = null; if (timer){ clearInterval(timer); timer = 0; } for (const g in K.V) for (const v of [...K.V[g]]) free(v); }
   function sync(){                                           // run or rest, whichever is called for now
-    if (!ctx) return; const g = K.master.gain, t = ctx.currentTime;
+    if (warm) spare(); if (!ctx) return; const g = K.master.gain, t = ctx.currentTime;
     if (!held && !hidden() && (fxOn || musOn)){
       if (K.off){ K.off = false; g.cancelScheduledValues(0); g.setValueAtTime(0, t); g.linearRampToValueAtTime(1, t + .05); }
       if (ctx.state !== 'running'){ tried = ms(); quiet(ctx.resume()); } band();
@@ -3097,7 +3100,7 @@ const SFX = (() => {
     const now = ms(), ct = ctx.currentTime;                  // after a phone call an iPhone can say "running" with its clock stopped
     if (ctx.state === 'running' && ct === stuckCt && now - stuckAt > 700 && !K.off) quiet(ctx.suspend().then(() => K.off ? 0 : ctx.resume()));
     if (ct !== stuckCt){ stuckCt = ct; stuckAt = now; }
-    sync(); spare();
+    warm = true; sync();
   }
   const heard = () => !!ctx && !K.off && fxOn && (ctx.state === 'running' || ms() - tried < 600);      // otherwise it wouldn't sound soon: drop it
   function play(name, o){
@@ -3111,8 +3114,9 @@ const SFX = (() => {
   function made(m){                                          // are the instruments for this ready? If not they are made next, and band() is called again
     const L = needs(m); if (!L.length) return true; if (!list) list = every(); list = L.concat(list); waiting = true; if (busy) clearTimeout(busy); busy = 0; spare(); return false;
   }
-  function spare(){                                          // instruments not made yet, one at a time, with a breath between
-    if (busy) return; if (!list) list = every(); busy = setTimeout(() => { busy = 0; try { while (list.length){ const [n, k] = list.shift(); if (!bank.has(keyOf(n, k))){ raw(n, k); break; } }
+  const awake = () => (fxOn || musOn) && !held && !hidden(); let warm = false;
+  function spare(){                                          // instruments not made yet, one at a time, with a breath between; not while everything is switched off or out of sight
+    if (busy || !awake()) return; if (!list) list = every(); if (!list.length) return; busy = setTimeout(() => { busy = 0; if (!awake()) return; try { while (list.length){ const [n, k] = list.shift(); if (!bank.has(keyOf(n, k))){ raw(n, k); break; } }
       if (waiting && !(mood && (musOn && needs(mood).length || fxOn && needs('air').length))){ waiting = false; if (ctx && !K.off) band(); } } catch (_) {} if (list.length) spare(); }, waiting ? 7 : 45);
   }
   function hush(){ const g = K.ret.gain, t = ctx.currentTime; slide(g, 0, t, .004); g.setTargetAtTime(1, t + 1.7, .3); }      // the echo of what was just switched off goes too
@@ -3122,7 +3126,7 @@ const SFX = (() => {
   function music(m){ m = m || null; if (m && !own(MOOD, m)) return; if (m === mood) return; mood = m; if (ctx && !K.off) band(); }
   function init(){
     if (up || !DOC) return; up = true; const go = safe(unlock), look = safe(sync), P = {capture: true, passive: true}; for (const e of ['pointerup', 'touchend', 'click', 'keydown']) DOC.addEventListener(e, go, P);
-    DOC.addEventListener('visibilitychange', look); W.addEventListener('pagehide', look); W.addEventListener('pageshow', look); if (W.AudioContext || W.webkitAudioContext) setTimeout(safe(spare), 900);
+    DOC.addEventListener('visibilitychange', look); W.addEventListener('pagehide', look); W.addEventListener('pageshow', look); if (W.AudioContext || W.webkitAudioContext) setTimeout(safe(() => { warm = true; spare(); }), 900);
   }
   // for tests: 'tower/2@.5+music:day' -> what the speaker would get. opts {seed, v, pan, raw: before the limiter, key: the part of the day effects are tuned to, dry: no air}
   function render(what, seconds, o){
@@ -3139,7 +3143,7 @@ const SFX = (() => {
     } catch (_) { X = null; return Promise.resolve(none()); } finally { dice = was; }
   }
   const sounding = (s, t) => { let n = 0; for (const v of s) if (v.t0 <= t && t < v.t1 + SNIP) n++; return n; };
-  function stats(){ const t = ctx ? ctx.currentTime : 0, G = K ? K.V : {fx: [], mus: [], air: []}, all = K ? [...G.fx, ...G.mus, ...G.air] : []; return {state: ctx ? ctx.state : 'none', held, mood, playing: live ? live.mood : null, next: turn ? turn.mood : null, leaving: old ? old.mood : null, air: air ? air.mood : null, key: K ? K.mood : null,
+  function stats(){ const t = ctx ? ctx.currentTime : 0, G = K ? K.V : {fx: [], mus: [], air: []}, all = K ? [...G.fx, ...G.mus, ...G.air] : []; return {state: ctx ? ctx.state : 'none', timer: !!timer, held, mood, playing: live ? live.mood : null, next: turn ? turn.mood : null, leaving: old ? old.mood : null, air: air ? air.mood : null, key: K ? K.mood : null,
     voices: sounding(all, t), fx: sounding(G.fx, t), music: sounding(G.mus, t), life: sounding(G.air, t), nodes: all.reduce((n, v) => n + v.n.length, 0), made: bank.size, toMake: list ? list.length : -1}; }
   return {names, moods: Object.keys(MOOD), sets: SET, init: safe(init), unlock: safe(unlock), play: safe(play), music: safe(music), on: safe(on), musicOn: safe(musicOn), hold: safe(hold), get ready(){ return !!ctx && !K.off && ctx.state === 'running'; },
     render, stats, bank: () => every().map(([n, k]) => { const t = ms(), had = bank.has(keyOf(n, k)), x = raw(n, k); return {n, k, ms: had ? -1 : ms() - t, len: x.len}; }), LV};
@@ -3441,6 +3445,7 @@ const SECTIONS = [
 ['hands', 'How to build', () => p('<b>Touching only shows. Nothing is built until you press Build.</b> So try as much as you like.') + ol('Touch one of your tiles to pick it up. The spaces where it can go light up.', 'Touch a space, and the tile hovers there. Or drag the tile onto the map.', 'Touch the tile again, or press Turn, to try the next way it fits.', 'Read what it would do: who places towers, and how many everybody has left.', 'Press Build. Or touch another space, or press Back.')
   + p('While others are playing you can try out your tiles as well.', 'Touch a garden or a village, with no tile picked up, to see how it stands and what would change it. Touch a player’s name to see all they own.', 'Drag across the valley to tilt it. Use two fingers to look closer. The view returns by itself.', 'If you are stuck, press Ideas. It shows a few good places and says why. You still build it yourself.')],
 
+['keys', 'With a keyboard and a mouse', () => ul('<b>1, 2, 3</b> pick up a tile. <b>Arrow keys</b> move it.', '<b>R</b>, the <b>space bar</b> or a <b>right click</b> turns it.', '<b>Enter</b> presses the gold button.', '<b>Escape</b> puts the tile back or closes a page.', '<b>U</b> is Undo, <b>I</b> shows ideas.')],
 ['undo', 'Taking it back', () => p('<b>Undo takes back your own tile, as long as you haven’t drawn.</b>', 'Once you have drawn, you have seen a new tile, so your turn stands. And the last tower ends the game at once, so that one stays too.', 'If you switch on “Draw by itself after building” in the settings, there is no time for Undo.')],
 
 ['devices', 'Playing on several devices', () => p('You can pass one device round, or everybody uses their own. The computer can take any of the other seats.') + h4('One device for everybody') + p('The game asks you to pass the device on, and shows the tiles only after the next player says they have it.') + h4('A device each') + ol('One of you starts the game and chooses who plays.', 'The others open Thousand Eaves and type the game code under “Join a game”.', 'Every device shows the same valley, but only your own tiles.')
@@ -3467,7 +3472,7 @@ return {toc: SECTIONS.map(([id, t]) => [id, t]), html, pic, EX, WHERE, play};
 // E.places and E.settle, taking the first arrangement that has what the lesson needs. So towers, villages and tiles always add up, and a changed map only moves the scene.
 // A lesson that finds no place on the map says so in `broken` and is left out. The late valley is a list of moves; tests/run_words.py find looks for a new one.
 const LESSONS = (() => {
-/*LATE*/const LATE = {moves: 'p0221p4270p2241p41v3p1160p21h1p02l0p22x1p12y1p0181p2190p02r0p1331p00m1p2310p10w0p00j0p0370p23j1p31r1p2060p13w1p24k0p0131p11l1p00r0p03d1p2031', hand: [0, 1, 3], b: [0, 1, 2]};/*END*/
+/*LATE*/const LATE = {moves: 'p02l1p0161p0220p22y1p21x1p32d0p01y1p21s1p4383p01f0p02p1p23d1p0321p1120p20e1p0111p2330p01j1p20s1p01k0p11p0p1011p43k2p03u0p1251p2001p13b1p50f3p2190p40x0', hand: [1, 2, 4], b: [0, 1, 2]};/*END*/
 const {NEAR, GREAT, KINDS, N, W} = E, MAP = 'a', NM = {A: 'You', B: 'Wren'}, nm = w => NM[w], {PL, n_, tileName} = DEEP, [MM, GG, II, MG, MI, GI] = [0, 1, 2, 3, 4, 5], [M, G, I] = [1, 2, 3];
 const must = (v, what) => { if (v == null || v === false || Array.isArray(v) && !v.length) throw new Error('no place on this map for ' + what); return v; }, uniq = a => [...new Set(a)];
 const far = (a, b) => Math.abs(a % W - b % W) + Math.abs((a / W | 0) - (b / W | 0)), gap = (A, B) => { let d = 99; for (const a of A) for (const b of B) d = Math.min(d, far(a, b)); return d; };
@@ -3665,6 +3670,8 @@ const live = () => !playing && V === S && canAct();
 const sees = w => !!V && !!w && !isTable() && (!!V.over || (shared() ? w === V.cur && (!prefs.hide || ui.open === w) : w === me()));
 const gate = () => !!V && shared() && prefs.hide && !V.over && !!V.cur && !bot(V.cur) && ui.open !== V.cur && !playing && V.ask.k !== 'next' && !(G.lesson);
 const nm = w => esc(G && G.names[w] || w), whose = w => nm(w) === 'You' ? 'Your' : nm(w) + (/s$/i.test(nm(w)) ? '’' : '’s'), vb = (w, v) => nm(w) === 'You' ? v : v + 's', sN = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+// On a player's own screen the words speak to them, whatever name they gave
+const mine1 = w => !!w && !!G && !!V && !shared() && !isTable() && w === me(), nmy = w => mine1(w) ? 'You' : nm(w);
 const legalNow = () => live() && !gate() ? E.legal(S).filter(c => !isTable() || tableMay(c)) : [];
 const mineNow = () => live() && !!S.ask && !gate(), v3 = () => !!(WD && ui.w3 && !prefs.simple), BD = () => v3() ? WD : FLAT;
 
@@ -3678,15 +3685,16 @@ const moodOf = st => { if (st.over) return 'night'; const d = dayOf(st); return 
 const Q = []; let playing = false, tok = 0, hurryF = NOP;
 const wait = ms => new Promise(r => { const t = setTimeout(r, ms * (prefs.fast ? .45 : 1)); hurryF = () => { clearTimeout(t); r(); }; });
 const hurry = () => { if (!playing) return; try { BD().rush(); } catch (_) {} hurryF(); };              // a finger on the valley hurries what is being shown, one thing at a time
-const said = (f, st) => { try { return DEEP.said(f, st || V, nm) || ''; } catch (_) { return ''; } };
+const said = (f, st, who = nmy) => { try { return DEEP.said(f, st || V, who) || ''; } catch (_) { return ''; } };
 const CUE = {place: f => ['place', {plant: E.KINDS[f.kind][0]}], grow: f => ['grow', {n: f.to}], join: () => ['join'], back: () => ['back'], tower: f => ['tower', {n: f.n}], take: () => ['take'], gate: () => ['gate'], draw: () => ['draw'], pass: () => ['pass'], next: () => ['next'], over: f => ['over', {n: f.win.includes(me()) || isTable() || shared() ? 1 : 0}]};
+const panOf = at => { try { const p = at == null ? null : BD().at(at); return p ? Math.max(-.7, Math.min(.7, (p.x / innerWidth * 2 - 1) * .7)) : 0; } catch (_) { return 0; } };      // a sound comes from where it happens
 const DUR = {place: 560, grow: 60, join: 640, back: 420, tower: 560, take: 620, gate: 640, draw: 240, pass: 700, next: 1500, over: 2600};
 async function pump(){
   if (playing) return; playing = true; const t = tok;
   while (Q.length && t === tok) {
     const N = Q.shift(), was = V; V = N; render();
     for (const f of N.fx) {
-      if (t !== tok) return; const c = CUE[f.k]; if (c) snd(...c(f)); if (f.k === 'place' || f.k === 'over') hap('medium');
+      if (t !== tok) return; const c = CUE[f.k]; if (c) { const [k, o] = c(f), pan = panOf(f.at != null ? f.at : f.a), two = f.k === 'place' && E.KINDS[f.kind]; snd(k, {...o, pan}); if (two && two[0] !== two[1]) snd(k, {...o, plant: two[1], v: .6, pan}); } if (f.k === 'place' || f.k === 'over') hap('medium');
       const cap = said(f, N); if (cap && f.k !== 'draw') { ui.cap = cap; drawPanel(); }
       const ms = RM ? Math.min(160, DUR[f.k] || 0) : DUR[f.k] || 0; if (f.k === 'draw' && Q.length) { await wait(ms / 2); continue; }
       const shown = Promise.resolve().then(() => BD().play(Object.assign({st: N, was}, f))).catch(NOP); await (prefs.fast || RM ? wait(ms).then(() => { try { BD().rush(); } catch (_) {} }) : Promise.race([Promise.all([shown, wait(ms)]), sleep(5000)]));
@@ -3728,8 +3736,8 @@ const PIC = (() => {
   const maple = '<rect width="100" height="100" fill="#8a3323"/><g fill="#b6402b"><circle cx="24" cy="26" r="21"/><circle cx="70" cy="22" r="19"/><circle cx="50" cy="55" r="24"/><circle cx="16" cy="74" r="19"/><circle cx="82" cy="72" r="22"/><circle cx="50" cy="93" r="15"/></g><g fill="#de6440"><circle cx="19" cy="20" r="11"/><circle cx="65" cy="16" r="10"/><circle cx="43" cy="47" r="13"/><circle cx="12" cy="68" r="10"/><circle cx="76" cy="65" r="12"/></g><g fill="#f39a58"><circle cx="16" cy="17" r="4.500"/><circle cx="39" cy="42" r="5"/><circle cx="72" cy="60" r="5"/><circle cx="62" cy="13" r="4"/></g>';
   const rows = [10, 30, 50, 70, 90].map(y => `<path d="M-2 ${y}Q25 ${y - 7} 50 ${y}T102 ${y}" stroke="#8f6418" stroke-width="5" fill="none"/>` + [6, 20, 34, 48, 62, 76, 90].map(x => `<path d="M${x} ${y + 4}V${y - 8}" stroke="#f3cf62" stroke-width="5.500" stroke-linecap="round"/><circle cx="${x}" cy="${y - 9}" r="2.700" fill="#fff0b0"/>`).join('')).join('');
   const grain = `<rect width="100" height="100" fill="#c1902f"/>${rows}`;
-  const bloom = (x, y, r = 1) => `<g transform="translate(${x} ${y}) scale(${r})"><path d="M-12 18Q-3 6 0 0Q3 6 12 18" stroke="#6fb59a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0 -15C8 -9 6 -1 0 2C-6 -1 -8 -9 0 -15Z" fill="#b9a5ff"/><path d="M0 0C-7 -6 -15 -3 -15 5C-9 9 -3 6 0 0Z" fill="#7d6af0"/><path d="M0 0C7 -6 15 -3 15 5C9 9 3 6 0 0Z" fill="#7d6af0"/><circle r="2.600" fill="#ffe08a"/></g>`;
-  const iris = `<rect width="100" height="100" fill="#2c5664"/><path d="M0 34q25-8 50 0t50 0M0 82q25-8 50 0t50 0" stroke="#4f8896" stroke-width="3" fill="none"/>${bloom(24, 28)}${bloom(72, 22, .9)}${bloom(50, 58, 1.1)}${bloom(16, 78, .85)}${bloom(84, 74, .95)}`;
+  const bloom = (x, y, r = 1) => `<g transform="translate(${x} ${y}) scale(${r})"><path d="M-12 18Q-3 6 0 0Q3 6 12 18" stroke="#6fb59a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0 -15C8 -9 6 -1 0 2C-6 -1 -8 -9 0 -15Z" fill="#d9ccff"/><path d="M0 0C-7 -6 -15 -3 -15 5C-9 9 -3 6 0 0Z" fill="#a08cff"/><path d="M0 0C7 -6 15 -3 15 5C9 9 3 6 0 0Z" fill="#a08cff"/><circle r="2.600" fill="#ffe08a"/></g>`;
+  const iris = `<rect width="100" height="100" fill="#43389c"/><path d="M0 34q25-8 50 0t50 0M0 82q25-8 50 0t50 0" stroke="#5b4fc0" stroke-width="5" fill="none"/>${bloom(25, 27, 1.45)}${bloom(74, 24, 1.35)}${bloom(50, 58, 1.5)}${bloom(17, 80, 1.25)}${bloom(83, 78, 1.35)}`;
   const roof = (y, w, c, t) => `<path d="M${50 - w} ${y + 4}Q${50 - w * .55} ${y - 1} ${50 - w * .32} ${y - 11}H${50 + w * .32}Q${50 + w * .55} ${y - 1} ${50 + w} ${y + 4}Q50 ${y + 9} ${50 - w} ${y + 4}Z" fill="${c}" stroke="${t}" stroke-width="2.200" stroke-linejoin="round"/>`;
   const T = {A: ['#2fb894', '#0f4f42'], B: ['#b765d6', '#4b1f5d'], C: ['#f7efdc', '#8d7a55'], D: ['#33323f', '#e9b95a'], '-': ['#8b9a94', '#33423e']};
   const tower = (w, n) => { const [c, t] = T[w || '-'], k = n > 1 ? [[88, 34], [71, 29], [55, 25], [40, 20], [26, 15]] : [[84, 32], [64, 26], [45, 20]], top = k[k.length - 1][0]; return `<ellipse cx="50" cy="94" rx="34" ry="5" fill="#0006"/><path d="M50 ${top - 24}V${top - 8}" stroke="${t}" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="${top - 24}" r="3.500" fill="#ffe08a"/>${k.map(([y, r]) => `<rect x="${50 - r * .55}" y="${y - 2}" width="${r * 1.1}" height="12" fill="#f6e6c4" stroke="${t}" stroke-width="1.600"/><rect x="${50 - r * .16}" y="${y + 2}" width="${r * .32}" height="7" fill="#7b4b22"/>`).join('')}${k.map(([y, r]) => roof(y, r, c, t)).join('')}`; };
@@ -3814,32 +3822,36 @@ function held(){ const st = planS(); if (!st || ui.k == null) return null; const
 function waysAt(st, kind, s){ const o = [], twin = E.KINDS[kind][0] === E.KINDS[kind][1]; for (const flip of twin ? [false] : [false, true]) for (let d = 0; d < 4; d++) { const {a, b} = spotOf(s, d, flip); if (a >= 0 && b >= 0 && !E.why(st, kind, a, d)) o.push({flip, dir: d}); } return o; }
 const memo = (f) => { let k = null, v; return (...a) => { const n = a.join('|') + '|' + (S && S.v) + (G && G.gid) + (S && S.cur); if (n !== k) { k = n; v = f(...a); } return v; }; };
 const canGo = memo((kind, w) => { const st = planS(); return st ? E.places(st.map, st.b, [kind]) : []; });
-const aboutNow = memo((code) => { const h = held(); if (!h) return null; const st = h.st; try { return DEEP.about(st, code, nm); } catch (e) { const n = E.apply(st, code), left = {}; for (const w of E.seatsOf(st)) if (E.left(st, w) !== E.left(n, w)) left[w] = [E.left(st, w), E.left(n, w)]; return {t: 'Plant it here', lines: n.fx.map(f => said(f, n)).filter(Boolean).slice(1, 4), left}; } });
+const aboutNow = memo((code) => { const h = held(); if (!h) return null; const st = h.st; try { return DEEP.about(st, code, nmy); } catch (e) { const n = E.apply(st, code), left = {}; for (const w of E.seatsOf(st)) if (E.left(st, w) !== E.left(n, w)) left[w] = [E.left(st, w), E.left(n, w)]; return {t: 'Plant it here', lines: n.fx.map(f => said(f, n)).filter(Boolean).slice(1, 4), left}; } });
 
 // ---------- the bar and the players ----------
-function status(){ if (V.over) return 'The game is over'; const w = V.cur; if (!w) return ''; if (isNet() && isOpen(G, w)) return 'Waiting for a player'; if (nm(w) === 'You' || !shared() && w === me() && !isTable()) return 'Your turn'; return `${whose(w)} turn`; }
-function topHTML(){ const r = E.rounds(V.x), n = E.drawable(V);
-  return `<div class="bar"><button class="ib" data-act="menu" aria-label="Menu">${ic('menu')}</button><div class="ttl"><b>${status()}</b><span>${isTable() ? 'Table · ' : G.oneSeat && !oneHere() ? 'Watching · ' : ''}${E.MAPS[V.map].name}${r > 1 ? `, ${V.round + 1} of ${r}` : ''}</span></div><span class="pile" aria-label="${sN(n, 'tile')} left to draw"><i></i>${n}</span>${linkDot()}${undoB()}</div>
+const watching = () => !!(G.oneSeat && !oneHere() && !isTable());      // somebody else plays every seat just now
+function status(){ if (V.over) return 'The game is over'; const w = V.cur; if (!w) return ''; if (V.ask && V.ask.k === 'next') return 'This map is done'; if (isNet() && isOpen(G, w)) return 'Waiting for a player'; if (watching()) return `${whose(w)} turn`; if (nm(w) === 'You' || !shared() && w === me() && !isTable()) return 'Your turn'; return `${whose(w)} turn`; }
+function topHTML(){ const r = E.rounds(V.x), n = V.deck.length;
+  return `<div class="bar"><button class="ib" data-act="menu" aria-label="Menu">${ic('menu')}</button><div class="ttl"><b>${status()}</b><span>${watching() ? 'You’re watching' : (isTable() ? 'Table · ' : '') + E.MAPS[V.map].name + (r > 1 ? `, ${V.round + 1} of ${r}` : '')}</span></div><button class="pile ${ui.info && ui.info.k === 'pile' ? 'at' : ''}" data-act="pile" aria-label="${sN(n, 'tile')} in the pile"><i></i>${n}</button>${linkDot()}${undoB()}</div>
   <div class="pls n${V.n}">${seats().map(w => { const l = E.left(V, w), g = V.b.v.filter(o => o === E.idx(w)).length; return `<button class="pl ${w === V.on && !V.over ? 'on' : ''} ${ui.info && ui.info.k === 'seat' && ui.info.w === w ? 'at' : ''}" style="--h:${HUE[w]};--f:${FILL[w]}" data-act="seatinfo" data-s="${w}" aria-label="${nm(w)}, ${sN(l, 'tower')} left, ${sN(g, 'village')}">${PIC.emblem(w)}<b>${nm(w)}</b><span class="tw">${l}${PIC.towerPic(w, 1, 19)}</span>${E.rounds(V.x) > 1 && V.past.length ? `<small>+${V.over ? V.sum[w] - l : V.sum[w]}</small>` : ''}</button>`; }).join('')}</div>${netBar()}`; }
+
+// A title or a name that is too long for its place is written smaller, never cut off
+function putTop(){ if (!put('top', topHTML())) return; for (const e of $$('.ttl b, .ttl span, .pl b')) { let f = parseFloat(getComputedStyle(e).fontSize) || 16; while (e.scrollWidth > e.clientWidth && f > 10.5) e.style.fontSize = (f -= .5) + 'px'; } }
 
 // ---------- words and buttons under the map ----------
 const moves = left => Object.keys(left || {}).length ? `<span class="ch">${seats().filter(w => left[w]).map(w => { const [a, b] = left[w]; return `<span class="ba ${b < a ? 'dn' : 'up'}" style="--h:${HUE[w]}" aria-label="${nm(w)}: from ${a} to ${sN(b, 'tower')} left">${PIC.emblem(w)}${a}<i aria-hidden="true">→</i><b>${b}</b></span>`; }).join('')}</span>` : '';
 const card = (t, lines, b, x = '', side = '') => `<div class="pre ${x}" role="status"><div class="pt">${side ? `<div class="th"><b>${t}</b>${side}</div>` : t ? `<b>${t}</b>` : ''}${lines}</div>${b ? `<div class="pb">${b}</div>` : ''}</div>`;
 const small = L => L.filter(Boolean).map(t => `<small>${/[.!?] /.test(t) && !/[.!?]$/.test(t) ? t + '.' : t}</small>`).join('');
 const turnBtn = (c = '') => `<button class="btn sq ${c}" data-act="turn" aria-label="Turn the tile">${ic('turn')}<small>Turn</small></button>`, noBtn = `<button class="btn sq no" data-act="unpick" aria-label="Put it back">${ic('x')}<small>Back</small></button>`;
-const whyNot = h => { try { return DEEP.why(h.why, h.st, h.a == null ? null : 'p' + h.kind + h.a.toString(36).padStart(2, '0') + h.dir, nm); } catch (_) { return {off: 'It would lie over the edge or on something that can’t be planted.', built: 'Something is planted there already.', alone: 'It has to touch something that is planted.', greats: 'It would join two great gardens, and those can never be joined.', tie: 'It would join gardens whose owners bring the same number of spaces, so nobody could own it.'}[h.why] || ''; } };
+const whyNot = h => { try { return DEEP.why(h.why, h.st, h.a == null ? null : 'p' + h.kind + h.a.toString(36).padStart(2, '0') + h.dir, nmy); } catch (_) { return {off: 'It would lie over the edge or on something that can’t be planted.', built: 'Something is planted there already.', alone: 'It has to touch something that is planted.', greats: 'It would join two great gardens, and those can never be joined.', tie: 'It would join gardens whose owners bring the same number of spaces, so nobody could own it.'}[h.why] || ''; } };
 function placeHTML(h){
-  const mine = mayBuild(), wait = !mine ? `<button class="btn" disabled>Not your turn yet</button>` : '';
+  const mine = mayBuild(), wait = !mine ? `<button class="btn" disabled>${watching() ? `${nm(G.oneSeat)} plays every seat` : 'Not your turn yet'}</button>` : '';
   if (h.s == null) return card(`${Cap(tileN(h.kind))}`, small([canGo(h.kind, me()).length ? 'Touch a glowing space, or drag the tile there.' : 'There’s no place for this tile now.']), noBtn, 'hold');
   if (h.why) { const other = waysAt(h.st, h.kind, h.s).length; return card('Not like this', small([whyNot(h), other ? 'It fits here another way round.' : '']), turnBtn(other ? 'main' : '') + noBtn, 'bad'); }
   const o = aboutNow(h.code) || {t: '', lines: [], left: {}}, L = o.lines || [];
   return card(o.t || 'Plant it here', small(prefs.explain ? L : L.slice(0, 1)) + (ui.note ? `<small class="nt">${ui.note}</small>` : ''), (mine ? btn('build', 'Build', '', 'main') : wait) + (ui.idea >= 0 ? `<button class="btn sq no" data-act="idealist" aria-label="All ideas">${ic('bulb')}<small>Ideas</small></button>` : noBtn), 'go', moves(o.left));
 }
-function infoHTML(){ const i = ui.info; if (!i) return ''; let o = null; try { if (i.k === 'garden') { const g = E.garden(V, i.at); if (!g) return ''; o = g.w ? DEEP.garden(V, g.i, nm) : {t: `A ${PLANT[g.plant]} patch`, lines: ['Nobody owns a single planted space. Plant more of it alongside to start a garden.']}; } else if (i.k === 'village') o = DEEP.village(V, i.v, nm); else if (i.k === 'gate') o = {t: 'A wind gate', lines: [V.x & E.X.GATES ? 'Cover it with a tile and you may place a second one straight away, once a turn.' : '']}; else o = seatInfo(i.w); } catch (_) { return ''; }
+function infoHTML(){ const i = ui.info; if (!i) return ''; let o = null; try { if (i.k === 'garden') { const g = E.garden(V, i.at); if (!g) return ''; o = g.w ? DEEP.garden(V, g.i, nmy) : {t: `A ${PLANT[g.plant]} patch`, lines: ['Nobody owns a single planted space. Plant more of it alongside to start a garden.']}; } else if (i.k === 'village') o = DEEP.village(V, i.v, nmy); else if (i.k === 'pile') { const n = V.deck.length; o = {t: 'The pile', lines: [n ? `${sN(n, 'tile')} ${n === 1 ? 'lies' : 'lie'} in it, face down.` : 'It’s empty. Everybody plays on with the tiles they hold.', V.show && V.show.some(k => k != null) ? 'The tiles that lie face up aren’t counted.' : '', n ? 'When it’s empty, you play on with the tiles you hold.' : '']}; } else if (i.k === 'gate') o = {t: 'A wind gate', lines: [V.x & E.X.GATES ? 'Cover it with a tile and you may place a second one straight away, once a turn.' : '']}; else o = seatInfo(i.w); } catch (_) { return ''; }
   return card(o.t, small(o.lines), `<button class="btn sq no" data-act="uninfo" aria-label="Close">${ic('x')}</button>`, 'inf'); }
 function seatInfo(w){ const g = gardensOf(V).filter(q => q.w === w), gr = g.filter(q => q.towers > 1).length, v = V.b.v.filter(o => o === E.idx(w)).length, past = V.past.length && !V.over ? `Left over from earlier maps: ${V.sum[w]}.` : ''; return {t: `${nm(w)}, house of ${HOUSE[w]}`, lines: [`${sN(E.left(V, w), 'tower')} left to build.`, `${g.length ? sN(g.length, 'garden') : 'No gardens yet'}${gr ? `, ${gr} of them great` : ''}. ${v ? sN(v, 'village') : 'No villages'}.`, past, bot(w) ? `Computer player, ${lv(G.bots[w])[0].toLowerCase()}.` : '']}; }
 function openRow(act){ if (!V.show) return ''; const L = act ? legalNow() : []; return `<div class="open ${act ? 'ask' : ''}">${V.show.map((k, i) => k == null ? '<span class="ot none"></span>' : act ? `<button class="ot can ${ui.pre === 'd' + i ? 'picked' : ''}" data-act="pick" data-k="d${i}" ${L.includes('d' + i) ? '' : 'disabled'} aria-label="${Cap(tileN(k))}, face up">${PIC.tile(k, 0, 30)}</button>` : `<span class="ot">${PIC.tile(k, 0, 17)}</span>`).join('')}${act ? `<button class="ot deckb can ${ui.pre === 'd3' ? 'picked' : ''}" data-act="pick" data-k="d3" ${L.includes('d3') ? '' : 'disabled'} aria-label="The pile, ${sN(V.deck.length, 'tile')}"><b>${V.deck.length}</b><small>unknown</small></button>` : ''}</div>`; }
-function nowText(){ const w = S.cur; try { return DEEP.now(S, w, nm) || ''; } catch (_) { return ''; } }
+function nowText(){ const w = S.cur; try { return DEEP.now(S, w, nmy) || ''; } catch (_) { return ''; } }
 const sayBox = (t, sub, b = '') => t || b ? `<div class="say">${t ? `<span>${t}${sub && sub !== t ? `<small>${sub}</small>` : ''}</span>` : ''}${b ? `<div class="yn">${b}</div>` : ''}</div>` : '';
 function askHTML(){
   if (ui.cap) return sayBox(ui.cap); if (V.over) return sayBox('', '', btn('scores', 'See the result', '', 'main')); const w = V.cur, a = S.ask; if (!w || !a) return '';
@@ -3874,7 +3886,7 @@ function deckHTML(L){ if (isTable()) return ''; const id = mineNow() && (S.ask.k
 let handL = [];
 function render(){
   const b = document.body; b.className = (ui.home ? 'in-home' : 'in-game') + (isTable() ? ' table' : '') + (G && !G.known ? ' waiting' : '') + (NEAR.on ? ' app' : '') + (v3() ? ' v3' : ' plain') + (wide() ? ' side' : ' up') + (corner() ? ' corner' : '') + (G && G.lesson ? ' lesson' : '') + (G && V && !ui.home && gate() ? ' gated' : ''); if (ui.home) { put('home', homeHTML()); renderLayer(); return; }
-  if (!V) return; const L = handList(); handL = L || []; b.classList.toggle('nohand', !L); put('top', topHTML()); drawPanel(); put('hand', deckHTML(L)); fitBoard(); syncBoard(); const B = BD(); try { B.hand(L); } catch (e) { console.warn('hand', e); } drawPlace(); drawTags(); renderLayer(); if (G.lesson) pointOut();
+  if (!V) return; const L = handList(); handL = L || []; b.classList.toggle('nohand', !L); putTop(); drawPanel(); put('hand', deckHTML(L)); fitBoard(); syncBoard(); const B = BD(); try { B.hand(L); } catch (e) { console.warn('hand', e); } drawPlace(); drawTags(); renderLayer(); if (G.lesson) pointOut();
 }
 // the held tile over the map, and every space that matters to what is being looked at
 function drawPlace(){ const B = BD(), h = held(), m = []; let g = null; if (playing) { B.marks([]); B.ghost(null); return; }
@@ -3896,13 +3908,15 @@ let fitK = ''; function fitBoard(){ const top = $('#top').getBoundingClientRect(
 // ---------- labels that stay on their places while the view moves ----------
 let tagL = [];
 function drawTags(){ const L = [], h = held(); if (!playing && V && !V.over) {
-    if (h && h.a != null && !(drag && drag.mode)) L.push({at: h.dir === BD().dirOnMap(3) || h.dir === BD().dirOnMap(1) ? h.a : h.b, k: 'turn', h: `<button class="pin rot" data-act="turn" aria-label="Turn the tile">${ic('turn')}</button>`});
-    if (h && prefs.nums) { const ps = new Set(E.KINDS[h.kind]); for (const g of gardensOf(V)) if (g.w && ps.has(g.plant)) L.push({at: g.cells.filter(c => c !== g.at).pop(), k: 'num', h: `<span class="pin num ${g.size >= E.GREAT ? 'gr' : ''}" style="--h:${HUE[g.w]}">${g.size}</span>`}); }
+    if (h && h.a != null && !(drag && drag.mode)) L.push({at: h.a, b: h.b, k: 'turn', h: `<button class="pin rot" data-act="turn" aria-label="Turn the tile">${ic('turn')}</button>`});
+    if (h && prefs.nums) { const ps = new Set(E.KINDS[h.kind]); for (const g of gardensOf(V)) if (g.w && ps.has(g.plant)) L.push({at: farCell(g, h), k: 'num', h: `<span class="pin num ${g.size >= E.GREAT ? 'gr' : ''}" style="--h:${HUE[g.w]}">${g.size}</span>`}); }
     if (Array.isArray(ui.ideas) && ui.idea < 0) ui.ideas.forEach((o, i) => { const t = E.dec(o.code); L.push({at: t.a, k: 'idea', h: `<button class="pin idp" data-act="idea" data-i="${i}" aria-label="Idea ${i + 1}">${i + 1}</button>`}); });
     const v = ui.info && ui.info.k === 'village' ? ui.info.v : null; if (v != null) { const t = E.tally(V, v); L.push({at: E.MAPS[V.map].vill[v].cells[0], k: 'tal', h: `<span class="pin tal">${seats().filter(w => t[w]).map(w => `<i style="color:${HUE[w]}">${PIC.emblem(w)}${t[w]}</i>`).join('') || 'Nobody yet'}</span>`}); } }
   { const t = G.lesson && lessonWaits() ? stepNow() : null; if (t && t.mark && t.mark.length && !(h && h.a != null)) L.push({at: t.mark[0], k: 'arrow', h: `<span class="arrow">${ARROW}</span>`}); }
   tagL = L; put('tags', L.map(o => o.h).join('')); placeTags(); }
-function placeTags(){ const el = $('#tags'), B = BD(); if (!el || ui.home || !V) return; [...el.children].forEach((e, i) => { const o = tagL[i]; if (!o || o.at == null) { e.style.display = 'none'; return; } const p = o.k === 'arrow' || o.k === 'tal' ? B.top(o.at) : B.at(o.at); if (!p) { e.style.display = 'none'; return; } let x = p.x, y = p.y; const r = p.r || 16; if (o.k === 'turn') { x += r + 22; y -= 4; if (x > innerWidth - 24) x = p.x - 3 * r - 22; } if (o.k === 'arrow') y -= 30; if (o.k === 'tal') y -= 18; if (o.k === 'num') y += r * .35; x = Math.max(24, Math.min(innerWidth - 24, x)); y = Math.max(24, Math.min(innerHeight - 24, y)); e.style.display = ''; e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`; });
+// a garden's size stands on the planted space farthest from the tile in the hand, and never on the tower
+function farCell(g, h){ const L = g.cells.filter(c => c !== g.at); if (h.a == null) return L.pop(); const d = (c, s) => Math.abs(c % E.W - s % E.W) + Math.abs((c / E.W | 0) - (s / E.W | 0)), f = c => Math.min(d(c, h.a), d(c, h.b)); return L.sort((p, q) => f(q) - f(p))[0]; }
+function placeTags(){ const el = $('#tags'), B = BD(); if (!el || ui.home || !V) return; [...el.children].forEach((e, i) => { const o = tagL[i]; if (!o || o.at == null) { e.style.display = 'none'; return; } const p = o.k === 'arrow' || o.k === 'tal' ? B.top(o.at) : B.at(o.at); if (!p) { e.style.display = 'none'; return; } let x = p.x, y = p.y; const r = p.r || 16; if (o.k === 'turn') { const q = B.at(o.b) || p, R = q.x > p.x + 2 ? q : p, L = R === q ? p : q; x = R.x + r + 26; y = R.y; if (x > innerWidth - 24) { x = L.x - r - 26; y = L.y; } } if (o.k === 'arrow') y -= 30; if (o.k === 'tal') y -= 18; if (o.k === 'num') y += r * .35; x = Math.max(24, Math.min(innerWidth - 24, x)); y = Math.max(24, Math.min(innerHeight - 24, y)); e.style.display = ''; e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`; });
   const sb = $('#slabs'); if (sb && handL.length) { const r = sb.getBoundingClientRect(), h = handL.map((o, k) => { const p = B.handAt(k); return p ? `<button class="hb ${o.sel ? 'sel' : ''}" data-act="tile" data-k="${k}" style="left:${Math.round(p.x - r.left)}px;top:${Math.round(p.y - r.top)}px" aria-label="${Cap(tileN(o.kind))}${o.sel ? ', in your hand' : ''}" aria-pressed="${o.sel}"></button>` : ''; }).join(''); if (sb.dataset.h !== h) { sb.dataset.h = h; sb.innerHTML = h; } } }
 let tagT = 0; const onValleyMove = () => { if (!tagT) tagT = requestAnimationFrame(() => { tagT = 0; placeTags(); }); };
 
@@ -3925,10 +3939,10 @@ const titleOf = g => { const L = E.SEATS.slice(0, g.n).map(s => g.names[s] || s)
 // ---------- the sheets ----------
 const SHEET = {
   menu: () => { if (G.lesson) return `<h2>${lessonOf().title}</h2><div class="stack">${btn('lagain', 'Start this lesson again')}${btn('learn', 'All lessons')}</div><div class="stack two">${btn('guide', 'How to play')}${btn('settings', 'Settings')}</div><div class="stack">${btn('home', 'Home', '', 'main')}</div>`;
-    const net = isNet(), l = []; if (net) { l.push(btn('link', 'Connection', 'Code ' + G.gid)); if (!isTable()) l.push(oneHere() ? btn('manydev', 'Back to several devices', '', 'main') : btn('onedev', G.oneSeat ? 'Take over every seat here' : 'Play every seat here', 'The other devices watch')); } else l.push(btn('link', 'Play on several devices'), btn('names', 'Names'));
+    const net = isNet(), l = []; if (net) { l.push(btn('link', 'Connection', 'Code ' + G.gid)); if (!isTable()) l.push(btn('names', 'Your name', nm(G.mySeat)), oneHere() ? btn('manydev', 'Back to several devices', '', 'main') : btn('onedev', G.oneSeat ? 'Take over every seat here' : 'Play every seat here', 'The other devices watch')); } else l.push(btn('link', 'Play on several devices'), btn('names', 'Names'));
     return `<h2>${E.MAPS[S.map].name}</h2><p>${net ? isTable() ? 'This device is the table.' : `You are ${nm(G.mySeat)}, house of ${HOUSE[G.mySeat] || ''}.` : E.MAPS[S.map].line}</p><div class="stack">${l.join('')}</div><div class="stack two">${btn('guide', 'How to play')}${btn('settings', 'Settings')}${btn('log', 'What happened')}${btn('scores', 'How it stands')}</div>${isTable() ? '' : `<div class="stack">${btn('askagain', 'New game, same players')}</div>`}<div class="stack">${btn('home', 'Home', 'Your game is saved', 'main')}</div>`; },
   settings: () => `<h2>Settings</h2>${[['fx', 'Sounds'], ['music', 'Music'], ['haptic', 'Vibration'], ['explain', 'Explain everything', 'What a tile would do in full, and what to do now'], ['nums', 'Garden sizes while placing'], ['autodraw', 'Draw by itself after building', 'Quicker, but then there’s no Undo'], ['fast', 'Faster animations'], ['hide', 'Hide tiles on a shared device'], ['simple', 'Simple view, no 3D']].map(([k, t, s]) => `<div class="set"><span>${t}${s ? `<small>${s}</small>` : ''}</span>${sw(prefs[k], 'pref', t, `data-p="${k}"`)}</div>`).join('')}${ui.w3 && !prefs.simple ? `<div class="set gq"><span>Picture quality<small>Automatic: drawn more simply if this device gets slow</small></span></div><div class="seg" role="group" aria-label="Picture quality">${[['auto', 'Automatic'], ['low', 'Simpler'], ['high', 'Finest']].map(([k, t]) => `<button data-act="gfx" data-v="${k}" class="${prefs.gfx === k ? 'on' : ''}" aria-pressed="${prefs.gfx === k}">${t}</button>`).join('')}</div>` : ''}${isTable() ? '' : alertsHTML()}<p class="sub bld">Build ${($('meta[name=build]') || {}).content || ''}</p>`,
-  scores: () => scoreHTML(false), over: () => scoreHTML(true)
+  scores: () => scoreHTML(!!S.over), over: () => scoreHTML(true)
 };
 function standRow(st, w, best){ const g = gardensOf(st).filter(q => q.w === w), v = st.b.v.filter(o => o === E.idx(w)).length; return `<tr class="${best ? 'win' : ''}"><td style="--h:${HUE[w]}">${PIC.emblem(w)}<b>${nm(w)}</b></td><td>${g.length}</td><td>${g.filter(q => q.towers > 1).length}</td><td>${v}</td><td class="n">${E.left(st, w)}</td>${E.rounds(st.x) > 1 ? `<td class="n">${st.over || st.ask && st.ask.k === 'next' ? st.sum[w] : st.sum[w] + E.left(st, w)}</td>` : ''}</tr>`; }
 function scoreHTML(end){ const st = S, r = E.rounds(st.x) > 1, L = seats().slice().sort((a, b) => r ? st.sum[a] - st.sum[b] || E.left(st, a) - E.left(st, b) : E.left(st, a) - E.left(st, b)), W = st.over && st.over.win, how = st.over && {last: 'The last tower is standing.', full: 'Nobody could place another tile, so the fewest towers left wins.', sum: 'The fewest towers left over on the whole road wins.'}[st.over.why];
@@ -3965,6 +3979,7 @@ const DO = {
   pref: d => { prefs[d.p] = !prefs[d.p]; savePrefs(); if (d.p === 'simple') { if (WD && ui.w3) WD.pause(prefs.simple); modK = fitK = ''; if (!ui.home && V) { FLAT.clear(); syncBoard(true, true); } } SX.on(prefs.fx); SX.musicOn(prefs.music); snd('tap'); render(); },
   mine: () => { ui.open = V.cur; ui.lastMe = V.cur; clearPick(); snd('your'); render(); after(); },
   seatinfo: d => { snd('tap'); const on = ui.info && ui.info.k === 'seat' && ui.info.w === d.s; clearPick(); if (!on) ui.info = {k: 'seat', w: d.s}; render(); },
+  pile: () => { snd('tap'); const on = ui.info && ui.info.k === 'pile'; clearPick(); if (!on) ui.info = {k: 'pile'}; render(); },
   undo: () => { if (!canUndo()) return; const before = S; clearPick(); stack = P.step(stack, 'u'); G.moves.push('u'); applied = G.moves.length; S = stack[stack.length - 1]; snd('back'); sendMove(before); jump(); }, noundo: () => { snd('no'); toast('Nothing to undo', whyNotBack()); },
   code: (d, t) => { if (ui.at && performance.now() - ui.at < LOOK_MS || t && early()) return; if (act(d.k)) ui.sheet = null; renderLayer(); }, pick: d => { if (!legalNow().includes(d.k)) return snd('no'); if (ui.pre !== d.k) { ui.pre = d.k; ui.at = performance.now(); snd('tap'); hap('light'); } render(); }
 };
@@ -3979,7 +3994,9 @@ document.addEventListener('click', e => { try { SX.unlock(); } catch (_) {} cons
 const UNDOS = 200;
 function whyNotBack(){
   if (!G || !S) return 'There’s nothing to undo.'; if (G.lesson) return 'A lesson only goes forward. You can start it again from the menu.'; if (S.over) return 'The game is over.'; if (isTable()) return 'Undo it on the device that built it.'; const prev = stack[stack.length - 2], w = shared() ? ui.lastMe : me();
-  if (!prev || !S.by) return 'Nothing has been built yet.'; if (S.by !== S.cur || prev.cur !== S.cur || prev.round !== S.round) return S.by === w ? 'You have drawn a tile, so your turn is over.' : 'You haven’t built anything this turn.';
+  if (!prev || !S.by) return 'Nothing has been built yet.'; const had = stack.some(st => st.by === w && st.fx.some(f => f.k === 'draw')) || G.moves.length > 4 * S.n;
+  if (S.cur !== w) return had ? 'You drew a tile, and that ended your turn. What you built stays.' : 'It isn’t your turn yet.';
+  if (S.by !== S.cur || prev.cur !== S.cur || prev.round !== S.round) return `You haven’t built anything this turn.${had ? ' What you built before stays, because you have drawn since.' : ''}`;
   if (!live()) return playing || V !== S ? 'Wait until everything has settled.' : 'It isn’t your turn.'; if (P.news(prev, S)) return 'You have drawn a tile, so it stays.'; return G.moves.reduce((n, c) => n + (c === 'u'), 0) >= UNDOS ? 'Undo has been used too often in this game.' : '';
 }
 const canUndo = () => !whyNotBack(), undoB = () => { if (isTable()) return ''; const no = whyNotBack(); return `<button class="ib un ${no ? 'off' : ''}" data-act="${no ? 'noundo' : 'undo'}" aria-label="Undo${no ? ', not possible now' : ''}">${ic('back')}<small>Undo</small></button>`; };
@@ -3991,7 +4008,7 @@ const pickAt = (x, y) => { try { return BD().pick(x, y); } catch (_) { return nu
 const canHold = () => !!planS() && !gate() && !ui.home;
 
 // ---------- picking up, putting down, turning ----------
-function takeTile(k){ const st = planS(); if (!st || st.hand[st.cur][k] == null) return snd('no'); if (ui.k === k) return ui.s == null ? turnTile() : (ui.s = null, ui.note = '', snd('lift'), render()); const keep = ui.s; clearPick(); ui.k = k; ui.dir = BD().dirOnMap(0); snd('lift'); hap('light'); if (keep != null && !waysAt(st, st.hand[st.cur][k], keep).length) ui.s = null; else if (keep != null) putAt(keep, true); render(); }
+function takeTile(k){ const st = planS(); if (!st && mineNow() && S.ask.k !== 'next') { snd('no'); ui.toastQ.length = 0; toast(S.ask.k === 'end' ? 'End your turn first' : 'Draw first', 'You have built already. This tile is for your next turn.'); return; } if (!st || st.hand[st.cur][k] == null) return snd('no'); if (ui.k === k) return ui.s == null ? turnTile() : (ui.s = null, ui.note = '', snd('lift'), render()); const keep = ui.s; clearPick(); ui.k = k; ui.dir = BD().dirOnMap(0); snd('lift'); hap('light'); if (keep != null && !waysAt(st, st.hand[st.cur][k], keep).length) ui.s = null; else if (keep != null) putAt(keep, true); render(); }
 function putAt(s, quiet){
   const h = held(); if (!h) return; const L = waysAt(h.st, h.kind, s), order = [0, 1, 3, 2]; let w = null; for (const t of order) { const d = (ui.dir + t) % 4; w = L.find(q => q.dir === d && !q.flip) || L.find(q => q.dir === d); if (w) break; }
   if (!w) { const rank = {tie: 0, greats: 0, alone: 1, built: 2, off: 3}; let b = 9; for (const flip of [false, true]) for (const t of order) { const d = (ui.dir + t) % 4, {a, b: c} = spotOf(s, d, flip); if (a < 0 || c < 0) continue; const r = rank[E.why(h.st, h.kind, a, d)] + (flip ? .1 : 0); if (r < b) { b = r; w = {dir: d, flip}; } } if (!w) w = {dir: ui.dir, flip: false}; }
@@ -4006,7 +4023,7 @@ function turnTile(){
 }
 function tapSpace(t){
   const i = t.at, h = held(); if (h) { if (h.a != null && ui.s != null && (i === h.a || i === h.b)) return turnTile(); const c = V.b.c[i], v = E.villAt(V, i); if (!(c || v >= 0) || ui.s != null || waysAt(h.st, h.kind, i).length) return putAt(i); return putAt(i); }
-  const g = E.garden(V, i), v = E.villAt(V, i), was = JSON.stringify(ui.info); let n = null; if (g) { n = {k: 'garden', at: g.w ? g.at : i}; if (g.w && g.at === i) snd('bell'); } else if (v >= 0) n = {k: 'village', v}; else if (V.x & E.X.GATES && E.MAPS[V.map].gates.includes(i)) n = {k: 'gate'};
+  const g = E.garden(V, i), v = E.villAt(V, i), was = JSON.stringify(ui.info); let n = null; if (g) { n = {k: 'garden', at: g.w ? g.at : i}; if (g.w && g.at === i) snd('bell', {n: g.towers, pan: panOf(i)}); } else if (v >= 0) n = {k: 'village', v}; else if (V.x & E.X.GATES && E.MAPS[V.map].gates.includes(i)) n = {k: 'gate'};
   clearPick(); if (n && JSON.stringify(n) !== was) { ui.info = n; snd('tap'); } render();
 }
 function tapAt(t, x, y){ if (!t) { if (ui.info || ui.k != null && ui.s == null) { clearPick(); render(); } return; } if (t.kind === 'hand') return takeTile(t.k); if (t.kind === 'space') tapSpace(t); }
@@ -4079,8 +4096,8 @@ function lessonAfter(){
 }
 function lessonDone(){ const L = lessonOf(); if (!L || G.finished) return; G.finished = true; prefs.seen['l-' + L.id] = 1; savePrefs(); lessonT = setTimeout(() => { if (lessonOf() === L) openSheet({k: 'ldone', l: L.id}); }, G.reply ? 2600 : 500); render(); }
 function lessonHTML(){
-  const L = lessonOf(); if (!L || playing) return ''; const t = stepNow(), n = L.steps.length, head = `<div class="lt"><b>${L.title}</b><i style="--p:${Math.round(100 * Math.min(n, G.step + (t ? 0 : 1)) / n)}%"></i></div>`; if (!t) return `<div class="less">${head}${G.reply ? `<p class="re">${G.reply}</p>` : ''}</div>`;
-  const h = held(), look = h && h.s != null && t.want != null; return `<div class="less ${G.nudge ? 'again' : ''} ${look ? 'slim' : ''}" data-n="${G.nudge}" role="status">${head}${G.reply && !look ? `<p class="re">${G.reply}</p>` : ''}${G.no ? `<p class="no">${G.no}</p>` : ''}${look && G.no ? '' : `<p>${t.say}</p>`}${t.want == null && !t.by ? btn('lnext', G.step + 1 < n ? 'Next' : 'Done', '', 'main') : ''}${!h && t.want != null && !t.by && S.ask && S.ask.k !== 'place' ? askButtons() : ''}</div>`;
+  const L = lessonOf(); if (!L || playing) return ''; const t = stepNow(), n = L.steps.length, head = `<div class="lt"><b>${L.title}</b><i style="--p:${Math.round(100 * Math.min(n, G.step + (t ? 0 : 1)) / n)}%"></i></div>`; if (!t) return `<div class="less">${head}${G.reply ? `<p class="re">${G.reply}</p>` : ''}${btn('ldone', 'Go on', '', 'main')}</div>`;
+  const h = held(), look = h && h.s != null && t.want != null, no = h && h.code && t.want != null && LESSONS.ok(t, S, h.code) ? '' : G.no; return `<div class="less ${no ? 'again' : ''} ${look ? 'slim' : ''}" data-n="${G.nudge}" role="status">${head}${G.reply && !look ? `<p class="re">${G.reply}</p>` : ''}${no ? `<p class="no">${no}</p>` : ''}${look && no ? '' : `<p>${t.say}</p>`}${t.want == null && !t.by ? btn('lnext', G.step + 1 < n ? 'Next' : 'Done', '', 'main') : ''}${!h && t.want != null && !t.by && S.ask && S.ask.k !== 'place' ? askButtons() : ''}</div>`;
 }
 const askButtons = () => { const L = legalNow().filter(c => c[0] !== 'p'); return L.length === 1 ? `<div class="yn">${btn('code', {d: 'Draw a tile', e: 'End your turn', n: 'No second tile', w: 'On to the next map'}[L[0][0]], '', 'main', `data-k="${L[0]}"`)}</div>` : S.ask.k === 'draw' && S.show ? openRow(true) + (ui.pre ? `<div class="yn">${btn('code', ui.pre === 'd3' ? 'Take an unknown one' : `Take ${tileN(S.show[+ui.pre[1]])}`, '', 'main', `data-k="${ui.pre}"`)}</div>` : '') : ''; };
 // Where the hint points besides the map: the tile to pick up, as long as none is held
@@ -4097,6 +4114,7 @@ Object.assign(SHEET, {
 Object.assign(DO, {
   learn: () => { ui.over = false; openSheet({k: 'learn'}); }, guide: () => openSheet({k: 'guide'}), gto: d => { const e = document.getElementById(d.g); if (e) e.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'start'}); },
   lesson: d => { closeSheet(); startLesson(d.l); }, lagain: () => { const l = G.lesson; closeSheet(); startLesson(l); }, lhome: () => { closeSheet(); goHome(); },
+  ldone: () => { const L = lessonOf(); clearTimeout(lessonT); if (L) openSheet({k: 'ldone', l: L.id}); },
   lnext: () => { const t = stepNow(); if (!t || t.want != null || t.by || playing) return; G.step++; G.reply = G.no = ''; G.nudge = 0; snd('tap'); lessonAfter(); }
 });
 
@@ -4125,7 +4143,7 @@ const alertUrl = s => (NEAR.on ? SITE : location.origin + location.pathname) + '
 const andList = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
 function turnAlert(b, N){
   if (!G.net.internet || G.oneSeat) return; const ids = G.alertIds || {}, to = (N.over ? people() : N.cur && N.cur !== b.cur && !bot(N.cur) ? [N.cur] : []).filter(s => s !== G.mySeat && ids[s] && !NET.here(s)); if (!to.length) return;
-  const built = [...stack].reverse().find(st => st.fx.some(f => f.k === 'place')), t = N.over ? `${andList(N.over.win.map(w => G.names[w]))} won. ${E.seatsOf(N).map(w => `${G.names[w]} ${E.left(N, w)}`).join(', ')} left.` : built && built.by !== N.cur ? built.fx.filter(f => f.k !== 'place' && f.k !== 'grow').map(f => said(f, built)).filter(Boolean).slice(-2).join('. ') || `${G.names[built.by] || 'Someone'} has built.` : 'You begin.';
+  const built = [...stack].reverse().find(st => st.fx.some(f => f.k === 'place')), t = N.over ? `${andList(N.over.win.map(w => G.names[w]))} won. ${E.seatsOf(N).map(w => `${G.names[w]} ${E.left(N, w)}`).join(', ')} left.` : built && built.by !== N.cur ? built.fx.filter(f => f.k !== 'place' && f.k !== 'grow').map(f => said(f, built, nm)).filter(Boolean).slice(-2).join('. ') || `${G.names[built.by] || 'Someone'} has built.` : 'You begin.';
   for (const s of to) ALERT.push(ids[s], N.over ? 'Thousand Eaves: the last tower' : 'Thousand Eaves: your turn', t.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, '’'), alertUrl(s));
 }
 
@@ -4141,11 +4159,12 @@ function onText(text, via, time){
   if (m.type === 'N') { if (learn(g, m)) { ch = true; rw = cur; } else if (g.newer) { if (cur) renderLayer(); return; } }
   else if (m.type === 'C') { if (g.role !== 'host' && JSON.stringify(g.bots) !== JSON.stringify(m.bots)) { g.bots = m.bots; for (const s in m.bots) g.names[s] = botName(s); ch = true; } }
   else if (m.type === 'H') { if (g.role !== 'host') return; let s = P.seatsN(g.n).find(t => (g.roster[t] || {}).nonce === m.nonce); const first = !s; if (first) s = m.seat && isOpen(g, m.seat) ? m.seat : openSeats(g)[0];
-    if (s && first) { g.roster[s] = {nonce: m.nonce}; g.names[s] = m.name; ch = true; if (cur && !quiet()) { const k = openSeats(g).length; snd('hello'); toast(`${esc(m.name)} is here`, k ? `${sN(k, 'seat')} still open.` : 'Everybody is here.'); } }
-    if (first || via !== 'internet' || !time || Date.now() / 1000 - time < 120) tellG(g, [s ? P.msgK(g, s, m.nonce, m.name) : P.msgK(g, null, m.nonce, '')]); }
+    if (s && first) { g.roster[s] = {nonce: m.nonce}; g.names[s] = uniq(g, s, m.name); ch = true; if (cur && !quiet()) { const k = openSeats(g).length; snd('hello'); if (!ui.sheet || ui.sheet.k !== 'link') toast(`${nm(s)} is here`, k ? `${sN(k, 'seat')} still open.` : 'Everybody is here.'); } }
+    if (first || via !== 'internet' || !time || Date.now() / 1000 - time < 120) tellG(g, [s ? P.msgK(g, s, m.nonce, g.names[s]) : P.msgK(g, null, m.nonce, '')]); }
   else if (m.type === 'K') { if (m.nonce === NAMED) { g.named = true; if (m.seat && isOpen(g, m.seat) && g.names[m.seat] !== m.name) { g.names[m.seat] = m.name; ch = true; } }
     else { if (m.seat) { for (const t of Object.keys(g.roster)) if (t !== m.seat && g.roster[t].nonce === m.nonce) delete g.roster[t]; if ((g.roster[m.seat] || {}).nonce !== m.nonce && (g.roster[m.seat] || {}).nonce !== HOST) { g.roster[m.seat] = {nonce: m.nonce}; ch = true; } if (m.seat !== g.mySeat && g.names[m.seat] !== m.name) { g.names[m.seat] = m.name; ch = true; } }
-      if (g.awaitSeat && m.nonce === g.nonce) { g.awaitSeat = false; ch = true; if (m.seat) { g.mySeat = m.seat; g.names[m.seat] = g.joinName || m.name; tellG(g, [alertLine(g)]); if (cur) { snd('hello'); toast('You’re in', `${sN(g.n, 'player')}, and you are house ${HOUSE[m.seat]}.`); } } else { delete games[g.gid]; if (cur) goHome(); else LS.set('games', games); toast('That game is full', 'Every seat is taken. You can still open it as the table.'); return; } } } }
+      if (g.awaitSeat && m.nonce === g.nonce) { g.awaitSeat = false; ch = true; if (m.seat) { g.mySeat = m.seat; g.names[m.seat] = m.name; tellG(g, [alertLine(g)]); if (cur) { snd('hello'); toast('You’re in', `${sN(g.n, 'player')}, and you are house ${HOUSE[m.seat]}.`); } } else { delete games[g.gid]; if (cur) goHome(); else LS.set('games', games); toast('That game is full', 'Every seat is taken. You can still open it as the table.'); return; } } } }
+  else if (m.type === 'L') { if (m.seat !== g.mySeat && !(m.seat in g.bots) && P.seatsN(g.n).includes(m.seat) && g.names[m.seat] !== m.name) { g.names[m.seat] = m.name; ch = true; } }
   else if (m.type === 'M') { const r = SYNC.move(g, m, via); if (r && r.disagree !== undefined) toast('The devices disagree', 'Tap Resend everything on either one.'); else if (r) { ch = true; rw = r.rewrite; if (cur && (r.mine || r.crossed) && lastOf(g.moves) !== 'u') toast(r.crossed ? 'Take-back cancelled' : 'Already played', r.crossed ? 'It crossed with the next move, so that move stands.' : 'That had just been played on another device.'); } }
   else if (m.type === 'X') { if (g.oneSeat !== m.seat) { g.oneSeat = m.seat; g.hadX = true; ch = true; if (cur && !quiet() && g.mySeat && g.mySeat !== m.seat) toast(`${esc(g.names[m.seat])} plays every seat now`, 'You’ll see each move here.'); } }
   else if (m.type === 'Y') { if (g.oneSeat) { g.oneSeat = null; ch = true; } } else if (m.type === 'A') { if (m.seat !== g.mySeat) { (g.alertIds = g.alertIds || {})[m.seat] = m.id; ch = true; } } else if (m.type === 'R') return handleR(g, m, via, time);
@@ -4162,7 +4181,9 @@ function syncCurrent(rw){ let st = rw ? P.fresh(G) : stack; const news = []; for
 const LOOK = {};
 async function startLook(g){ const K = LOOK[g.gid] = {}; renderLayer(); const h = await NET.history(g.gid); if (LOOK[g.gid] !== K || !looking4(g)) return; if (h) h.forEach(r => r.lines.forEach(t => onText(t, 'internet', r.time))); else await new Promise(r => setTimeout(r, 3000)); if (LOOK[g.gid] === K) { K.read = true; decide(g); } }
 function decide(g){ const K = LOOK[g.gid]; if (!K || !K.read || !looking4(g)) return; if (g.known) { if (!g.named && !g.hadX && openSeats(g).length && !P.seatsN(g.n).some(s => !isOpen(g, s) && !(s in g.bots) && g.names[s] === myName)) { askSeat(g); if (g === G) renderLayer(); } else if (g === G) { ui.sheet = {k: 'seat'}; render(); } return; } if (!K.none) { K.none = true; NET.publish(g.gid, [P.msgR(g)]); } if (g === G) renderLayer(); }
-function askSeat(g, wish){ delete LOOK[g.gid]; let c = g.nonce; while (!c || c === NAMED) c = P.rand3(); Object.assign(g, {awaitSeat: true, nonce: c, joinName: P.cleanName(myName) || 'Guest', wish: wish || null}); tellG(g, [P.msgH(g, g.joinName, g.wish)]); LS.set('games', games); }
+// Two people never show under the same name: the second Guest is Guest 2
+function uniq(g, s, name){ const L = P.seatsN(g.n).filter(t => t !== s && !isOpen(g, t)).map(t => g.names[t]); let t = name; for (let k = 2; L.includes(t) && k < 9; k++) t = P.cleanName(name.slice(0, 6)) + ' ' + k; return t; }
+function askSeat(g, wish){ delete LOOK[g.gid]; let c = g.nonce; while (!c || c === NAMED) c = P.rand3(); Object.assign(g, {awaitSeat: true, nonce: c, joinName: wish && g.named && P.cleanName(g.names[wish]) || P.cleanName(myName) || 'Guest', wish: wish || null}); tellG(g, [P.msgH(g, g.joinName, g.wish)]); LS.set('games', games); }
 function resumeSeat(s){ const g = G; if (!g) return; delete LOOK[g.gid]; ui.sheet = null; if (isOpen(g, s)) { askSeat(g, s); openGame(g.gid); return; } Object.assign(g, {role: s === g.hostSeat ? 'host' : 'join', mySeat: s}); openGame(g.gid); toast(`Welcome back, ${esc(g.names[s])}`); }
 function joinCode(c, near){ const had = games[c], t = ui.asTable; if (near) NEAR.mark(c); if (!had) games[c] = makeGame({gid: c, role: 'join', net: {internet: true, sound: false}, ...(t ? {table: true} : {})}); else if (had.role !== 'local') had.net.internet = true; openGame(c); if (had && t && !had.table) toast('You already have a seat here', 'So this device can’t be the table.'); }
 const joinBox = (t, p, x = '') => `<div class="scrim mid"><div class="sheet"><h2>${t}</h2><p>${p}</p>${x}<div class="stack">${btn('joincancel', 'Cancel')}</div></div></div>`;
@@ -4194,17 +4215,18 @@ Object.assign(SHEET, {
     ${op.length && G.role === 'host' ? `<div class="stack">${btn('fill', op.length > 1 ? 'Give the open seats to the computer' : 'Give the open seat to the computer')}</div>` : ''}<div class="set"><span>${near ? 'Nearby' : 'Internet'}<small id="netst">${netLine()}</small></span>${near ? '' : sw(G.net.internet, 'tnet', 'Internet')}</div>${SYNC.modeRow()}${isTable() ? '' : alertsHTML()}${SND.available() && !isTable() && G.n === 2 ? `<div class="set"><span>Sound<small>Chirps between devices held close</small></span>${sw(G.net.sound, 'tsnd', 'Sound')}</div>` : ''}<div class="set"><span>Game check<small>Move ${G.moves.length}. Every device should show the same.</small></span><b class="code" id="shash">${P.stateHash(S)}</b></div><div class="stack">${btn('resend', 'Resend everything')}</div>`; },
   upgrade: () => { const L = people(), s = L.includes(ui.upSeat) ? ui.upSeat : L[0], via = ui.upVia || (NEAR.on ? 'nearby' : 'internet'), v = (k, t) => `<button data-act="upvia" data-v="${k}" class="${via === k ? 'on' : ''}">${t}</button>`; return `<h2>Play on several devices</h2><p>The others catch up on every move so far, and each takes a seat.</p><h3>Who is holding this one?</h3><div class="seg wrap">${L.map(w => `<button data-act="upseat" data-s="${w}" class="${s === w ? 'on' : ''}">${nm(w)}</button>`).join('')}</div>${NEAR.on ? `<h3>Connect</h3><div class="seg">${v('nearby', 'Nearby')}${v('internet', 'Online')}</div>` : ''}<div class="stack">${btn('upgo', 'Get a code', '', 'main')}</div>`; },
   seat: () => { const op = openSeats(G), L = P.seatsN(G.n).filter(s => !(s in G.bots)), mine = L.filter(s => !op.includes(s)); return `<h2>Found ${G.gid}</h2><p>${sN(G.moves.length, 'move')} so far. Who are you?</p><div class="stack">${op.map((s, i) => btn('seatpick', G.named ? nm(s) : 'Someone new', G.named ? 'This seat is waiting' : 'Take an open seat', i ? '' : 'main', `data-s="${s}"`)).slice(0, G.named ? 9 : 1).join('')}${mine.map(s => btn('seatpick', nm(s), s === G.hostSeat ? 'The host, on this device now' : 'Carry on, on this device', '', `data-s="${s}"`)).join('')}${btn('joincancel', 'Cancel')}</div>`; },
+  invited: s => `<h2>You’re invited</h2><p>To game <b class="code">${s.c}</b>. What should the others call you?</p><div class="who"><input id="jname" maxlength="8" value="${esc(myName)}" placeholder="Your name" autocomplete="off" aria-label="Your name"></div><div class="stack">${btn('invgo', 'Join', '', 'main')}${btn('invtable', 'Be the table', 'Shows the valley for everybody')}</div>`,
   listen: () => `<h2>Listening…</h2><p>On the other device choose <b>By sound</b> and start the game. Hold them close.</p><div class="meter"><i id="lvl"></i></div><div class="stack">${btn('joinsndcancel', 'Cancel')}</div>`,
   confirm: s => `<h2>${s.title}</h2><p>${s.text}</p><div class="stack two">${btn('close', 'Cancel')}${btn('confirmok', s.ok, '', 'main')}</div>`,
-  names: () => `<h2>Names</h2>${people().map(s => `<div class="who" style="--h:${HUE[s]}">${PIC.emblem(s)}<input data-name="${s}" maxlength="8" value="${nm(s)}" aria-label="Name"></div>`).join('')}<div class="stack">${btn('rename', 'Save', '', 'main')}</div>`,
-  log: () => { let st = G.start ? [G.start] : P.fresh(G), turn = 0; const out = []; for (const c of G.moves) { st = P.step(st, c); const N = lastOf(st), L = N.fx.map(f => [f, f.k === 'undo' ? `${nm(f.w)} ${vb(f.w, 'take')} it back` : said(f, N)]).filter(q => q[1]); if (L.length) out.push([L, N.by]); } return `<h2>What happened</h2>${out.slice(-120).reverse().map(([L, w]) => `<div class="lg" style="--h:${HUE[w]}">${L.map(([f, t]) => `<p class="${f.k}">${f.k === 'place' ? PIC.tile(f.kind, 0, 13) : ''}${t}</p>`).join('')}</div>`).join('') || '<p>Nothing yet.</p>'}`; }
+  names: () => `<h2>${isNet() ? 'Your name' : 'Names'}</h2>${(isNet() ? [G.mySeat] : people()).map(s => `<div class="who" style="--h:${HUE[s]}">${PIC.emblem(s)}<input data-name="${s}" maxlength="8" value="${nm(s)}" aria-label="Name"></div>`).join('')}<div class="stack">${btn('rename', 'Save', '', 'main')}</div>`,
+  log: () => { let st = G.start ? [G.start] : P.fresh(G), turn = 0; const out = []; for (const c of G.moves) { st = P.step(st, c); const N = lastOf(st), L = N.fx.map(f => [f, f.k === 'undo' ? nmy(f.w) === 'You' ? 'You take it back' : `${nm(f.w)} takes it back` : said(f, N)]).filter(q => q[1]); if (L.length) out.push([L, L[0][0].k === 'undo' ? L[0][0].w : N.by]); } return `<h2>What happened</h2>${out.slice(-120).reverse().map(([L, w]) => `<div class="lg" style="--h:${HUE[w]}">${L.map(([f, t]) => `<p class="${f.k}">${f.k === 'place' ? PIC.tile(f.kind, 0, 13) : ''}${t}</p>`).join('')}</div>`).join('') || '<p>Nothing yet.</p>'}`; }
 });
 const inviteHTML = () => ui.invite && !ui.home ? `<div class="toast inv"><b>${esc(ui.invite.name)} started a new game</b>${sN(ui.invite.n, 'player')}, same company.<div class="stack two">${btn('invno', 'Not now')}${btn('invjoin', 'Join', '', 'main')}</div></div>` : '';
 const copy = (t, done) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(done), () => toast(esc(t)));
 Object.assign(DO, {
   link: () => openSheet({k: 'link'}), log: () => openSheet({k: 'log'}), names: () => openSheet({k: 'names'}), confirmok: () => { const f = ui.pending; ui.pending = null; closeSheet(); if (f) f(); }, rematch, askagain: () => ask('Start a new game?', 'The same players, map and options. This one stays in your list.', 'Start', rematch),
   via: d => { readName(); ui.via = prefs.via = d.v; savePrefs(); snd('tap'); render(); }, apphome: () => NEAR.home(),
-  joingo: () => { readName(); const c = ($('#jcode').value || '').trim().toLowerCase(); if (!/^[0-9a-z]{5}$/.test(c)) { snd('no'); toast('Check the code', 'It’s 5 letters or numbers.'); return; } ui.jcode = ''; joinCode(c); }, joinnear: () => { readName(); if (ui.nearBox) { ui.nearBox = false; NEAR.browse(null); } else browse(); render(); }, nearjoin: d => { readName(); if (/^[0-9a-z]{5}$/.test(d.g)) joinCode(d.g, true); }, astable: () => { readName(); ui.asTable = !ui.asTable; snd('tap'); if (NEAR.on && ui.asTable && !ui.nearBox) browse(); render(); },
+  joingo: () => { readName(); const c = ($('#jcode').value || '').trim().toLowerCase(); if (!/^[0-9a-z]{5}$/.test(c)) { snd('no'); toast('Check the code', 'It’s 5 letters or numbers.'); return; } ui.jcode = ''; joinCode(c); }, invgo: () => { const c = ui.sheet && ui.sheet.c, e = $('#jname'); if (!c) return; myName = P.cleanName(e && e.value); LS.set('name', myName); ui.jcode = ''; closeSheet(); joinCode(c); }, invtable: () => { ui.asTable = true; DO.invgo(); }, joinnear: () => { readName(); if (ui.nearBox) { ui.nearBox = false; NEAR.browse(null); } else browse(); render(); }, nearjoin: d => { readName(); if (/^[0-9a-z]{5}$/.test(d.g)) joinCode(d.g, true); }, astable: () => { readName(); ui.asTable = !ui.asTable; snd('tap'); if (NEAR.on && ui.asTable && !ui.nearBox) browse(); render(); },
   joinsnd: () => { readName(); soundOn().then(ok => { if (ok) { ui.joining = true; openSheet({k: 'listen'}); } }); }, joinsndcancel: () => { ui.joining = null; SND.stop(); SX.hold(false); closeSheet(); },
   joincancel: () => { const g = G; if (g && !g.mySeat) { delete games[g.gid]; delete LOOK[g.gid]; } goHome(); }, seatpick: d => resumeSeat(d.s),
   share: () => { const url = (NEAR.on ? SITE : location.origin + location.pathname) + '?j=' + G.gid; if (navigator.share) navigator.share({title: 'Thousand Eaves', text: `Join my game of Thousand Eaves. Code ${G.gid}`, url}).catch(NOP); else copy(url, 'Link copied'); },
@@ -4213,7 +4235,7 @@ Object.assign(DO, {
   tnet: () => { if (!isNet() || NEAR.has(G.gid)) return; G.net.internet = !G.net.internet; if (G.net.internet) { NET.connect(G.gid); NET.publish(G.gid, [...fullSync(), P.msgR(G)]); } else NET.disconnect(); saveStore(); render(); }, tsnd: () => { if (G.net.sound) { G.net.sound = false; SND.stop(); SX.hold(false); saveStore(); render(); } else soundOn().then(ok => { if (ok && G) { G.net.sound = true; saveStore(); render(); } }); },
   resend: () => { if (G.net.internet) SYNC.force(G); if (G.net.sound && SND.started) chirp(fullSync()); toast('Sent again'); },
   onedev: () => { G.oneSeat = G.mySeat; G.hadX = true; sendAll([P.msgX(G, G.mySeat)]); saveStore(); closeSheet(); render(); after(); }, manydev: () => { G.oneSeat = null; sendAll([P.msgY(G, G.mySeat)]); saveStore(); closeSheet(); render(); after(); },
-  rename: () => { $$('[data-name]').forEach(e => { G.names[e.dataset.name] = P.cleanName(e.value) || G.names[e.dataset.name]; }); saveStore(); closeSheet(); render(); }, upseat: d => { ui.upSeat = d.s; renderLayer(); }, upvia: d => { ui.upVia = d.v; renderLayer(); },
+  rename: () => { $$('[data-name]').forEach(e => { const s = e.dataset.name, v = P.cleanName(e.value); if (!v || v === G.names[s]) return; G.names[s] = uniq(G, s, v); if (isNet()) { myName = v; LS.set('name', myName); sendAll([P.msgL(G, s)]); NEAR.relabel(); } }); saveStore(); closeSheet(); render(); }, upseat: d => { ui.upSeat = d.s; renderLayer(); }, upvia: d => { ui.upVia = d.v; renderLayer(); },
   upgo: () => { const L = people(), s = L.includes(ui.upSeat) ? ui.upSeat : L[0], near = (ui.upVia || (NEAR.on ? 'nearby' : '')) === 'nearby'; Object.assign(G, {role: 'host', hostSeat: s, mySeat: s, oneSeat: null, named: true, roster: {[s]: {nonce: HOST}}, net: {internet: true, sound: false}}); if (near) NEAR.mark(G.gid, true); NET.connect(G.gid); sendAll(fullSync()); saveStore(); render(); openSheet({k: 'link'}); },
   invno: () => { G.inv = (G.inv || []).concat(ui.invite.gid); ui.invite = null; saveStore(); renderLayer(); },
   invjoin: () => { const m = ui.invite, old = games[m && m.from] || G; ui.invite = null; if (!m) return; if (m.near || old && NEAR.has(old.gid)) NEAR.mark(m.gid); if (!games[m.gid]) { const g = games[m.gid] = makeGame({gid: m.gid, role: 'join', net: {...old.net}, ...(old.table ? {table: true} : {})}); learn(g, m); if (!g.table) askSeat(g, m.wish || old.mySeat); } openGame(m.gid); }
@@ -4224,19 +4246,19 @@ NET.onText = onText; SND.onText = onText;
 SYNC.setup({games: () => games, cur: () => ui.home ? null : G, start: g => P.fresh(g), step: (st, c) => P.step(st, c), hash: st => P.stateHash(lastOf(st)), undo: c => c === 'u', moves: (g, from) => { const ch = checksOf(g); return g.moves.slice(from).map((_, k) => P.msgM(g, from + k, ch[from + k])); }, full: g => asG(g, () => fullSync()), ask: g => P.msgR({gid: g.gid, moves: []}),
   connect: g => { ui.quietUntil = Date.now() + 4000; ui.quietCap = Date.now() + 6000; NET.connect(g.gid); NEAR.relabel(); NET.publish(g.gid, [alertLine(g), g.awaitSeat ? P.msgH(g, g.joinName, g.wish) : null, P.msgR(g)].filter(Boolean)); }, renew: g => { g.sentA = null; }, busy: () => quiet(), save: () => saveStore(), refresh: () => { if (!ui.home && S && !playing) render(); }, toast});
 NEAR.describe = gid => { const g = games[gid]; if (!g || !g.hostSeat) return ''; const k = openSeats(g).length; return `${g.names[g.hostSeat]}’s game, ${g.n} players` + (k ? `, ${k} open` : ''); };
-const live2 = () => { if (V && !ui.home) put('top', topHTML()); const n = $('#netst'); if (n) n.innerHTML = netLine(); }; NET.onStatus = live2; SND.onStatus = live2; SND.onLevel = v => { const e = $('#lvl'); if (e) e.style.width = Math.min(100, Math.round(v * 500)) + '%'; };
+const live2 = () => { if (V && !ui.home) putTop(); const n = $('#netst'); if (n) n.innerHTML = netLine(); }; NET.onStatus = live2; SND.onStatus = live2; SND.onLevel = v => { const e = $('#lvl'); if (e) e.style.width = Math.min(100, Math.round(v * 500)) + '%'; };
 NET.me = () => (G && G.gid === NET.gid && G.net.internet && !G.oneSeat && G.mySeat) || '';
 
 // ===== START: wake everything up, then open whatever this page was opened for =====
-document.addEventListener('input', e => { if (e.target.id === 'myname') readName(); if (e.target.id === 'jcode') ui.jcode = e.target.value; });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'jcode') DO.joingo(); });
+document.addEventListener('input', e => { if (e.target.id === 'myname') readName(); if (e.target.id === 'jcode') ui.jcode = e.target.value; const w = e.target.maxLength === 8 && e.target.closest('.who'); if (w) w.classList.toggle('full', e.target.value.length >= 8); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'jcode') DO.joingo(); else if (e.target.id === 'jname') DO.invgo(); else if (e.target.dataset && e.target.dataset.name) DO.rename(); });
 try { SX.init(); SX.on(prefs.fx); SX.musicOn(prefs.music); } catch (_) {}
 FLAT.init($('#flat'), {onMove: onValleyMove});
 if (WD) try { ui.w3 = WD.init($('#world'), {gfx: prefs.gfx, still: RM, onMove: () => { if (!ui.home) onValleyMove(); }}) !== false; if (ui.w3) { WD.home(0); if (prefs.simple) WD.pause(true); } } catch (e) { console.warn('no 3D valley here', e); ui.w3 = false; }
 listenBoard();
-const relay2 = () => { if (WD && ui.w3) try { WD.resize(); } catch (_) {} FLAT.resize(); fitK = ''; if (!ui.home && V) { last.hand = ''; render(); } else render(); };
+const relay2 = () => { if (WD && ui.w3) try { WD.resize(); } catch (_) {} FLAT.resize(); fitK = ''; if (!ui.home && V) { last.hand = last.top = ''; render(); } else render(); };
 addEventListener('resize', relay2); addEventListener('sbox', relay2); document.addEventListener('visibilitychange', () => { if (WD && ui.w3) WD.pause(document.hidden || prefs.simple); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitK = ''; if (!ui.home && V) render(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitK = last.top = ''; if (!ui.home && V) render(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || window.EA_SW)) navigator.serviceWorker.register('sw.js').catch(NOP);
 // The app opens a game from its own list of games in progress
 window.__openSaved = id => { const g = games[id]; if (!g || !g.known && g.role === 'local') return false; if (G && !ui.home) { if (G.gid === id) { closeSheet(); return true; } goHome(); } openGame(id); return true; };
@@ -4245,7 +4267,7 @@ window.__EA = {lessons: LESSONS, redraw: () => { render(); }, get S(){ return S;
   tellApp();
   if (code(o) && games[o]) openGame(o);
   else if (code(g) && /^[A-D]$/.test(s) && /^[A-D]$/.test(h) && n > 1 && n <= 4 && P.SETS.includes(q.get('v') || 'a') && E.MAPS[m] && x >= 0 && x < 16) { if (!games[g]) games[g] = makeGame({gid: g, n, map: m, x, role: s === h ? 'host' : 'join', hostSeat: h, mySeat: s, known: true, roster: {[h]: {nonce: HOST}, [s]: {nonce: HOST}}, net: {internet: true, sound: false}}); else if (games[g].role !== 'local') games[g].net.internet = true; openGame(g); }
-  else if (code(j) || code(g)) { const c = code(j) ? j : g; if (games[c]) openGame(c); else { ui.jcode = c; render(); if (myName) joinCode(c); else { const e = $('#jcode'); if (e) e.scrollIntoView({block: 'center'}); toast('You’re invited', 'Type your name, then tap Join.'); } } }
+  else if (code(j) || code(g)) { const c = code(j) ? j : g; if (games[c]) openGame(c); else { ui.jcode = c; render(); if (myName) joinCode(c); else { ui.sheet = {k: 'invited', c}; renderLayer(); } } }
   else { const c = LS.get('cur', null); if (c && games[c]) openGame(c); else { SX.music('home'); render(); } } }
 
 /*@@UI-END@@*/

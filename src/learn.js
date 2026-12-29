@@ -17,8 +17,8 @@ function lessonAfter(){
 }
 function lessonDone(){ const L = lessonOf(); if (!L || G.finished) return; G.finished = true; prefs.seen['l-' + L.id] = 1; savePrefs(); lessonT = setTimeout(() => { if (lessonOf() === L) openSheet({k: 'ldone', l: L.id}); }, G.reply ? 2600 : 500); render(); }
 function lessonHTML(){
-  const L = lessonOf(); if (!L || playing) return ''; const t = stepNow(), n = L.steps.length, head = `<div class="lt"><b>${L.title}</b><i style="--p:${Math.round(100 * Math.min(n, G.step + (t ? 0 : 1)) / n)}%"></i></div>`; if (!t) return `<div class="less">${head}${G.reply ? `<p class="re">${G.reply}</p>` : ''}</div>`;
-  const h = held(), look = h && h.s != null && t.want != null; return `<div class="less ${G.nudge ? 'again' : ''} ${look ? 'slim' : ''}" data-n="${G.nudge}" role="status">${head}${G.reply && !look ? `<p class="re">${G.reply}</p>` : ''}${G.no ? `<p class="no">${G.no}</p>` : ''}${look && G.no ? '' : `<p>${t.say}</p>`}${t.want == null && !t.by ? btn('lnext', G.step + 1 < n ? 'Next' : 'Done', '', 'main') : ''}${!h && t.want != null && !t.by && S.ask && S.ask.k !== 'place' ? askButtons() : ''}</div>`;
+  const L = lessonOf(); if (!L || playing) return ''; const t = stepNow(), n = L.steps.length, head = `<div class="lt"><b>${L.title}</b><i style="--p:${Math.round(100 * Math.min(n, G.step + (t ? 0 : 1)) / n)}%"></i></div>`; if (!t) return `<div class="less">${head}${G.reply ? `<p class="re">${G.reply}</p>` : ''}${btn('ldone', 'Go on', '', 'main')}</div>`;
+  const h = held(), look = h && h.s != null && t.want != null, no = h && h.code && t.want != null && LESSONS.ok(t, S, h.code) ? '' : G.no; return `<div class="less ${no ? 'again' : ''} ${look ? 'slim' : ''}" data-n="${G.nudge}" role="status">${head}${G.reply && !look ? `<p class="re">${G.reply}</p>` : ''}${no ? `<p class="no">${no}</p>` : ''}${look && no ? '' : `<p>${t.say}</p>`}${t.want == null && !t.by ? btn('lnext', G.step + 1 < n ? 'Next' : 'Done', '', 'main') : ''}${!h && t.want != null && !t.by && S.ask && S.ask.k !== 'place' ? askButtons() : ''}</div>`;
 }
 const askButtons = () => { const L = legalNow().filter(c => c[0] !== 'p'); return L.length === 1 ? `<div class="yn">${btn('code', {d: 'Draw a tile', e: 'End your turn', n: 'No second tile', w: 'On to the next map'}[L[0][0]], '', 'main', `data-k="${L[0]}"`)}</div>` : S.ask.k === 'draw' && S.show ? openRow(true) + (ui.pre ? `<div class="yn">${btn('code', ui.pre === 'd3' ? 'Take an unknown one' : `Take ${tileN(S.show[+ui.pre[1]])}`, '', 'main', `data-k="${ui.pre}"`)}</div>` : '') : ''; };
 // Where the hint points besides the map: the tile to pick up, as long as none is held
@@ -35,5 +35,6 @@ Object.assign(SHEET, {
 Object.assign(DO, {
   learn: () => { ui.over = false; openSheet({k: 'learn'}); }, guide: () => openSheet({k: 'guide'}), gto: d => { const e = document.getElementById(d.g); if (e) e.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'start'}); },
   lesson: d => { closeSheet(); startLesson(d.l); }, lagain: () => { const l = G.lesson; closeSheet(); startLesson(l); }, lhome: () => { closeSheet(); goHome(); },
+  ldone: () => { const L = lessonOf(); clearTimeout(lessonT); if (L) openSheet({k: 'ldone', l: L.id}); },
   lnext: () => { const t = stepNow(); if (!t || t.want != null || t.by || playing) return; G.step++; G.reply = G.no = ''; G.nudge = 0; snd('tap'); lessonAfter(); }
 });

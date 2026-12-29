@@ -1,13 +1,13 @@
 // ===== START: wake everything up, then open whatever this page was opened for =====
-document.addEventListener('input', e => { if (e.target.id === 'myname') readName(); if (e.target.id === 'jcode') ui.jcode = e.target.value; });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'jcode') DO.joingo(); });
+document.addEventListener('input', e => { if (e.target.id === 'myname') readName(); if (e.target.id === 'jcode') ui.jcode = e.target.value; const w = e.target.maxLength === 8 && e.target.closest('.who'); if (w) w.classList.toggle('full', e.target.value.length >= 8); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'jcode') DO.joingo(); else if (e.target.id === 'jname') DO.invgo(); else if (e.target.dataset && e.target.dataset.name) DO.rename(); });
 try { SX.init(); SX.on(prefs.fx); SX.musicOn(prefs.music); } catch (_) {}
 FLAT.init($('#flat'), {onMove: onValleyMove});
 if (WD) try { ui.w3 = WD.init($('#world'), {gfx: prefs.gfx, still: RM, onMove: () => { if (!ui.home) onValleyMove(); }}) !== false; if (ui.w3) { WD.home(0); if (prefs.simple) WD.pause(true); } } catch (e) { console.warn('no 3D valley here', e); ui.w3 = false; }
 listenBoard();
-const relay2 = () => { if (WD && ui.w3) try { WD.resize(); } catch (_) {} FLAT.resize(); fitK = ''; if (!ui.home && V) { last.hand = ''; render(); } else render(); };
+const relay2 = () => { if (WD && ui.w3) try { WD.resize(); } catch (_) {} FLAT.resize(); fitK = ''; if (!ui.home && V) { last.hand = last.top = ''; render(); } else render(); };
 addEventListener('resize', relay2); addEventListener('sbox', relay2); document.addEventListener('visibilitychange', () => { if (WD && ui.w3) WD.pause(document.hidden || prefs.simple); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitK = ''; if (!ui.home && V) render(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitK = last.top = ''; if (!ui.home && V) render(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || window.EA_SW)) navigator.serviceWorker.register('sw.js').catch(NOP);
 // The app opens a game from its own list of games in progress
 window.__openSaved = id => { const g = games[id]; if (!g || !g.known && g.role === 'local') return false; if (G && !ui.home) { if (G.gid === id) { closeSheet(); return true; } goHome(); } openGame(id); return true; };
@@ -16,5 +16,5 @@ window.__EA = {lessons: LESSONS, redraw: () => { render(); }, get S(){ return S;
   tellApp();
   if (code(o) && games[o]) openGame(o);
   else if (code(g) && /^[A-D]$/.test(s) && /^[A-D]$/.test(h) && n > 1 && n <= 4 && P.SETS.includes(q.get('v') || 'a') && E.MAPS[m] && x >= 0 && x < 16) { if (!games[g]) games[g] = makeGame({gid: g, n, map: m, x, role: s === h ? 'host' : 'join', hostSeat: h, mySeat: s, known: true, roster: {[h]: {nonce: HOST}, [s]: {nonce: HOST}}, net: {internet: true, sound: false}}); else if (games[g].role !== 'local') games[g].net.internet = true; openGame(g); }
-  else if (code(j) || code(g)) { const c = code(j) ? j : g; if (games[c]) openGame(c); else { ui.jcode = c; render(); if (myName) joinCode(c); else { const e = $('#jcode'); if (e) e.scrollIntoView({block: 'center'}); toast('You’re invited', 'Type your name, then tap Join.'); } } }
+  else if (code(j) || code(g)) { const c = code(j) ? j : g; if (games[c]) openGame(c); else { ui.jcode = c; render(); if (myName) joinCode(c); else { ui.sheet = {k: 'invited', c}; renderLayer(); } } }
   else { const c = LS.get('cur', null); if (c && games[c]) openGame(c); else { SX.music('home'); render(); } } }
