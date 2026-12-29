@@ -53,7 +53,7 @@ const knot = m => { let k = 0; while (k < KNOTS.length - 2 && m > KNOTS[k + 1]) 
 // one row of weights for every number of towers the leader may still have
 const read = t => t.split(' ').map(r => r.split(',').map(Number)), table = R => [...Array(41)].map((_, m) => Float64Array.from(R, knot(m))), each = (o, f) => Object.fromEntries(Object.entries(o).map(([n, v]) => [n, f(v)]));
 let WEIGH = each(FIT, t => table(read(t))), TOTAL = each(LEFT, t => table(read(t)));
-const context = V => { const rounds = E.rounds(V.x); return {M: prep(V.map), map: V.map, n: V.n, W: rounds > 1 ? TOTAL[V.n] : WEIGH[V.n], long: rounds > 1, rest: rounds - 1 - V.round, sum: E.seatsOf(V).map(w => V.sum[w]), x: V.x, tries: 0}; };
+let LONG = true; const context = V => { const rounds = LONG ? E.rounds(V.x) : 1; return {M: prep(V.map), map: V.map, n: V.n, W: rounds > 1 ? TOTAL[V.n] : WEIGH[V.n], long: rounds > 1, rest: rounds - 1 - V.round, sum: E.seatsOf(V).map(w => V.sum[w]), x: V.x, tries: 0}; };
 const soft = (s, n) => { let hi = -1e9, t = 0; for (let i = 0; i < n; i++) if (s[i] > hi) hi = s[i]; for (let i = 0; i < n; i++) t += s[i] = Math.exp(s[i] - hi); for (let i = 0; i < n; i++) s[i] /= t; return s; };
 // The chances of every seat. last: who has just placed the last tower (-1: nobody); next: who moves then
 function judge(C, b, last, next){
@@ -77,11 +77,11 @@ function trial(C, b, w, t){
   for (let i = 0; i < k; i++) { const q = pr[i]; if (!q) { T.pr[i] = null; continue; } const r = ROWS[i] || (ROWS[i] = [0, 0, 0, 0, 0]); r[0] = q[0]; r[1] = q[1]; r[2] = q[2]; r[3] = q[3]; r[4] = q[4]; T.pr[i] = r; }
   JUNK.length = 0; T.last = E.settle(C.map, T, w, t.kind, t.a, t.b, JUNK); return T;
 }
-const gateOf = (C, t) => C.x & X.GATES && (C.M.gates.includes(t.a) || C.M.gates.includes(t.b));
-// The best a seat can do with each kind of tile: [{v, P, code, last}] by kind (null: no place). It looks after itself.
-function* answers(C, b, w, codes, next){
+const gateOf = (C, t) => (C.x & X.GATES) > 0 && (C.M.gates.includes(t.a) || C.M.gates.includes(t.b));
+// The best a seat can do with each kind of tile: [{v, P, code, last, gate}] by kind (null: no place). It looks after itself. A gate gives it the next move as well, unless it has had that (twice).
+function* answers(C, b, w, codes, next, twice){
   const out = [null, null, null, null, null, null]; let k = 0;
-  for (const code of codes) { const z = trial(C, b, w, dec(code)), P = judge(C, z, z.last, next), kind = +code[1], o = out[kind]; if (!o || P[w] > o.v) out[kind] = {v: P[w], P, code, last: z.last}; if (++k % 24 === 0) yield; }
+  for (const code of codes) { const t = dec(code), gate = !twice && gateOf(C, t), z = trial(C, b, w, t), P = judge(C, z, z.last, gate ? w : next), kind = t.kind, o = out[kind]; if (!o || P[w] > o.v) out[kind] = {v: P[w], P, code, last: z.last, gate}; if (++k % 24 === 0) yield; }
   return out;
 }
 // How likely is it that none of a kinds' worth of tiles is among h drawn from t?
@@ -100,22 +100,25 @@ const ALL = [0, 1, 2, 3, 4, 5];
 function* first(C, V, hand){
   const w = E.idx(V.cur), next = (w + 1) % V.n, L = []; let k = 0;
   for (const code of E.places(V.map, V.b, hand)) { const z = trial(C, V.b, w, dec(code)), P = judge(C, z, z.last, next); L.push({code, v: P[w], P, last: z.last}); if (++k % 24 === 0) yield; }
-  if (C.x & X.GATES && !V.twice && V.ask.k === 'place') for (const m of L) { const t = dec(m.code); if (m.last >= 0 || !gateOf(C, t)) continue; const B = put(C, V.b, w, m.code).B; for (const o of yield* answers(C, B, w, E.places(V.map, B, less(hand, t.kind)), next)) if (o && o.v > m.v) { m.v = o.v; m.P = o.P; m.then = o.code; } }
+  if (C.x & X.GATES && !V.twice && V.ask.k === 'place') for (const m of L) { const t = dec(m.code); if (m.last >= 0 || !gateOf(C, t)) continue; const B = put(C, V.b, w, m.code).B; for (const o of yield* answers(C, B, w, E.places(V.map, B, less(hand, t.kind)), next, true)) if (o && o.v > m.v) { m.v = o.v; m.P = o.P; m.then = o.code; } }
   return L.sort((a, z) => z.v - a.v || (a.code < z.code ? -1 : 1));
 }
 const asks = V => V.ask && V.ask.k;
+// Which marks the gentlest player sees: its own towers and gardens and the villages it leads. It doesn't look at anybody else, nor at what could be lost.
+let NOISE = .5, MINE = ['left', 'g2', 'g3', 'g4', 'great', 'near0'];
 function* easy(V){
-  const C = context(V), w = E.idx(V.cur), rand = seeded(seedOf(V)), before = V.b.left[w], L = []; let k = 0;
+  const C = context(V), w = E.idx(V.cur), rand = seeded(seedOf(V)), L = [], W = WEIGH[V.n], see = MINE.map(h => FEATS.indexOf(h)); let k = 0;
   if (asks(V) === 'draw') { const L = E.legal(V); return L[Math.floor(rand() * L.length)]; }
-  for (const code of E.places(V.map, V.b, V.hand[V.cur])) { const B = trial(C, V.b, w, dec(code)), last = B.last; let others = 0; B.left.forEach((z, i) => { if (i !== w) others += V.b.left[i] - z; }); L.push([(last === w ? 9 : 0) + before - B.left[w] - others * .3 + rand() * 1.4, code]); if (++k % 24 === 0) yield; }
-  L.sort((a, z) => z[0] - a[0]); if (asks(V) === 'more' && (!L.length || L[0][0] < 1)) return 'n'; return L[0][1];
+  const eye = (b, last) => { if (last === w) return 9; scan(C.M, b, w); const r = W[Math.min(...b.left)]; let t = 0; for (const f of see) t += r[f] * F[w * NF + f]; return t + rand() * NOISE; };
+  for (const code of E.places(V.map, V.b, V.hand[V.cur])) { const z = trial(C, V.b, w, dec(code)); L.push([eye(z, z.last), code]); if (++k % 24 === 0) yield; }
+  L.sort((a, z) => z[0] - a[0]); if (asks(V) === 'more' && (!L.length || L[0][0] < eye(V.b, -1))) return 'n'; return L[0][1];
 }
 function* middle(V){
   const C = context(V); if (asks(V) === 'draw') return yield* drawing(C, V, 0); const w = E.idx(V.cur), L = yield* first(C, V, V.hand[V.cur]);
   if (asks(V) === 'more') { const v = judge(C, V.b, -1, (w + 1) % V.n)[w]; if (!L.length || v >= L[0].v) return 'n'; } return L[0].code;
 }
 // How wide the strongest player looks: how many of its best places, at each depth (1: the next player's answer, 2: and what comes after it, ...)
-const LOOK = {2: [14, 8, 4], 3: [12, 6, 3], 4: [12, 5, 2]}, SLIM = .06; let WIDE = LOOK, TOP = 7;
+const LOOK = {2: [14, 8, 4], 3: [12, 6, 3], 4: [12, 5, 2]}, SLIM = .06; let WIDE = LOOK, TOP = 7, BLOCK = 0;
 // A few tiles don't change the whole valley. So every place is judged once, for every seat, on the map as it is now (the book), and further on only the
 // best few of these are looked at again, together with all places beside the tiles laid since.
 function* book(C, V){ const K = []; for (let q = 0; q < C.n; q++) { const L = []; let k = 0; for (const code of E.places(C.map, V.b, ALL)) { const z = trial(C, V.b, q, dec(code)); L.push([judge(C, z, z.last, (q + 1) % C.n)[q], code]); if (++k % 24 === 0) yield; } L.sort((a, z) => z[0] - a[0] || (a[1] < z[1] ? -1 : 1)); K.push(ALL.map(k => L.filter(z => +z[1][1] === k).map(z => z[1]))); } return K; }
@@ -127,25 +130,27 @@ function worthALook(C, b, q, kinds, laid){
   return out;
 }
 // The chances once `deep` more seats have played, each as well as it can judge at once. Whoever is looking knows its own hand, `mine`; for the others every hand counts as often as it is likely.
-function* look(C, V, b, q, deep, mine, laid, path){
-  const next = (q + 1) % C.n, me = q === C.me, out = C.memo[path] || (C.memo[path] = yield* answers(C, b, q, worthALook(C, b, q, me && !V.deck.length ? mine : ALL, laid), next)), S = me ? shares(out, mine, V.unseen, HAND - mine.length) : shares(out, [], V.unseen, V.hand[SEATS[q]].length), P = Array(C.n).fill(0); let sum = 0;
+function* look(C, V, b, q, deep, mine, laid, path, twice){
+  const next = (q + 1) % C.n, me = q === C.me, out = C.memo[path] || (C.memo[path] = yield* answers(C, b, q, worthALook(C, b, q, me && !V.deck.length ? mine : ALL, laid), next, twice)), P = Array(C.n).fill(0); let sum = 0;
+  const S = me ? shares(out, mine, V.unseen, twice ? 0 : HAND - mine.length) : shares(out, [], V.unseen, V.hand[SEATS[q]].length - (twice ? 1 : 0));
   for (const {p, o} of S) { if (p < SLIM && sum > 0) continue; sum += p; let Q;
     if (!o) Q = deep > 1 ? yield* look(C, V, b, next, deep - 1, mine, laid, path + '-') : judge(C, b, -1, next);
-    else if (deep > 1 && o.last < 0) { const kind = +o.code[1], t = dec(o.code); Q = yield* look(C, V, put(C, b, q, o.code).B, next, deep - 1, me && mine.includes(kind) ? less(mine, kind) : mine, [...laid, t.a, t.b], path + o.code); } else Q = o.P;
+    else if (deep > 1 && o.last < 0) { const t = dec(o.code); Q = yield* look(C, V, put(C, b, q, o.code).B, o.gate ? q : next, deep - 1, me && mine.includes(t.kind) ? less(mine, t.kind) : mine, [...laid, t.a, t.b], path + o.code, o.gate); } else Q = o.P;
     for (let i = 0; i < C.n; i++) P[i] += p * Q[i]; }
   for (let i = 0; i < C.n; i++) P[i] /= sum; return P;
 }
 // The best places, looked at more and more deeply: [{code, v}], best first
-function* deeper(C, V, hand, wide){
+function* deeper(C, V, hand, wide, note = {}){
   const w = C.me = E.idx(V.cur), q = (w + 1) % V.n; let L = yield* first(C, V, hand), rest = [];
   if (asks(V) === 'more') { const P = judge(C, V.b, -1, q); L.push({code: 'n', v: P[w], P, last: -1}); L.sort((a, z) => z.v - a.v); } if (L.length < 2 || L[0].last === w && !C.long) return L;
-  C.memo = {}; C.book = yield* book(C, V);
+  note.code = L[0].code; C.memo = {}; C.book = yield* book(C, V);
+  if (BLOCK) { const hot = new Set(); for (const k of ALL) for (const c of C.book[q][k].slice(0, 2)) { const t = dec(c); hot.add(t.a); hot.add(t.b); } const more = L.slice(wide[0]).filter(m => { if (m.code === 'n') return true; const t = dec(m.code); return hot.has(t.a) || hot.has(t.b); }).slice(0, BLOCK); L = [...L.slice(0, wide[0]), ...more, ...L.slice(wide[0]).filter(m => !more.includes(m))]; wide = [wide[0] + more.length, ...wide.slice(1)]; }
   for (let d = 1; d <= wide.length; d++) { rest = [...L.slice(wide[d - 1]), ...rest]; L = L.slice(0, wide[d - 1]); if (L.length < 2) break;
     for (const m of L) { if (m.last >= 0) continue; let B = V.b, h = hand; const laid = []; let over = false; for (const c of [m.code, m.then]) if (c && c !== 'n') { const r = put(C, B, w, c), t = dec(c); if (r.last >= 0) over = true; B = r.B; h = less(h, t.kind); laid.push(t.a, t.b); } if (!over) m.v = (yield* look(C, V, B, q, d, h, laid, m.code + (m.then || '')))[w]; }
-    L.sort((a, z) => z.v - a.v || (a.code < z.code ? -1 : 1)); }
+    L.sort((a, z) => z.v - a.v || (a.code < z.code ? -1 : 1)); note.code = L[0].code; }
   return [...L, ...rest];
 }
-function* hard(V){ const C = context(V); if (asks(V) === 'draw') return yield* drawing(C, V, 1); return (yield* deeper(C, V, V.hand[V.cur], WIDE[V.n]))[0].code; }
+function* hard(V, note){ const C = context(V); if (asks(V) === 'draw') return yield* drawing2(C, V); return (yield* deeper(C, V, V.hand[V.cur], WIDE[V.n], note))[0].code; }
 // Which tile to take: what the hand could do with it on the map as it is now; the keener player also thinks of what it leaves lying there
 function* drawing(C, V, keen){
   const L = E.legal(V); if (L.length < 2) return L[0]; const w = E.idx(V.cur), q = (w + 1) % V.n, base = judge(C, V.b, -1, q)[w], mine = (yield* answers(C, V.b, w, E.places(V.map, V.b, ALL), q)).map(o => o ? o.v - base : -.05), hand = V.hand[V.cur];
@@ -153,10 +158,16 @@ function* drawing(C, V, keen){
   if (keen) { const bq = judge(C, V.b, -1, q)[q]; theirs = (yield* answers(C, V.b, q, E.places(V.map, V.b, ALL), (q + 1) % V.n)).map(o => o ? o.v - bq : -.05); }
   let best = null, bv = -1e9; for (const c of L) { const k = c === 'd3' ? -1 : V.show[+c[1]]; let v = k < 0 ? blind : good([...hand, k]); if (keen && k >= 0) v += .3 * Math.max(0, theirs[k]) / (V.n - 1); if (v > bv + 1e-9) { bv = v; best = c; } } return best;
 }
-const think = (V, level) => level <= 0 ? easy(V) : level === 1 ? middle(V) : hard(V), one = V => { if (!V || !V.ask || V.over) return []; const L = V.ask.k === 'place' ? null : E.legal(V); return L; };
+// The strongest player asks instead what its next turn would be like with each of them, once the others have played
+function* drawing2(C, V){
+  const L = E.legal(V); if (L.length < 2) return L[0]; const w = C.me = E.idx(V.cur), q = (w + 1) % V.n, hand = V.hand[V.cur], total = V.unseen.reduce((a, z) => a + z, 0) || 1, worth = []; C.memo = {}; C.book = yield* book(C, V);
+  const ask = function* (k){ return worth[k] === undefined ? worth[k] = (yield* look(C, V, V.b, q, V.n, [...hand, k], [], 'd'))[w] : worth[k]; };
+  let best = null, bv = -1e9; for (const c of L) { let v = 0; if (c !== 'd3') v = yield* ask(V.show[+c[1]]); else for (const k of ALL) if (V.unseen[k]) v += V.unseen[k] / total * (yield* ask(k)); if (v > bv + 1e-9) { bv = v; best = c; } } return best;
+}
+const think = (V, level, note) => level <= 0 ? easy(V) : level === 1 ? middle(V) : hard(V, note), one = V => { if (!V || !V.ask || V.over) return []; const L = V.ask.k === 'place' ? null : E.legal(V); return L; };
 function run(g, stop){ let r; do r = g.next(); while (!r.done && !(stop && stop())); return r.done ? r.value : null; }
 const sound = (V, c) => c && E.isLegal(V, c) ? c : E.legal(V)[0] || null;
-function move(V, level, ms){ const L = one(V); if (L && L.length < 2) return L[0] || null; return sound(V, run(think(V, level))); }
+function move(V, level, ms){ const L = one(V); if (L && L.length < 2) return L[0] || null; const note = {}, end = ms == null ? 0 : Date.now() + ms; return sound(V, run(think(V, level, note), end && (() => note.code && Date.now() >= end)) || note.code); }     // out of time: the best so far
 function moveAsync(V, level, done){
   let off = false; const L = one(V), say = c => setTimeout(() => { if (!off) done(c); }, 0); if (L && L.length < 2) { say(L[0] || null); return () => { off = true; }; }
   const g = think(V, level), go = () => { if (off) return; const t = Date.now(); let r; try { do r = g.next(); while (!r.done && Date.now() - t < 7); } catch (e) { console.warn('computer player', e); off = true; return done(E.legal(V)[0] || null); } if (r.done) done(sound(V, r.value)); else setTimeout(go, 0); };
@@ -173,7 +184,7 @@ function* danger(C, b, q, w){
 }
 function facts(V, code){
   const me = V.cur, T = E.apply(V, code), b = V.b, B = T.b, over = T.fx.find(z => z.k === 'over'), ends = over ? T.past[T.past.length - 1].left : null, now = w => ends ? ends[w] : B.left[E.idx(w)], was = w => b.left[E.idx(w)], fresh = i => !b.pr[i] || b.pr[i][1] < 0;
-  const f = {T, me, up: was(me) - now(me), started: [], great: [], joined: [], gave: [], took: [], grew: [], win: !!over && over.win.includes(me) && over.why === 'last', back: [], on: []};
+  const f = {T, me, up: was(me) - now(me), started: [], great: [], joined: [], gave: [], took: [], grew: [], over, last: !!over && now(me) === 0, back: [], on: []};
   for (const w of E.seatsOf(V)) if (w !== me) { const d = now(w) - was(w); if (d > 0) f.back.push([w, d]); else if (d < 0) f.on.push([w, -d]); }
   for (const z of T.fx) {
     if (z.k === 'join') { const l = z.gone.map(i => b.pr[i]), theirs = l.filter(q => SEATS[q[1]] !== z.w); (z.w === me ? f.joined : f.gave).push({plant: z.plant, i: z.i, theirs: theirs.length, own: l.length - theirs.length, from: new Set(theirs.map(q => q[1])).size}); }
@@ -185,7 +196,10 @@ function facts(V, code){
 }
 function because(V, code, before){
   if (code === 'e') return 'There is nothing left to draw. End your turn.'; if (code === 'w') return 'On to the next map.'; if (code[0] === 'd') return whyDraw(V, code); if (code === 'n') return `Keep your other ${V.hand[V.cur].length > 1 ? num(V.hand[V.cur].length) + ' tiles' : 'tile'} for later.`;
-  const f = facts(V, code), C = context(V), w = E.idx(f.me), q = (w + 1) % V.n, two = V.n === 2, m = E.MAPS[V.map], L = [], P = i => PLANTS[i]; if (f.win) return 'Your last tower: you win' + (C.long ? ' this map!' : '!');
+  const f = facts(V, code), C = context(V), w = E.idx(f.me), q = (w + 1) % V.n, two = V.n === 2, m = E.MAPS[V.map], L = [], P = i => PLANTS[i];
+  if (f.over) {                                                             // on the long road the last tower ends a map, and only the total says who has won
+    if (!f.last) return `This lets ${two ? 'them' : 'another player'} place the last tower, and ${f.over.more ? 'the map' : 'the game'} is over.`; if (f.over.more) return 'Your last tower: you win this map!';
+    return !f.over.win.includes(f.me) ? 'Your last tower ends the game, but somebody else has fewer left over in all.' : f.over.win.length > 1 ? 'Your last tower: you share the win!' : 'Your last tower: you win!'; }
   const their = two ? 'their' : 'another player’s', the = two ? 'their next' : 'the next player’s', made = [];
   for (const j of f.joined) { made.push(j.i); L.push(j.theirs ? `joins ${j.theirs > 1 ? (j.from > 1 ? 'the others’ ' : their + ' ') + num(j.theirs) + ' ' + P(j.plant) + ' gardens' : their + ' ' + P(j.plant) + ' garden'} into yours` : `joins your ${num(j.own + 1)} ${P(j.plant)} gardens into a great one`); }
   for (const g of f.great) { made.push(g.i); L.push(`makes your ${P(g.plant)} garden great`); }
@@ -199,7 +213,7 @@ function because(V, code, before){
     if (D.wins && !A.wins) X1.push(`stops ${two ? 'them' : 'the next player'} from placing the last tower with one tile`); for (const c of D.lost) if (still(c) === w && !A.lost.has(f.T.b.pr[f.T.b.p[c]][4]) && !A.lost.has(c)) { X1.push(`keeps your ${plant(c)} garden safe from ${the} tile`); break; }
     for (const v of D.vill) if (f.T.b.v[v] === w && !A.vill.has(v)) { X1.push(`keeps a village of yours safe from ${the} tile`); break; } for (const c of D.great) if (still(c) === q && !A.great.has(c) && f.T.b.pr[f.T.b.p[c]][3] < E.GREAT) { X1.push(`stops ${two ? 'their' : the} ${plant(c)} garden from turning great with one tile`); break; } }
   if (s) { s += (R.length ? ': ' + R.join(', and ') : '') + '.'; const more = X1.map(x => ' It also ' + x + '.').find(x => s.length + x.length <= 170); return s + (more || ''); }
-  const g = f.grew.find(z => z.w === f.me && z.to < E.GREAT) || f.grew.find(z => z.w === f.me), grown = g && `grows your ${P(g.plant)} garden to ${g.to} spaces`; if (X1.length) s = X1[0] + (g ? ' and ' + grown : ''); else if (g) s = grown + (g.to === E.GREAT - 1 ? ', one short of a great one' : ''); else s = R.length ? 'the best use for a tile you can spare' : 'a quiet place: nobody gains a tower';
+  const g = f.grew.find(z => z.w === f.me && z.to < E.GREAT) || f.grew.find(z => z.w === f.me), grown = g && `grows your ${P(g.plant)} garden to ${g.to} spaces`; if (X1.length) s = X1[0] + (g && X1[0].length + grown.length + R.join().length < 150 ? ' and ' + grown : ''); else if (g) s = grown + (g.to === E.GREAT - 1 ? ', one short of a great one' : ''); else s = R.length ? 'the best use for a tile you can spare' : 'a quiet place: nobody gains a tower';
   return cap(s) + (R.length ? ': ' + R.join(', and ') : '') + '.';
 }
 // The most towers one tile of this kind could bring its player on the map as it is now
@@ -214,5 +228,5 @@ function advice(V){
   for (const m of L) { if (out.length > 2 || m.v < L[0].v - .1) break; const t = m.code[0] === 'p' ? dec(m.code) : null; if (t && (used.includes(t.a) || used.includes(t.b))) continue; const why = because(V, m.code, before); if (said.has(sort(why))) continue; said.add(sort(why)); if (t) used.push(t.a, t.b); out.push({code: m.code, why}); }
   return out;
 }
-return {names, levels, view, move, moveAsync, advice, because, _: {danger, gain, scan, F, NF, FEATS, KNOTS, judge, context, prep, facts, first, book, look, worthALook, deeper, trial, answers, shares, none, run, think, tile, put, set: o => { if (o.wide) WIDE = Object.assign({}, LOOK, o.wide); if (o.top) TOP = o.top; }, setW: (n, J, long) => { (long ? TOTAL : WEIGH)[n] = table(Array.isArray(J) ? J : [...FEATS, ...(long ? ['one', 'rival'] : [])].map(h => J[h])); }}};
+return {names, levels, view, move, moveAsync, advice, because, _: {danger, gain, scan, F, NF, FEATS, KNOTS, judge, context, prep, facts, first, book, look, worthALook, deeper, trial, answers, shares, none, run, think, tile, put, set: o => { if (o.wide) WIDE = Object.assign({}, LOOK, o.wide); if (o.top) TOP = o.top; if (o.long != null) LONG = o.long; if (o.block != null) BLOCK = o.block; if (o.noise != null) NOISE = o.noise; if (o.mine) MINE = o.mine; }, setW: (n, J, long) => { (long ? TOTAL : WEIGH)[n] = table(Array.isArray(J) ? J : [...FEATS, ...(long ? ['one', 'rival'] : [])].map(h => J[h])); }}};
 })();
