@@ -36,7 +36,7 @@ const DIST = 38, HEAD_ROOM = 1.0;                             // far off with a 
 function fitBoard(A, tn, pitch){
   const c = stand([0, 0, 0], DIST, tn ? -90 : 0, pitch), hu = (tn ? 7 : 6) + .14, hv = (tn ? 6 : 7) + .16, at = (u, y, v) => tn ? unit(c, -v, y, u) : unit(c, u, y, v);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const k of [at(-hu, 0, hv), at(hu, 0, hv), at(-hu, HEAD_ROOM, -hv), at(hu, HEAD_ROOM, -hv)]) { x0 = Math.min(x0, k[0]); x1 = Math.max(x1, k[0]); y0 = Math.min(y0, k[1]); y1 = Math.max(y1, k[1]); }
-  c.f = Math.min(A.w / (x1 - x0), A.h / (y1 - y0)); c.cx = A.x + A.w / 2 - (x0 + x1) / 2 * c.f; c.cy = A.y + A.h - y1 * c.f - (A.h - (y1 - y0) * c.f) * .4;
+  c.f = Math.min(A.w / (x1 - x0), A.h / (y1 - y0)); c.cx = A.x + A.w / 2 - (x0 + x1) / 2 * c.f; c.cy = A.y + A.h - y1 * c.f - (A.h - (y1 - y0) * c.f) * .2;
   const s = c.f / DIST; c.score = Math.min(s, s * Math.sin(pitch * RAD) * 1.16); c.turned = tn; return c;
 }
 let memo = null, memoKey = '';
@@ -120,7 +120,7 @@ function palette(d){
   let i = 0; while (i < HL.length - 2 && d > HL[i + 1].t) i++; const a = HL[i], b = HL[i + 1], k = sm(0, 1, (d - a.t) / (b.t - a.t)); for (const n of HC) (hour[n] || (hour[n] = new T.Color())).copy(a[n]).lerp(b[n], k); for (const n of HN) hour[n] = lerp(a[n], b[n], k);
   if (!hour.pos) hour.pos = new T.Vector3(); hour.pos.copy(a.pos).lerp(b.pos, k).normalize(); const [x, z] = fromV(hour.pos.x, hour.pos.z), S = uni.uSunD.value.set(x, hour.pos.y, z).normalize();
   X.sun.color.copy(hour.sun); X.sun.intensity = 1; X.sun.position.set(S.x * 30, S.y * 30, S.z * 30); X.hemi.color.copy(hour.sky); X.hemi.groundColor.copy(hour.gnd); X.hemi.intensity = 1; gl.toneMappingExposure = hour.exp * (1 + .35 * R.flash);
-  uni.uSunC.value.copy(hour.sun); for (const [u, h] of [['uFa', 'fa'], ['uFs', 'fs'], ['uZen', 'zen'], ['uMid', 'mid'], ['uHor', 'hor'], ['uR0', 'r0'], ['uR1', 'r1'], ['uSkyC', 'sky']]) uni[u].value.copy(hour[h]); uni.uNight.value = hour.night; uni.uMist.value = hour.mist; uni.uStar.value = hour.star; uni.uSunP.value.set(hour.pos.x, hour.pos.y, hour.pos.z);
+  uni.uSunC.value.copy(hour.sun); for (const [u, h] of [['uFa', 'fa'], ['uFs', 'fs'], ['uZen', 'zen'], ['uMid', 'mid'], ['uHor', 'hor'], ['uR0', 'r0'], ['uR1', 'r1'], ['uSkyC', 'sky']]) uni[u].value.copy(hour[h]); uni.uDark.value.copy(hour.r1).multiplyScalar(.30).lerp(hour.fa, .06); uni.uNight.value = hour.night; uni.uMist.value = hour.mist; uni.uStar.value = hour.star; uni.uSunP.value.set(hour.pos.x, hour.pos.y, hour.pos.z);
   if (Math.abs(d - (X.shadeDay == null ? -9 : X.shadeDay)) > .012) { X.shadeDay = d; shade(); }
 }
 // ---------- houses ----------
@@ -136,14 +136,19 @@ function noiseTex(){                                         // four sheets of s
 }
 const board = (w, h, linear) => { const t = new T.DataTexture(new Uint8Array(w * h * 4), w, h, T.RGBAFormat); t.minFilter = t.magFilter = linear ? T.LinearFilter : T.NearestFilter; t.needsUpdate = true; return t; };
 function makeUniforms(){
-  const V = (k, v) => { uni[k] = {value: v}; }; for (const k of ['uSunC', 'uSkyC', 'uFa', 'uFs', 'uZen', 'uMid', 'uHor', 'uR0', 'uR1']) V(k, new T.Color()); for (const k of ['uT', 'uNight', 'uGrid', 'uMist', 'uStar', 'uTurn', 'uFlash', 'uCover']) V(k, 0); V('uWind', .5);
+  const V = (k, v) => { uni[k] = {value: v}; }; for (const k of ['uDark', 'uSunC', 'uSkyC', 'uFa', 'uFs', 'uZen', 'uMid', 'uHor', 'uR0', 'uR1']) V(k, new T.Color()); for (const k of ['uT', 'uNight', 'uGrid', 'uMist', 'uStar', 'uTurn', 'uFlash', 'uCover']) V(k, 0); V('uWind', .5);
   V('uSunD', new T.Vector3(0, 1, 0)); V('uSunP', new T.Vector3(0, 1, 0)); V('uHalf', new T.Vector2(6, 7)); V('uTouch', new T.Vector4(0, 0, 1, 0)); V('uShock', new T.Vector4(0, 0, 0, 0)); V('uRip', Array.from({length: 6}, () => new T.Vector4(0, 0, 9, 0))); V('uGh', new T.Vector4(-99, -99, -99, -99)); V('uGhK', new T.Vector4(0, 1, 0, 0)); V('uRes', new T.Vector2(1, 1));
-  V('uN', noiseTex()); V('uLand', null); V('uAtl', null); V('uState', board(BW, BH)); V('uMark', board(BW, BH)); V('uFx', board(BW, BH)); V('uLamp', board(BW + 2, BH + 2, true)); V('uHouse', [0, 1, 2, 3, 4].map(() => new T.Color())); V('uTrim', [0, 1, 2, 3, 4].map(() => new T.Color())); V('uGlow', [0, 1, 2, 3, 4].map(() => new T.Color('#fff2c8')));
+  V('uN', noiseTex()); V('uGr', null); V('uLand', null); V('uAtl', null); V('uState', board(BW, BH)); V('uMark', board(BW, BH)); V('uFx', board(BW, BH)); V('uLamp', board(BW + 2, BH + 2, true)); V('uHouse', [0, 1, 2, 3, 4].map(() => new T.Color())); V('uTrim', [0, 1, 2, 3, 4].map(() => new T.Color())); V('uGlow', [0, 1, 2, 3, 4].map(() => new T.Color('#fff2c8')));
   SEATS.forEach((s, i) => { const h = house(s); uni.uHouse.value[i + 1].set(h.roof); uni.uTrim.value[i + 1].set(h.trim); uni.uGlow.value[i + 1].set(h.glow); }); uni.uHouse.value[0].set('#8a8468');
+}
+function* grassTex(){                                         // blades of grass seen from above, painted so that the picture repeats without a seam. Red: light and shade, green: how much a blade is sunlit
+  const n = 512, cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d'); g.fillStyle = 'rgb(70,60,0)'; g.fillRect(0, 0, n, n); g.lineCap = 'round'; seed = 5150;
+  for (let i = 0; i < 6400; i++) { const t = i / 6400, x = rnd() * n, y = rnd() * n, a = -Math.PI / 2 + rr(-1.1, 1.1) + (rnd() < .2 ? rr(-2, 2) : 0), l = rr(16, 40) * lerp(1, .8, t), v = lerp(42, 205, Math.pow(t, 1.15)) * rr(.72, 1.2), w = rr(1.6, 3.6), bx = Math.cos(a) * l, by = Math.sin(a) * l, k = rr(-.35, .35); g.strokeStyle = `rgb(${v | 0},${clamp((v - 90) / 130) * 255 | 0},0)`; g.lineWidth = w; for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) { if (x + ox < -50 || x + ox > n + 50 || y + oy < -50 || y + oy > n + 50) continue; g.beginPath(); g.moveTo(x + ox, y + oy); g.quadraticCurveTo(x + ox + bx * .5 - by * k, y + oy + by * .5 + bx * k, x + ox + bx, y + oy + by); g.stroke(); } if (i % 1600 === 1599) yield; }
+  const t = new T.CanvasTexture(cv); t.flipY = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; uni.uGr.value = t; yield;
 }
 const LAND = 40, LN = 320;                                   // the baked land: 40 x 40 spaces, 8 dots a space. r water, g deep water, b crag, a wood
 const HEAD = `
-uniform float uT, uWind, uNight, uGrid, uMist, uTurn, uFlash, uCover, uStar; uniform vec2 uHalf, uRes; uniform vec3 uSunC, uSkyC, uSunD, uSunP, uFa, uFs, uHor; uniform vec4 uTouch, uShock, uGh, uGhK; uniform sampler2D uN, uLand, uState, uMark, uFx, uLamp; uniform vec3 uHouse[5], uTrim[5], uGlow[5];
+uniform float uT, uWind, uNight, uGrid, uMist, uTurn, uFlash, uCover, uStar; uniform vec2 uHalf, uRes; uniform vec3 uDark, uSunC, uSkyC, uSunD, uSunP, uFa, uFs, uHor; uniform vec4 uTouch, uShock, uGh, uGhK; uniform sampler2D uN, uGr, uLand, uState, uMark, uFx, uLamp; uniform vec3 uHouse[5], uTrim[5], uGlow[5];
 float sq(float x){ return x * x; }
 vec2 pg(vec2 p){ return uTurn > .5 ? vec2(p.y, -p.x) : p; }                                       // map directions to page directions
 vec4 st(ivec2 c){ return c.x < 0 || c.y < 0 || c.x > 11 || c.y > 13 ? vec4(255., 0., 0., 0.) : floor(texelFetch(uState, c, 0) * 255. + .5); }
@@ -151,11 +156,11 @@ vec4 mk(ivec2 c){ return c.x < 0 || c.y < 0 || c.x > 11 || c.y > 13 ? vec4(0.) :
 vec4 landAt(vec2 p){ return texture2D(uLand, p / ${LAND}. + .5); }
 float gustAt(vec2 p){ float t = uT * 1.1 - dot(p, vec2(.3, .12)); return .35 + .65 * pow(max(0., sin(t * .5) * .6 + sin(t * .83 + 1.3) * .5), 1.2); }
 vec3 turf(vec2 p, out float m){                                                                   // the colour of the meadow, the same for the ground and for every blade
-  vec4 a = texture2D(uN, p * .083), b = texture2D(uN, p * .31 + .3); m = a.r * .6 + b.g * .4; vec3 c = mix(vec3(.055, .135, .040), vec3(.125, .235, .050), smoothstep(.30, .68, m)); c = mix(c, vec3(.27, .34, .075), smoothstep(.52, .86, b.b) * .38); c = mix(c, vec3(.045, .155, .085), smoothstep(.58, .8, a.b) * .5); return c; }
+  vec4 a = texture2D(uN, p * .083), b = texture2D(uN, p * .31 + .3); m = a.r * .6 + b.g * .4; vec3 c = mix(vec3(.040, .098, .042), vec3(.108, .172, .046), smoothstep(.30, .70, m)); c = mix(c, vec3(.235, .245, .075), smoothstep(.55, .88, b.b) * .34); c = mix(c, vec3(.038, .118, .078), smoothstep(.58, .8, a.b) * .55); return c; }
 vec4 hazeAt(vec3 p){                                                                              // colour and strength of the mist round the valley
   vec2 q = pg(p.xz), d = max(abs(q) - uHalf - .4, 0.); float b = q.y < 0. ? d.y : 0., f = q.y > 0. ? d.y : 0., n = texture2D(uN, q * .03 + uT * vec2(.0032, .0011)).r - .5;
-  float k = 1. - (1. - smoothstep(1.1, 5.2, b + n * 2.6 - p.y * .35)) * (1. - smoothstep(2.6, 10.5, d.x + n * 5. - p.y * .5)) * (1. - smoothstep(4., 9.5, f + n * 3.));
-  return vec4(mix(uFa, uFs, clamp(.42 + dot(q, normalize(uSunP.xz)) * .034 + n * .3, 0., 1.)), k * mix(.86, 1., uMist)); }`;
+  float k = 1. - (1. - smoothstep(1.3, 4.4, b + n * 2.2 - p.y * .42)) * (1. - smoothstep(4.2, 13., d.x + n * 6. - p.y * .5)), fk = smoothstep(2.4, 9.5, f + n * 3.);
+  vec3 c = mix(uFa, uFs, clamp(.42 + dot(q, normalize(uSunP.xz)) * .034 + n * .3, 0., 1.)); k *= mix(.86, 1., uMist); return vec4(mix(c, uDark, fk), 1. - (1. - k) * (1. - fk * .9)); }`;
 const FHEAD = `
 float cloudAt(vec2 p){ vec2 q = p * .028 + uT * vec2(.0052, .0021); return 1. - .42 * smoothstep(.52, .72, texture2D(uN, q).r * .75 + texture2D(uN, q * 2.7).g * .25) * (1. - uNight * .7); }
 // how far inside its own region a point lies (0 at the edge, .5 in the middle), with round corners; sx sz sd: does the region go on beside, below, across
@@ -211,9 +216,9 @@ const lsam = (a, x, z) => { if (!a) return 0; const u = lix(x), v = lix(z), i = 
 const chanGap = (u, v) => { let d = 99; for (const c of chans) for (const p of c.pts) d = Math.min(d, Math.hypot(u - p[0], v - p[1]) - p[2]); return d; };
 function hill(u, v){
   const du = Math.max(0, Math.abs(u) - HU() - .45), dv = Math.max(0, -v - HV() - .45), df = Math.max(0, v - HV() - .45); if (!du && !dv && !df) return 0; const n = vn(u * .3 + 9, v * .3 + 4), n2 = vn(u * .85, v * .85 + 7), out = Math.max(du, dv, df);
-  let h = sm(.1, 3.2, dv) * 1.25 * (.45 + 1.1 * n) + sm(.2, 5.5, du) * 2.3 * (.3 + 1.2 * n) - sm(.5, 6, df) * .45 + (n - .5) * .7 * sm(.5, 3, df);
+  let h = sm(.1, 2.5, dv) * 1.05 * (.45 + 1.1 * n) + sm(.2, 5.5, du) * 2.3 * (.3 + 1.2 * n) - sm(.5, 6, df) * .45 + (n - .5) * .7 * sm(.5, 3, df);
   if (chans.length) h *= sm(.1, 2.6, chanGap(u, v)); const st = .24, f = h / st, r = f - Math.floor(f), ter = (Math.floor(f) + sm(.62, 1, r)) * st; h = lerp(h, ter, .85 * sm(.45, .62, vn(u * .16 + 3, v * .16 + 21)) * sm(.8, 2, out));      // here and there the slope is cut into terraces
-  return h + (n2 - .5) * .15 * sm(0, 1.2, out) - Math.pow(Math.max(0, dv - 4.6), 1.45) * .5 - Math.pow(Math.max(0, du - 10), 1.4) * .4 - Math.pow(Math.max(0, df - 8), 1.4) * .3;
+  return h + (n2 - .5) * .15 * sm(0, 1.2, out) - Math.pow(Math.max(0, dv - 3.0), 1.5) * .8 - Math.pow(Math.max(0, du - 10), 1.4) * .4 - Math.pow(Math.max(0, df - 8), 1.4) * .3;
 }
 const LEVEL = -.10;                                           // where the water stands
 function heightAt(x, z){ const [u, v] = toV(x, z), w = lsam(L.wat, x, z); return hill(u, v) - sm(.26, .56, w) * .17 - sm(.42, 1, lsam(L.deep, x, z)) * .38 + sm(.3, .8, lsam(L.crag, x, z)) * .10; }
@@ -588,7 +593,7 @@ function fitSun(){                                           // the shadow pictu
 function draw(dt){
   tick(now()); if (!still) time += dt; const c = camNow(); uni.uT.value = time % 3000; uni.uGrid.value = R.grid = still ? (G0 ? 1 : 0) : lerp(R.grid, G0 ? 1 : 0, 1 - Math.exp(-dt * 9)); palette(R.day); uni.uCover.value = R.cover; const wind = uni.uWind.value = still ? .3 : .62 + 1.7 * R.gust;
   X.tk = Math.max(0, (X.tk || 0) - dt * 1.15); const e = X.tk > 0 ? ease.out(Math.min(1, X.tk * 1.4)) : 0; uni.uTouch.value.set(X.tx || 0, X.tz || 0, .55, e); for (const v of uni.uRip.value) if (v.w > 0) { v.z += dt; if (v.z > 3) v.w = 0; } const M = lib(); if (M && M.uni) { M.uni.time.value = time; M.uni.night.value = uni.uNight.value; M.uni.wind.value = clamp(.42 + R.gust * .58); if (M.uni.touch && M.uni.touch.value && M.uni.touch.value.set) M.uni.touch.value.set(X.tx || 0, X.tz || 0, .55, e); } void wind;
-  setProj(c); const far = project(c, ...(() => { const [x, z] = fromV(0, -HV() - 3.6); return [x, 1.0, z]; })()), sc = clamp(far.y * 1.06, 96, H * .5); if (X.sky) X.sky.material.uniforms.uFar.value.set((H - far.y - sc * .06) * dpr, sc * dpr, far.x * dpr, (c.yaw - baseYaw() * RAD) * 1.3);
+  setProj(c); const far = project(c, ...(() => { const [x, z] = fromV(0, -HV() - 3.0); return [x, .75, z]; })()), sc = clamp(far.y * 1.06, 96, H * .5); if (X.sky) X.sky.material.uniforms.uFar.value.set((H - far.y - sc * .06) * dpr, sc * dpr, far.x * dpr, (c.yaw - baseYaw() * RAD) * 1.3);
   if (X.built) { if (stLate) { stLate = false; stateTex(); } drawWalls(dt); drawMarks(dt); drawFlash(); drawGhost(dt); drawHand(dt, c); for (const t of TW.values()) if (t.m.tick) t.m.tick(dt, time); swim(dt); air(dt, c); }
   frameNo++; if (X.shadeOn && X.built && (frameNo % 2 || !tw.size)) { X.shadeOn = false; fitSun(); gl.shadowMap.needsUpdate = true; } if (X.cover) X.cover.visible = R.cover > .002; gl.info.reset(); gl.render(scene, cam); drawn++; dirty = false;
 }
@@ -604,7 +609,7 @@ function frame(t){
 }
 function setQ(n){ q = n; dpr = Math.min(self.devicePixelRatio || 1, Q[q].dpr); if (!gl || lost) return; gl.setPixelRatio(dpr); gl.setSize(W, H, false); uni.uRes.value.set(W * dpr, H * dpr); if (X.grass) X.grass.geometry.instanceCount = Math.round(X.grassN * Q[q].grass); const s = X.sun.shadow; if (s.mapSize.x !== Q[q].sh) { s.mapSize.set(Q[q].sh, Q[q].sh); if (s.map) { s.map.dispose(); s.map = null; } } shade(); skip = 24; dirty = true; wake(300); }
 // ---------- building: a few thousandths of a second for every picture, behind the mist ----------
-function* buildAll(){ turn = isTurned(); if (!uni.uAtl.value) { yield* buildAtlas(); buildWalls(); buildQuads(); buildSky(); X.cover = mesh(new T.BufferGeometry().setAttribute('position', buf([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), plain('void main(){ gl_Position = vec4(position.xy, 0., 1.); }', `void main(){ vec2 s = gl_FragCoord.xy / uRes, q = s * vec2(1.4, 2.) ; float n = texture2D(uN, q * .22 + uT * .006).r * .6 + texture2D(uN, q * .6 - uT * .009).g * .4; float a = smoothstep(0., .45, uCover * 1.45 - n - .0) ; vec3 c = mix(uFa, uFs, clamp(s.y * .7 + n * .4, 0., 1.)); gl_FragColor = vec4(c, clamp(a, 0., 1.)); FIN; }`, {transparent: true, depthTest: false}), {order: 50}); yield; }
+function* buildAll(){ turn = isTurned(); if (!uni.uAtl.value) { yield* grassTex(); yield* buildAtlas(); buildWalls(); buildQuads(); buildSky(); X.cover = mesh(new T.BufferGeometry().setAttribute('position', buf([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), plain('void main(){ gl_Position = vec4(position.xy, 0., 1.); }', `void main(){ vec2 s = gl_FragCoord.xy / uRes, q = s * vec2(1.4, 2.) ; float n = texture2D(uN, q * .22 + uT * .006).r * .6 + texture2D(uN, q * .6 - uT * .009).g * .4; float a = smoothstep(0., .45, uCover * 1.45 - n - .0) ; vec3 c = mix(uFa, uFs, clamp(s.y * .7 + n * .4, 0., 1.)); gl_FragColor = vec4(c, clamp(a, 0., 1.)); FIN; }`, {transparent: true, depthTest: false}), {order: 50}); yield; }
   yield* buildLand(); yield* buildGround(); yield* buildWater(); yield* buildGrass(); yield* buildFlowers(); yield* buildWoods(); yield* buildMist(); yield* buildThings(); }
 function rebuild(){ X.built = false; X.landKey = D.map + isTurned() + D.gates; memoKey = ''; plantKey = ['', '', '', '']; R.cover = 1; tw.delete('cover'); gen = buildAll(); dirty = true; if (live()) start(); }
 function buildSome(ms){ const t0 = now(); try { do { const t1 = now(), r = gen.next(), d = now() - t1; if (d > (X.slow || 0)) { X.slow = d; X.slowAt = X.steps; } X.steps = (X.steps || 0) + 1; if (r.done) { gen = null; X.built = true; X.steps = 0; for (const p of PL) if (p) p.clear(); refresh(true); X.marksOn = true; const h = HAND, g = G0; hand(h); if (g) ghost(g); marks(MARKS); shade(); dirty = true; to('cover', 0, 900, ease.io, 60); const w = waiters; waiters = []; w.forEach(f => f()); break; } } while (now() - t0 < ms); } catch (e) { X.err = String(e && e.stack || e); console.warn('WORLD build', X.err); gen = null; X.built = true; R.cover = 0; const w = waiters; waiters = []; w.forEach(f => f()); } }
