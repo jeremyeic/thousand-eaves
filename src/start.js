@@ -1,0 +1,20 @@
+// ===== START: wake everything up, then open whatever this page was opened for =====
+document.addEventListener('input', e => { if (e.target.id === 'myname') readName(); if (e.target.id === 'jcode') ui.jcode = e.target.value; });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'jcode') DO.joingo(); });
+try { SX.init(); SX.on(prefs.fx); SX.musicOn(prefs.music); } catch (_) {}
+FLAT.init($('#flat'), {onMove: onValleyMove});
+if (WD) try { ui.w3 = WD.init($('#world'), {gfx: prefs.gfx, still: RM, onMove: () => { if (!ui.home) onValleyMove(); }}) !== false; if (ui.w3) { WD.home(0); if (prefs.simple) WD.pause(true); } } catch (e) { console.warn('no 3D valley here', e); ui.w3 = false; }
+listenBoard();
+const relay2 = () => { if (WD && ui.w3) try { WD.resize(); } catch (_) {} FLAT.resize(); fitK = ''; if (!ui.home && V) { last.hand = ''; render(); } else render(); };
+addEventListener('resize', relay2); addEventListener('sbox', relay2); document.addEventListener('visibilitychange', () => { if (WD && ui.w3) WD.pause(document.hidden || prefs.simple); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitK = ''; if (!ui.home && V) render(); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || window.EA_SW)) navigator.serviceWorker.register('sw.js').catch(NOP);
+// The app opens a game from its own list of games in progress
+window.__openSaved = id => { const g = games[id]; if (!g || !g.known && g.role === 'local') return false; if (G && !ui.home) { if (G.gid === id) { closeSheet(); return true; } goHome(); } openGame(id); return true; };
+window.__EA = {get S(){ return S; }, get V(){ return V; }, get G(){ return G; }, get games(){ return games; }, get stack(){ return stack; }, get playing(){ return playing; }, ui, prefs, act, canAct, sees, tableMay, openGame, goHome, legal: legalNow, held, onText, NET, NEAR, SND, SYNC, P, E, DO, AI: typeof AI !== 'undefined' ? AI : null, get board(){ return BD(); }, whyNotBack}; window.NET = NET; window.NEAR = NEAR;
+{ const q = new URLSearchParams(location.search), code = v => /^[0-9a-z]{5}$/.test(v || ''), j = (q.get('j') || '').toLowerCase(), g = q.get('g') || '', s = q.get('s') || '', h = q.get('h') || '', n = +q.get('n'), m = q.get('m') || 'a', x = parseInt(q.get('x') || '0', 16), o = q.get('open') || ''; if (g || j || o) try { history.replaceState(null, '', location.pathname); } catch (_) {}
+  tellApp();
+  if (code(o) && games[o]) openGame(o);
+  else if (code(g) && /^[A-D]$/.test(s) && /^[A-D]$/.test(h) && n > 1 && n <= 4 && P.SETS.includes(q.get('v') || 'a') && E.MAPS[m] && x >= 0 && x < 16) { if (!games[g]) games[g] = makeGame({gid: g, n, map: m, x, role: s === h ? 'host' : 'join', hostSeat: h, mySeat: s, known: true, roster: {[h]: {nonce: HOST}, [s]: {nonce: HOST}}, net: {internet: true, sound: false}}); else if (games[g].role !== 'local') games[g].net.internet = true; openGame(g); }
+  else if (code(j) || code(g)) { const c = code(j) ? j : g; if (games[c]) openGame(c); else { ui.jcode = c; render(); if (myName) joinCode(c); else { const e = $('#jcode'); if (e) e.scrollIntoView({block: 'center'}); toast('You’re invited', 'Type your name, then tap Join.'); } } }
+  else { const c = LS.get('cur', null); if (c && games[c]) openGame(c); else { SX.music('home'); render(); } } }
