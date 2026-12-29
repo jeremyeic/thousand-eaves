@@ -54,7 +54,7 @@ async function pump(){
   while (Q.length && t === tok) {
     const N = Q.shift(), was = V; V = N; render();
     for (const f of N.fx) {
-      if (t !== tok) return; const c = CUE[f.k]; if (c) { const [k, o] = c(f), pan = panOf(f.at != null ? f.at : f.a), two = f.k === 'place' && E.KINDS[f.kind]; snd(k, {...o, pan}); if (two && two[0] !== two[1]) snd(k, {...o, plant: two[1], v: .6, pan}); } if (f.k === 'place' || f.k === 'over') hap('medium');
+      if (t !== tok) return; const c = CUE[f.k]; if (c) { const [k, o] = c(f), pan = panOf(f.at != null ? f.at : f.k === 'take' ? E.MAPS[N.map].vill[f.v].cells[0] : f.a), two = f.k === 'place' && E.KINDS[f.kind]; snd(k, {...o, pan}); if (two && two[0] !== two[1]) snd(k, {...o, plant: two[1], v: .6, pan}); } if (f.k === 'place' || f.k === 'over') hap('medium');
       const cap = said(f, N); if (cap && f.k !== 'draw') { ui.cap = cap; drawPanel(); }
       const ms = RM ? Math.min(160, DUR[f.k] || 0) : DUR[f.k] || 0; if (f.k === 'draw' && Q.length) { await wait(ms / 2); continue; }
       const shown = Promise.resolve().then(() => BD().play(Object.assign({st: N, was}, f))).catch(NOP); await (prefs.fast || RM ? wait(ms).then(() => { try { BD().rush(); } catch (_) {} }) : Promise.race([Promise.all([shown, wait(ms)]), sleep(5000)]));
