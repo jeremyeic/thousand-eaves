@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """The explaining of Thousand Eaves held against the engine, in macOS's jsc (no Node needed).
   run_words.py [rounds]   every test; rounds = random games for each map, number of players and mix of options (default 1). Exits 1 on any failure
-  run_words.py quick      the same with a fifth of the games
+  run_words.py quick      the same with a fifth of the games; quick0 to quick4 together are all of them
   run_words.py read       the lessons, the guide and samples of everything else as plain text
   run_words.py find       a new late valley for the lesson "last", written into src/lessons.js. Needed when map a, the number of towers or a rule has changed
   run_words.py shots [guide|lesson|deep|…]   pictures of tests/words.html in shots/ (needs Playwright: ../games-ios/.venv/bin/python)
-  run_words.py play [lesson,lesson]   every lesson on the real page by touches alone, in Chrome; pictures in shots/lesson-*.png. EA_3D=1: with the 3D valley"""
+  run_words.py play [guide,lesson,…]   the guide's sheet and every lesson on the real page by touches alone, in Chrome; pictures in shots/lesson-*.png. EA_3D=1: with the 3D valley"""
 import functools, http.server, json, os, re, subprocess, sys, tempfile, threading
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
@@ -81,6 +81,11 @@ def play(ONLY=''):
                 if ev('X.held()&&X.held().code') == code: return True
                 pg.locator('[data-act=turn]').first.tap()
             return ev('X.held()&&X.held().code') == code
+        if not ONLY or 'guide' in ONLY:                                                               # the guide's sheet: every chapter can be reached, nothing is too wide
+            ev('X.DO.guide()'); pg.wait_for_selector('.s-guide .guide section'); pg.wait_for_timeout(500); wide = pg.evaluate("(()=>{const s=document.querySelector('.s-guide'),w=s.getBoundingClientRect();return [s.scrollWidth-s.clientWidth,[...s.querySelectorAll('.guide *')].filter(e=>e.getBoundingClientRect().right>w.right+1).length,[...s.querySelectorAll('.toc button')].filter(b=>!document.getElementById(b.dataset.g)).length,!!document.getElementById('pl1')]})()")
+            if wide != [0, 0, 0, True]: errs.append(f'guide on the page: too wide by, elements outside, chapters missing, plants there: {wide}')
+            for j, c in enumerate(('see', 'join', 'village', 'gates')): pg.locator(f'.toc button[data-g="g-{c}"]').tap(); pg.wait_for_timeout(900); pg.screenshot(path=os.path.join(out, f'guide-page-{c}.png')); pg.evaluate("document.querySelector('.s-guide').scrollTop=0")
+            pg.locator('.sheet .x').tap(); print('guide: opened on the page')
         for l in ev('X.lessons.map(l=>l.id)'):
             if ONLY and l not in ONLY.split(','): continue
             ev('X.DO.learn()'); pg.locator(f'[data-act=lesson][data-l="{l}"]').first.tap(); n = ev('L.steps.length'); tries = 0
@@ -125,6 +130,6 @@ if mode == 'play': sys.exit(play(*sys.argv[2:3]))
 # the test takes audit() from the rules' own tests, and the engine's text: every kind of effect in it must have words
 fz = read('tests/fuzz.js'); audit = fz[fz.index('function audit('):]; audit = audit[:audit.index('\n}\n') + 3]
 w = read('tests/words_test.js')
-if mode == 'quick': w = w.replace('for (let x = 0; x < 16; x++)', 'for (let x = n; x < 16; x += 5)'); mode = ''                 # a fifth of the games, for in between
+if re.fullmatch('quick[0-4]?', mode): w = w.replace('for (let x = 0; x < 16; x++)', f'for (let x = (n + {mode[5:] or 0}) % 5; x < 16; x += 5)'); mode = ''                 # a fifth of the games, for in between
 p = run(read('tests/lib.js') + '\n' + audit + '\n' + w, f'const ROUNDS = {int(mode or 1)}, SOURCE = {json.dumps(read("src/engine.js") + read("src/proto.js"))}, PAGE = {json.dumps("".join(read("src/" + f) for f in ("ui1.js", "ui2.js", "ui3.js", "ui4.js", "link.js")))};\n')
 sys.exit(0 if p.returncode == 0 and 'all passed' in p.stdout and 'FAIL' not in p.stdout else 1)
