@@ -29,21 +29,23 @@ CHECKS = {
  'hand': r"""async () => { const bad = []; HAND([0, 3, 5], 1); await new Promise(r => setTimeout(r, 700)); for (let k = 0; k < 3; k++) { const p = W.handAt(k), q = p && W.pick(p.x, p.y); if (!q || q.kind !== 'hand' || q.k !== k) bad.push(k + JSON.stringify([p, q])); } W.hand(null); if (W.handAt(0)) bad.push('still there'); return bad; }""",
  'pause': r"""async () => { const bad = [], w = ms => new Promise(r => setTimeout(r, ms)), t = W._t; W.pause(true); await w(80); let a = t.drawn; await w(400); if (t.drawn !== a) bad.push('drew while paused'); const t0 = performance.now(); await W.play({k: 'draw', w: 'A', n: 1}); if (performance.now() - t0 > 60) bad.push('play waits while paused'); W.pause(false); await w(1500); a = t.drawn; await w(2000); const f = (t.drawn - a) / 2; if (f < 20 || f > 36) bad.push('idle pictures a second: ' + f); return bad; }""",
  'game': r"""async () => { const bad = [], t = W._t; let n = 0; const same = () => { const D = t.D(), want = new Map(); for (const g of D.g.values()) if (g.w && g.towers) want.set(g.at, g.w + g.towers); D.v.forEach((w, v) => { if (w) want.set(EN.MAPS[D.map].vill[v].cells[0], w + '1'); }); const got = new Map([...t.TW].map(([i, q]) => [i, q.w + q.n])); for (const [i, k] of want) if (got.get(i) !== k) bad.push('move ' + n + ': space ' + i + ' wants ' + k + ' has ' + got.get(i)); for (const i of got.keys()) if (!want.has(i)) bad.push('move ' + n + ': a tower too many at ' + i); };
-    while (!S0.over && n < 400 && bad.length < 4) { const c = MOVE(S0, S0.r), r = S0.r, Z = EN.apply(S0, c); Z.r = r; for (const f of Z.fx) { const p = W.play(f); if (n % 9) W.rush(); await p; } const before = JSON.stringify([...t.TW].map(([i, q]) => [i, q.w, q.n]).sort((a, b) => a[0] - b[0])); S0 = Z; W.sync(MODEL(S0, null), {quiet: n % 5 === 0}); same(); const after = JSON.stringify([...t.TW].map(([i, q]) => [i, q.w, q.n]).sort((a, b) => a[0] - b[0])); if (before !== after && !Z.fx.some(f => f.k === 'next')) bad.push('move ' + n + ' ' + Z.fx.map(f => f.k) + ': acting out left ' + before.slice(0, 90) + ' the truth is ' + after.slice(0, 90)); n++; } if (n < 30) bad.push('only ' + n + ' moves'); return bad; }""",
+    const pl = 2 + 'abcdef'.indexOf(t.D().map) % 3; S0 = PLAYED({map: t.D().map, moves: 0, n: pl, seed: 11}); W.sync(MODEL(S0, null), {quiet: true}); await t.done(); same();
+    while (!S0.over && n < 400 && bad.length < 4) { const c = MOVE(S0, S0.r), r = S0.r, Z = EN.apply(S0, c); Z.r = r; for (const f of Z.fx) { const p = W.play(f); if (n % 9) W.rush(); await p; } const before = JSON.stringify([...t.TW].map(([i, q]) => [i, q.w, q.n]).sort((a, b) => a[0] - b[0])); S0 = Z; W.sync(MODEL(S0, null), {quiet: n % 5 === 0}); same(); const after = JSON.stringify([...t.TW].map(([i, q]) => [i, q.w, q.n]).sort((a, b) => a[0] - b[0])); if (before !== after && !Z.fx.some(f => f.k === 'next')) bad.push('move ' + n + ' ' + Z.fx.map(f => f.k) + ': acting out left ' + before.slice(0, 90) + ' the truth is ' + after.slice(0, 90)); n++; } if (!S0.over) bad.push('stopped after ' + n + ' moves'); console.log(pl + ' players, ' + n + ' moves'); window.GAME = pl + ' players, ' + n + ' moves to the end'; return bad; }""",
  'memory': r"""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), t = W._t, go = async m => { S0 = PLAYED({map: m, moves: 24, seed: 3}); W.sync(MODEL(S0, .4), {quiet: true}); await t.done(); t.step(); }; for (const m of 'abcdef') await go(m); const a = t.step(); for (const m of 'abcdef') await go(m); const b = t.step(); return b.geos > a.geos + 3 || b.tex > a.tex + 1 || b.progs > a.progs ? [JSON.stringify([a, b])] : []; }""",
  'lost': r"""async () => { const bad = [], w = ms => new Promise(r => setTimeout(r, ms)), t = W._t, x = t.gl.getContext().getExtension('WEBGL_lose_context'); if (!x) return ['no extension']; x.loseContext(); await w(200); const a = t.drawn; await W.play({k: 'place', w: 'A', kind: 0, a: 0, b: 1}); W.ghost({kind: 1, dir: 0, a: 5, ok: true, w: 'A'}); W.marks([{cells: [3], look: 'can'}]); W.hand([{kind: 2, dir: 0, sel: true, can: true}]); await w(200); if (t.drawn !== a) bad.push('drew while lost'); if (!W.at(5)) bad.push('at() fails'); x.restoreContext(); await w(900); if (t.drawn <= a) bad.push('does not draw again'); if (t.err) bad.push(t.err); W.ghost(null); return bad; }"""}
 PERF = r"""async () => { const t = W._t, g = t.gl.getContext(), px = new Uint8Array(4), wait = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px), med = a => a.sort((x, y) => x - y)[a.length >> 1].toFixed(1), out = {}; t.freeze();
   for (const q of [2, 1, 0]) { t.setQ(q); for (let i = 0; i < 8; i++) t.step(); wait(); const run = shade => { const cpu = [], all = []; for (let i = 0; i < 40; i++) { t.X.clock += 16; if (shade) t.X.shadeOn = true; const a = performance.now(); t.step(); const b = performance.now(); wait(); cpu.push(b - a); all.push(performance.now() - a); } return [med(cpu), med(all)]; }; const s = t.step(), [c, a] = run(false), [c2, a2] = run(true); out['q' + q] = {calls: s.calls, triangles: s.tris, 'cpu ms': c, 'whole ms': a, 'with new shadows': a2}; } t.setQ(2); t.thaw(); return JSON.stringify(out); }"""
-def perf(b, url):
-    for size, q in [('393x852', 'moves=0&day=.4'), ('393x852', 'moves=30&day=.4'), ('393x852', 'moves=64&day=1&n=4&map=b'), ('1440x900', 'moves=64&day=1&n=4&map=b')]:
+def perf(b, url, only=None):
+    for size, q in [('393x852', 'moves=0&day=.4'), ('393x852', 'moves=30&day=.4'), ('393x852', 'moves=64&day=1&n=4&map=b'), ('1440x900', 'moves=64&day=1&n=4&map=b')][slice(only, None if only is None else only + 1)]:
         c, pg, errs = page(b, url, size, q, 2); print(size, q, pg.evaluate(PERF), 'first build', pg.evaluate('Math.round(W._t.X.took)'), 'ms', errs[:2] or ''); c.close()
-def check(b, url):
+def check(b, url, only=None, names=None):
     bad = 0
-    for size, q in [('393x852', 'moves=26&day=.4'), ('852x393', 'moves=26&day=.4&map=b'), ('393x852', 'moves=6&day=.4&still&map=c')]:
+    for size, q in [('393x852', 'moves=26&day=.4'), ('852x393', 'moves=26&day=.4&map=b'), ('393x852', 'moves=6&day=.4&still&map=c')][slice(only, None if only is None else only + 1)]:
         c, pg, errs = page(b, url, size, q, 1); print(size, q, '| graphics:', pg.evaluate("(() => { const g = W._t.gl.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?' })()"))
         for k, f in CHECKS.items():
+            if names and k not in names: continue
             if 'still' in q and k == 'pause': f = r"async () => { const w = ms => new Promise(r => setTimeout(r, ms)), t = W._t; await w(1200); const a = t.drawn; await w(1500); return t.drawn - a > 4 ? ['still, yet drew ' + (t.drawn - a) + ' times'] : []; }"
-            r = pg.evaluate(f); bad += len(r); print('  ok ' if not r else '  !! ', k, r or '')
+            r = pg.evaluate(f); bad += len(r); print('  ok ' if not r else '  !! ', k, r or '', pg.evaluate('window.GAME || ""') if k == 'game' else '')
         e = [x for x in errs if 'context' not in x.lower()]; bad += len(e); print('  errors:', e[:3] or 'none'); c.close()
     print('ALL GOOD' if not bad else f'{bad} PROBLEMS'); return bad
 if __name__ == '__main__':
@@ -51,8 +53,8 @@ if __name__ == '__main__':
     with sync_playwright() as p:
         b = p.chromium.launch(channel='chrome', headless=True, args=['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'])
         try:
-            if sys.argv[1:] == ['check']: sys.exit(1 if check(b, url) else 0)
-            if sys.argv[1:] == ['perf']: perf(b, url); sys.exit(0)
+            if sys.argv[1:2] == ['check']: sys.exit(1 if check(b, url, int(sys.argv[2]) if sys.argv[2:] else None, sys.argv[3:]) else 0)
+            if sys.argv[1:2] == ['perf']: perf(b, url, int(sys.argv[2]) if sys.argv[2:] else None); sys.exit(0)
             for a in sys.argv[1:] or USUAL:
                 name, size, q, *js = a.split(':', 3); size, _, d = size.partition('@'); c, pg, errs = page(b, url, size, q, float(d or 2))
                 try:
