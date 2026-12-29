@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Thousand Eaves end to end: real pages in Chrome, tests/mock_relay.py standing in for the relay. e2e.py [test names]
+EA_SITE=<folder> tests another build. LIVE=1 plays on the published site through the real relay (alerts are caught, so no device buzzes): LIVE=1 e2e.py two table undo"""
+import functools, http.server, os, sys, threading, time
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tests'))
+from mock_relay import RELAY, serve_relay
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+site = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=os.environ.get('EA_SITE') or ROOT)); threading.Thread(target=site.serve_forever, daemon=True).start()
+rel = serve_relay(0); URL = f'http://127.0.0.1:{site.server_address[1]}/index.html'
+LIVE = os.environ.get('LIVE') == '1'
+if LIVE: URL = 'https://jeremyeic.github.io/thousand-eaves/index.html'
+PACE = float(os.environ.get('PACE', '.7')); FAILS, ERRS = [], []
+def check(n, ok, d=''):
+    print(('ok   ' if ok else 'FAIL ') + n + ('' if ok else f'  {d}'), flush=True); ok or FAILS.append(n)
+PLAIN = os.environ.get('EA_PLAIN', '1') == '1'       # the simple view: many pages at once, so no 3D
+# Whatever is laid out as a hand is checked the moment it is drawn: only tiles this device may see, and never another seat's
+SPY = """window.__spy=[];addEventListener('load',()=>{const X=window.__EA;if(!X)return;for(const B of new Set([X.board])){const f=B.hand;B.hand=l=>{try{if(l&&l.length&&X.G&&X.V&&!X.G.lesson){const G=X.G,V=X.V,w=G.table?null:G.role!=='local'?(G.oneSeat===G.mySeat?V.cur:G.mySeat):V.cur;const a=l.map(h=>h.kind).sort().join(),ok=w&&V.hand[w]&&l.every(h=>V.hand[w].includes(h.kind));if(!ok)__spy.push([w,a,JSON.stringify(V.hand)]);}}catch(e){__spy.push(String(e));}return f.call(B,l);};}});"""
+class Dev:
+    def __init__(s, b, name, prefs='{"fast":true}', size=(393, 852)):
+        s.ctx = b.new_context(viewport={'width': size[0], 'height': size[1]}, has_touch=True, service_workers='block', reduced_motion='reduce'); s.name = name
+        if LIVE: s.ctx.route('**/alert', lambda q: q.fulfill(status=200, body='{}', headers={'Access-Control-Allow-Origin': '*'}))
+        s.ctx.add_init_script(('' if LIVE else f"self.__RELAY='http://127.0.0.1:{rel.server_address[1]}'; ") + f"if(!localStorage.getItem('eaves.prefs')) localStorage.setItem('eaves.prefs','{prefs}');" + SPY + ("HTMLCanvasElement.prototype.getContext=(f=>function(k,...a){ return /webgl/.test(k)?null:f.call(this,k,...a); })(HTMLCanvasElement.prototype.getContext);" if PLAIN else '')); s.open()
+    def open(s, q=''):
+        s.p = s.ctx.new_page(); s.p.on('pageerror', lambda e: ERRS.append(f'{s.name}: {e}'))
+        s.p.on('console', lambda m: m.type == 'error' and '404' not in m.text and 'WebGL' not in m.text and 'ERR_EMPTY_RESPONSE' not in m.text and 'ERR_CONNECTION' not in m.text and ERRS.append(f'{s.name}: {m.text}')); s.p.goto(URL + q); s.p.wait_for_timeout(200)
+    def ev(s, x): return s.p.evaluate('()=>{const X=window.__EA;return ' + x + '}')
+    def wait(s, x, t=12):
+        try: s.p.wait_for_function('()=>{const X=window.__EA;return !!(' + x + ')}', timeout=t * 1000); return True
+        except Exception: return False
+    def tap(s, q): s.p.locator(q).first.click(timeout=6000)
+    def host(s, name, n=2, comp=(), x=0, road=1, m='a'):
+        s.p.fill('#myname', name); s.tap('[data-act=via][data-v=internet]'); s.tap(f'[data-act=map][data-m="{m}"]')
+        for b in (1, 2):
+            if x & b: s.tap(f'[data-act=xp][data-b="{b}"]')
+        if road > 1: s.tap(f'[data-act=road][data-n="{road}"]')
+        s.tap(f'[data-act=n][data-n="{n}"]')
+        for j in comp: s.tap(f'[data-act=kind][data-j="{j}"]')          # somebody -> the easiest computer player
+        s.tap('[data-act=start]'); s.wait('X.G'); s.tap('#lsheet .x'); return s.ev('X.G.gid')
+    def join(s, name, code): s.p.fill('#myname', name); s.p.fill('#jcode', code); s.tap('[data-act=joingo]')
+    def table(s, code): s.tap('[data-act=astable]'); s.p.fill('#jcode', code); s.tap('[data-act=joingo]')
+    def text(s): return s.p.inner_text('body')
+    def spied(s): return s.p.evaluate('window.__spy')
+def same(*d): return len({x.ev('X.G.moves.length+X.P.stateHash(X.S)') for x in d}) == 1
+def settle(*d, t=12):
+    e = time.time() + t
+    while time.time() < e:
+        if all(x.ev('X.G&&X.S&&!X.playing') for x in d) and same(*d): return True
+        time.sleep(.04)
+    return False
+where = lambda *d: [x.ev('[X.G.moves.length,X.P.stateHash(X.S),X.playing,X.S.cur,X.S.ask,X.G.mySeat]') for x in d]
+# A plain player: the place that leaves the fewest towers, else whatever comes first
+PICK = """(() => { const S=X.S, L=X.legal(); if(!L.length) return null; const p=L.filter(c=>c[0]==='p'); if(!p.length) return L.find(c=>c==='w')||L.find(c=>c==='n'||c==='e')||L[0]; let b=null,bv=1e9; for(let i=0;i<p.length;i+=Math.max(1,p.length>>5)){ const v=X.E.left(X.E.apply(S,p[i]),S.cur); if(v<bv){ bv=v; b=p[i]; } } return b; })()"""
+GATES = []
+def play(devs, stop='false', watch=(), limit=900, seen=None):
+    for k in range(limit):
+        if not settle(*devs, *watch): check('devices agree on the way', False, where(*devs, *watch)); return k
+        if seen: seen()
+        if devs[0].ev('!!X.S.over||' + stop): return k
+        for d in devs:                                               # one device for several people: whoever is next takes it first
+            if d.ev('!!document.querySelector("[data-act=mine]")'):
+                if not GATES: check('no move counts, and no tile shows, before the device is handed over', d.ev('X.legal().length===0'))
+                GATES.append(1); d.ev('X.DO.mine()')
+        m = next((d for d in devs if d.ev('X.canAct()&&X.legal().length')), None)
+        if not m:
+            end = time.time() + 15                                   # a computer's turn: wait until it's somebody's here (or the game is over)
+            while time.time() < end and not any(d.ev('!!X.S.over||(X.canAct()&&X.legal().length>0)') for d in devs): time.sleep(.05)
+            if time.time() >= end: check('somebody can move', False, where(*devs, *watch)); return k
+            continue
+        m.ev(f'X.act({PICK})')
+        if LIVE: time.sleep(PACE)                                      # the relay takes 120 messages a minute from one game
+    return limit
+def pair(b, **k):
+    a, c = Dev(b, 'Ann'), Dev(b, 'Ben'); code = a.host('Ann', **k); c.join('Ben', code); return a, c, code, c.wait('X.G&&X.G.mySeat==="B"') and a.wait('X.G.roster.B')
+
+def t_two(b):
+    a, c, code, ok = pair(b); check('joins by code in the second seat', ok); check('names agree', settle(a, c) and a.ev('JSON.stringify(X.G.names)') == c.ev('JSON.stringify(X.G.names)'), (a.ev('X.G.names'), c.ev('X.G.names')))
+    play([a, c]); check('a whole game ends the same on both', same(a, c) and a.ev('!!X.S.over') and c.ev('!!X.S.over'), where(a, c)); check('nobody ever saw another’s tiles', not a.spied() and not c.spied(), (a.spied()[:2], c.spied()[:2]))
+    c.ev('X.board.hand([{kind: [0,1,2,3,4,5].find(k=>!X.V.hand.B.includes(k)), dir: 0}])'); check('(the check itself catches a planted leak)', len(c.spied()) == 1, c.spied()[:2])
+    a.wait('X.ui.over'); c.wait('X.ui.over'); a.p.wait_for_timeout(300); check('both see how it ended', a.p.locator('[data-act=rematch]').count() == 1 and c.p.locator('[data-act=rematch]').count() == 1)
+    a.tap('[data-act=rematch]'); check('the other gets an invite', c.wait('X.ui.invite')); c.tap('[data-act=invjoin]'); check('and joins the next game with the same name', c.wait('X.G.gid!=="' + code + '"&&X.G.mySeat==="B"') and a.wait('X.G.roster.B') and settle(a, c) and a.ev('X.G.names.B') == 'Ben', a.ev('X.G.names')); play([a, c], 'X.G.moves.length>12'); check('the next game goes on', same(a, c))
+def t_four(b):
+    d = [Dev(b, 'P%d' % i) for i in range(3)]; code = d[0].host('P0', 4, (3,), 3, m='b'); check('four seats, one of them the computer', d[0].ev('X.G.n===4&&Object.keys(X.G.bots).length===1&&X.G.x===3&&X.G.map==="b"'), d[0].ev('[X.G.n,X.G.bots,X.G.x,X.G.map]'))
+    for i in (1, 2): d[i].join('P%d' % i, code)
+    ok = all(x.wait('X.G&&X.G.mySeat') for x in d); check('the guests get different seats', ok and len({x.ev('X.G.mySeat') for x in d}) == 3, [x.ev('X.G&&X.G.mySeat') for x in d])
+    late = Dev(b, 'Late'); late.join('Late', code); late.p.wait_for_timeout(1800); check('one too many can’t take a seat', late.ev('!X.G||!X.G.mySeat')); print('     late device sees:', late.p.inner_text('#layer')[:120].replace('\n', ' / ')); late.ctx.close()
+    k = play(d); check('a whole game with open tiles and gates, all agree', settle(*d) and d[0].ev('!!X.S.over'), (k, where(*d))); check('nobody ever saw another’s tiles', not any(x.spied() for x in d), [x.spied()[:1] for x in d]); check('names agree everywhere', len({x.ev('JSON.stringify(X.G.names)') for x in d}) == 1, [x.ev('X.G.names') for x in d])
+def t_road(b):
+    a, c, code, ok = pair(b, road=2, m='c'); check('two maps in a row', ok and a.ev('X.E.rounds(X.S.x)') == 2); first = a.ev('X.S.map'); play([a, c], "X.S.ask&&X.S.ask.k==='next'"); check('after the first map everybody is asked to go on', a.ev("X.S.ask&&X.S.ask.k==='next'") and settle(a, c), where(a, c)); t = Dev(b, 'Table'); t.table(code); t.wait('X.G&&X.G.table&&X.G.known'); settle(a, c, t)
+    check('the table may go on to the next map', t.wait("X.canAct()&&X.legal().includes('w')"), t.ev('[X.S.ask,X.legal()]')); t.ev("X.act('w')"); check('and everybody follows', settle(a, c, t) and a.ev('X.S.round===1') and a.ev('X.S.map') != first, where(a, c, t)); play([a, c], watch=[t]); check('the road ends the same everywhere', same(a, c, t) and a.ev('!!X.S.over') and a.ev("X.S.over.why==='sum'&&X.S.past.length===2"), (where(a, c, t), a.ev('X.S.over')))
+def t_table(b):
+    a, c, code, _ = pair(b); settle(a, c); t = Dev(b, 'Table', size=(1194, 834)); t.table(code); check('the table joins with no seat', t.wait('X.G&&X.G.table&&X.G.known&&!X.G.mySeat')); play([a, c], 'X.G.moves.length>14', watch=[t]); check('the table never shows a tile from a hand', not t.spied(), t.spied()[:3])
+    for _ in range(60):
+        settle(a, c, t)
+        if t.ev("X.canAct()&&X.S.ask.k==='draw'"): break
+        m = next((d for d in (a, c) if d.ev('X.canAct()')), a); m.ev(f'X.act({PICK})')
+    n = t.ev('X.G.moves.length'); check('the table is offered only what needs no hand', t.ev("X.legal().length>0&&X.legal().every(m=>m[0]!=='p')"), t.ev('X.legal()')); t.ev("X.act('d3')"); check('a tile can be drawn on the table', settle(a, c, t) and a.ev('X.G.moves.length') == n + 1, where(a, c, t)); p = t.ev("X.E.legal(X.S).find(c=>c[0]==='p')"); t.ev(f"X.act('{p}')"); time.sleep(.4); check('but nothing can be built from it', a.ev('X.G.moves.length') == n + 1 and t.ev('X.G.moves.length') == n + 1)
+def t_resume(b):
+    a, c, code, _ = pair(b); play([a, c], 'X.G.moves.length>12'); n = a.ev('X.G.moves.length'); h = Dev(b, 'Ben2'); h.join('Ben', code); check('a new device is asked who it is', h.wait("X.ui.sheet&&X.ui.sheet.k==='seat'")); h.tap('[data-act=seatpick][data-s=B]'); check('and carries on in that seat with every move', h.wait(f'X.G.mySeat==="B"&&X.G.moves.length==={n}') and settle(a, h))
+    c.ctx.close(); play([a, h], f'X.G.moves.length>{n + 8}'); check('the game goes on from there', same(a, h)); a.p.close(); a.open(); check('a closed page comes back to its game', a.wait('X.G&&X.G.gid==="' + code + '"&&X.G.mySeat==="A"') and settle(a, h))
+def t_crossed(b):
+    a, c, _, _ = pair(b); play([a, c], "X.S.ask.k==='place'&&X.G.moves.length>3"); t = next(d for d in (a, c) if d.ev('X.canAct()')); o = c if t is a else a
+    RELAY.lag = .4; h = o.ev('X.G.moves.length'); t.ev(f'X.act({PICK})'); time.sleep(1.6); RELAY.lag = 0; check('a slow line still gets there', settle(a, c) and o.ev('X.G.moves.length') >= h + 1, where(a, c))
+    RELAY.go_down(); m = next((d for d in (a, c) if d.ev('X.canAct()')), t); m.ev(f'X.act({PICK})'); time.sleep(.5); RELAY.come_up(); check('moves made while offline arrive afterwards', settle(a, c, t=30), where(a, c)); play([a, c], 'X.G.moves.length>16'); check('and play goes on', same(a, c))
+def t_undo(b):
+    a, c, _, _ = pair(b); play([a, c], "X.S.ask.k==='place'&&X.G.moves.length>3"); t = next(d for d in (a, c) if d.ev('X.canAct()')); o = c if t is a else a; was = t.ev('X.P.stateHash(X.S)'); t.ev(f'X.act({PICK})'); settle(a, c); check('the other player can’t take it back', o.ev('X.whyNotBack()') != '')
+    check('building can be taken back', t.p.locator('#top [data-act=undo]').count() == 1, t.ev('X.whyNotBack()')); t.tap('#top [data-act=undo]'); check('and it reaches the other device', settle(a, c) and a.ev('X.G.moves.slice(-1)[0]') == 'u' and o.ev('X.P.stateHash(X.S)') == was, where(a, c)); t.ev(f'X.act({PICK})'); settle(a, c); t.ev(f'X.act({PICK})'); settle(a, c)
+    check('after drawing it says why not', t.ev('X.whyNotBack()') == 'You have drawn a tile, so your turn is over.', t.ev('X.whyNotBack()')); play([a, c], 'X.G.moves.length>14'); check('and play goes on after it', same(a, c))
+def t_upgrade(b):
+    a = Dev(b, 'Solo'); a.p.fill('#myname', 'Solo'); a.tap('[data-act=kind][data-j="1"]'); a.tap('[data-act=kind][data-j="1"]')
+    if a.ev('X.prefs.seats[1]') != 'p': a.tap('[data-act=kind][data-j="1"]')
+    a.tap('[data-act=start]'); a.wait('X.S&&!X.playing'); play([a], 'X.G.moves.length>8'); n = a.ev('X.G.moves.length'); a.ev('X.DO.link()'); a.tap('[data-act=upgo]'); check('a game begun on one device gets a code', a.ev('X.G.role') == 'host' and a.p.locator('#lsheet .code.big').count() == 1); code = a.ev('X.G.gid'); a.tap('#lsheet .x')
+    c = Dev(b, 'Two'); c.join('Two', code); c.wait("X.G&&(X.G.mySeat||X.ui.sheet)"); 
+    if c.ev("X.ui.sheet&&X.ui.sheet.k==='seat'"): c.tap('[data-act=seatpick][data-s=B]')
+    check('the second device takes the other seat with every move', c.wait(f'X.G.mySeat==="B"&&X.G.moves.length==={n}') and settle(a, c), where(a, c)); play([a, c], f'X.G.moves.length>{n + 6}'); check('and the game goes on on both', same(a, c)); check('nobody ever saw another’s tiles', not c.spied() and not a.spied(), (a.spied()[:2], c.spied()[:2]))
+def t_onedev(b):
+    a, c, _, _ = pair(b); play([a, c], 'X.G.moves.length>6'); a.ev('X.DO.onedev()'); check('one device can play every seat', c.wait('X.G.oneSeat==="A"')); play([a], 'X.G.moves.length>16'); check('the other follows along and can’t play', settle(a, c) and not c.ev('X.canAct()'), where(a, c)); a.ev('X.DO.manydev()'); check('and gets its seat back', c.wait('!X.G.oneSeat')); play([a, c], 'X.G.moves.length>24'); check('the game goes on on both', same(a, c), where(a, c))
+def t_fill(b):
+    a = Dev(b, 'Ann'); a.host('Ann', 3); check('two seats wait', a.ev('X.G.n===3&&!X.G.roster.B&&!X.G.roster.C')); a.ev('X.DO.link()'); a.tap('[data-act=fill]'); check('the computer takes them', a.ev('Object.keys(X.G.bots).length') == 2); a.tap('#lsheet .x'); play([a], 'X.G.moves.length>16'); check('and plays', a.ev('X.G.moves.length') > 16)
+def t_alerts(b):
+    a, c = Dev(b, 'Ann', '{"fast":true,"alerts":true}'), Dev(b, 'Ben', '{"fast":true,"alerts":true}'); code = a.host('Ann', m='d', x=1); c.join('Ben', code); c.wait('X.G&&X.G.mySeat==="B"'); settle(a, c); play([a, c], 'X.G.moves.length>5&&X.S.cur==="B"&&X.S.ask.k==="place"'); c.wait('X.G.alertIds&&X.G.alertIds.A'); a.p.close(); time.sleep(1.2); k = len(RELAY.alerts)
+    for _ in range(8):
+        if not c.ev('X.canAct()'): break
+        c.ev(f'X.act({PICK})'); c.wait('!X.playing')
+    time.sleep(1.2); new = RELAY.alerts[k:]; check('a player who has put the game away gets an alert', len(new) == 1, new); link = new[0]['click'] if new else ''; print('     alert:', new[0]['title'] + ' | ' + new[0]['message'] if new else '-'); print('     link:', link)
+    e = Dev(b, 'Ann3'); e.p.close(); e.open('?' + link.split('?')[-1]); check('its link opens that seat on the right map', bool(link) and e.wait('X.G&&X.G.mySeat==="A"') and settle(e, c), link)
+def t_link(b):
+    a = Dev(b, 'Ann'); code = a.host('Ann', m='e', x=2); c = Dev(b, 'Ben'); c.p.fill('#myname', 'Ben'); c.p.close(); c.open('?j=' + code); check('an invitation link takes a seat by itself', c.wait('X.G&&X.G.mySeat==="B"') and settle(a, c), c.ev('X.G&&X.G.mySeat')); check('with the same map and options', c.ev('X.S.map==="e"&&X.S.x===2'), c.ev('[X.S&&X.S.map]'))
+def t_saved(b):
+    a = Dev(b, 'Solo'); a.p.fill('#myname', 'Solo'); a.tap('[data-act=start]'); a.wait('X.S&&!X.playing'); play([a], 'X.G.moves.length>6&&X.canAct()'); g = a.ev('X.G.gid'); a.p.wait_for_timeout(400); h = a.ev('X.P.stateHash(X.S)'); a.ev('X.goHome()'); check('it is in the list of games', a.p.locator(f'[data-act=gopen][data-g="{g}"]').count() >= 1); print('     it says:', a.p.locator('.gl').first.inner_text().replace('\n', ' / '))
+    a.p.close(); a.open('?open=' + g); check('the app can open it by its number', a.wait(f'X.G&&X.G.gid==="{g}"') and a.ev('X.P.stateHash(X.S)') == h); a.ev('X.goHome()'); check('and from outside the page', a.p.evaluate(f'window.__openSaved("{g}")') is True and a.ev(f'X.G.gid==="{g}"')); check('an unknown number is refused', a.p.evaluate('window.__openSaved("zzzzz")') is False)
+
+if __name__ == '__main__':
+    want = sys.argv[1:]
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel='chrome')
+        for n, f in [(k[2:], v) for k, v in list(globals().items()) if k.startswith('t_')]:
+            if want and n not in want: continue
+            print('--', n, flush=True); t0 = time.time()
+            try: f(b)
+            except Exception as e: check(n + ' ran to the end', False, repr(e)[:500])
+            RELAY.lag = 0; RELAY.come_up() if RELAY.down else None
+            for c in list(b.contexts): c.close()
+            print(f'     {time.time() - t0:.0f} s', flush=True)
+        b.close()
+    check('no errors on any page', not ERRS, ERRS[:5]); print(f"{'ALL GOOD' if not FAILS else str(len(FAILS)) + ' FAILED: ' + '; '.join(FAILS)}"); sys.exit(1 if FAILS else 0)

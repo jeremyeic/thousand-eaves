@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Thousand Eaves valley bench</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#10201f;font:12px system-ui;color:#fff}#world{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}#over{position:fixed;inset:0;pointer-events:none;z-index:1}
+#panel{position:fixed;left:0;right:0;bottom:0;max-height:34%;overflow:auto;background:#10201fe0;padding:6px;z-index:2}body.bare #panel{display:none}button{font:inherit;margin:2px;padding:7px 9px;border:0;border-radius:8px;background:#2c4a45;color:#fff}</style></head><body class="bare">
+<canvas id="world"></canvas><canvas id="over"></canvas><div id="panel"></div>
+<script type="module">
+// The valley alone, with boards played by the rules. ?map=a&n=2&seed=1&moves=30&day=.4&frame=x,y,w,h&hand=0,3,5&view=home|board&still&nomodels&panel
+import * as T3 from '../src/vendor/three.module.min.js'; self.THREE = {...T3};
+const q = new URLSearchParams(location.search), load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'src/' + f + '?' + Date.now(); s.onload = ok; s.onerror = no; document.head.append(s); });
+for (const f of ['maps.js', 'engine.js']) await load(f); if (!q.has('nomodels')) await load('models.js').catch(() => console.log('no models yet')); await load('world.js');
+const s = document.createElement('script'); s.textContent = 'self.W=WORLD;self.EN=E;self.MO=typeof MODELS==="undefined"?null:MODELS;'; document.head.append(s);
+const rng = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, a | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// one more move, a little like a person: rather a new garden, a bigger one or a join than nothing
+self.MOVE = (S, r) => { const L = EN.legal(S); if (L[0][0] !== 'p') return L[Math.floor(r() * L.length)]; let best = L[0], top = -1e9; for (let i = 0; i < Math.min(26, L.length); i++) { const c = L[Math.floor(r() * L.length)], a = c[0] === 'p' ? EN.apply(S, c) : S, w = EN.idx(S.cur); let v = r() * 1.6 - a.b.left[w] * 2 + S.b.left[w] * 2; a.b.left.forEach((n, k) => { if (k !== w) v += (n - S.b.left[k]) * .7; }); if (v > top) { top = v; best = c; } } return best; };
+self.PLAYED = (o = {}) => { let S = EN.newGame({gid: 'bench' + (o.seed || 1), n: o.n || 2, map: o.map || 'a', x: o.x || 0}); const r = rng((o.seed || 1) * 77); let n = 0; while (n < (o.moves || 0) && !S.over) { const c = MOVE(S, r); const Z = EN.apply(S, c); if (Z.over && !o.end) break; S = Z; if (c[0] === 'p') n++; } S.r = r; return S; };
+self.MODEL = (S, day) => { const seen = new Set(), gardens = []; for (let i = 0; i < 168; i++) { const p = S.b.p[i]; if (p < 0 || seen.has(p)) continue; seen.add(p); gardens.push(EN.garden(S, i)); } return {map: S.map, gates: !!(S.x & 2), c: S.b.c, gardens, v: S.b.v.map(k => k < 0 ? null : EN.SEATS[k]), on: S.cur, day: day == null ? 1 - Math.min(...S.b.left) / EN.TOWERS[S.n] : day, over: S.over ? S.over.win : null}; };
+self.S0 = PLAYED({map: q.get('map') || 'a', n: +q.get('n') || 2, seed: +q.get('seed') || 1, moves: +q.get('moves') || 0, x: +q.get('x') || 0}); self.DAY = q.has('day') ? +q.get('day') : null;
+self.INIT = W.init(document.getElementById('world'), {gfx: q.get('gfx') || 'high', still: q.has('still'), onMove: () => {}});
+if (q.get('frame')) { const [x, y, w, h] = q.get('frame').split(',').map(Number); W.frame({x, y, w, h}); } if (q.get('strip')) { const [x, y, w, h] = q.get('strip').split(',').map(Number); W.frame2({x, y, w, h}); }
+W.sync(MODEL(S0, DAY), {quiet: true}); (q.get('view') || 'board') === 'home' ? W.home(0) : W.board(0);
+self.HAND = (ks, sel = 1, dirs = [0, 0, 0]) => W.hand(ks.map((kind, k) => ({kind, dir: dirs[k] || 0, sel: k === sel, can: true}))); if (q.get('hand')) HAND(q.get('hand').split(',').map(Number), q.has('sel') ? +q.get('sel') : -1);
+// one move acted out as the page does it: every effect in turn, then the truth
+self.STEP = async code => { const c = code || MOVE(S0, S0.r || Math.random), r = S0.r, Z = EN.apply(S0, c); Z.r = r; S0 = Z; for (const f of Z.fx) await W.play(f); W.sync(MODEL(S0, DAY)); return c + ' ' + Z.fx.map(f => f.k).join(); };
+if (q.has('panel')) { document.body.classList.remove('bare'); const P = document.getElementById('panel'), b = (t, f) => { const e = document.createElement('button'); e.textContent = t; e.onclick = f; P.append(e); }; let auto = 0;
+  b('one move', () => STEP()); b('play on', async () => { auto = !auto; while (auto && !S0.over) await STEP(); }); for (const d of [0, .3, .6, .85, 1]) b('day ' + d, () => { DAY = d; W.sync(MODEL(S0, d)); }); for (const m of 'abcdef') b('map ' + m, () => { S0 = PLAYED({map: m, moves: 24, seed: 3}); W.sync(MODEL(S0, DAY)); }); b('home', () => W.home(1400)); b('board', () => W.board(900)); b('rush', () => W.rush());
+  const c = document.getElementById('world'); let d = null; c.onpointerdown = e => { d = [e.clientX, e.clientY]; W.touch(e.clientX, e.clientY); document.title = JSON.stringify(W.pick(e.clientX, e.clientY)); }; c.onpointermove = e => { if (d) { W.drag(e.clientX - d[0], e.clientY - d[1]); d = [e.clientX, e.clientY]; } }; c.onpointerup = () => { d = null; W.release(); }; c.onwheel = e => W.zoom(Math.exp(-e.deltaY * .003), e.clientX, e.clientY); }
+self.READY = true;
+</script></body></html>
