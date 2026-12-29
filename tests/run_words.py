@@ -4,7 +4,7 @@
   run_words.py quick      the same with a fifth of the games
   run_words.py read       the lessons, the guide and samples of everything else as plain text
   run_words.py find       a new late valley for the lesson "last", written into src/lessons.js. Needed when map a, the number of towers or a rule has changed
-  run_words.py shots      pictures of tests/words.html in shots/ (needs Playwright: ../games-ios/.venv/bin/python)"""
+  run_words.py shots [guide|lesson|deep|…]   pictures of tests/words.html in shots/ (needs Playwright: ../games-ios/.venv/bin/python)"""
 import functools, http.server, json, os, re, subprocess, sys, tempfile, threading
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
@@ -34,7 +34,7 @@ for (const L of LESSONS) { print('\n== ' + L.title + ' (' + L.id + ')' + (L.brok
   const all = E.legal(S), good = all.filter(c => LESSONS.ok(s, S, c)), c = s.by ? LESSONS.move(s, S) : good[0], T = E.apply(S, c), no = new Set(all.filter(c => !good.includes(c)).map(c => LESSONS.answer(s, S, c))); print('     ' + c + ' (' + good.length + ' of ' + all.length + ') -> ' + LESSONS.reply(s, S, c, T)); if (!s.by) for (const t of no) print('     not wanted: ' + t); S = T; }); }
 if (typeof GUIDE !== 'undefined') print('\n\n' + strip(GUIDE.html({x: 3, n: 3})));'''
 
-def shots():
+def shots(ONLY=''):
     from playwright.sync_api import sync_playwright
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -42,7 +42,8 @@ def shots():
     base, out, errs = f'http://127.0.0.1:{srv.server_address[1]}/tests/words.html', os.path.join(R, 'shots'), []; os.makedirs(out, exist_ok=True)
     with sync_playwright() as p:
         b = p.chromium.launch(channel='chrome', headless=True)
-        for name, q in (('guide', 'part=guide'), ('guide-on', 'part=guide&x=11&n=3'), ('guide-plain', 'part=guide&plain=1'), ('lessons', 'part=lessons'), ('deep', 'part=deep')):
+        for name, q in (('guide', 'part=guide'), ('guide-on', 'part=guide&x=11&n=3'), ('guide-plain', 'part=guide&plain=1'), *((f'lesson-{l}', 'part=lessons&l=' + l) for l in ('first', 'great', 'village', 'join', 'last', 'more')), ('deep', 'part=deep')):
+            if ONLY and ONLY not in name: continue
             pg = b.new_page(viewport={'width': 393, 'height': 852}, device_scale_factor=1.5); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
             pg.goto(f'{base}?{q}', wait_until='networkidle'); pg.wait_for_function('document.body.dataset.ready'); wide = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
             if wide > 0: errs.append(f'{name} is {wide} px too wide')
@@ -59,10 +60,10 @@ if mode == 'find':
     g = json.loads(m.group(1)); s = read('src/lessons.js'); t, n = re.subn(r'/\*LATE\*/.*?/\*END\*/', lambda _: '/*LATE*/const LATE = ' + "{moves: '" + g['moves'] + "', hand: " + json.dumps(g['hand']) + ', b: ' + json.dumps(g['b']) + '};/*END*/', s); assert n == 1
     open(os.path.join(R, 'src/lessons.js'), 'w', encoding='utf-8').write(t); print('written into src/lessons.js'); sys.exit(0)
 if mode == 'read': sys.exit(run(READ).returncode)
-if mode == 'shots': sys.exit(shots())
+if mode == 'shots': sys.exit(shots(*sys.argv[2:3]))
 # the test takes audit() from the rules' own tests, and the engine's text: every kind of effect in it must have words
 fz = read('tests/fuzz.js'); audit = fz[fz.index('function audit('):]; audit = audit[:audit.index('\n}\n') + 3]
 w = read('tests/words_test.js')
 if mode == 'quick': w = w.replace('for (let x = 0; x < 16; x++)', 'for (let x = n; x < 16; x += 5)'); mode = ''                 # a fifth of the games, for in between
-p = run(read('tests/lib.js') + '\n' + audit + '\n' + w, f'const ROUNDS = {int(mode or 1)}, SOURCE = {json.dumps(read("src/engine.js") + read("src/proto.js"))};\n')
+p = run(read('tests/lib.js') + '\n' + audit + '\n' + w, f'const ROUNDS = {int(mode or 1)}, SOURCE = {json.dumps(read("src/engine.js") + read("src/proto.js"))}, PAGE = {json.dumps("".join(read("src/" + f) for f in ("ui1.js", "ui2.js", "ui3.js", "ui4.js", "link.js")))};\n')
 sys.exit(0 if p.returncode == 0 and 'all passed' in p.stdout and 'FAIL' not in p.stdout else 1)

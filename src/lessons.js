@@ -31,17 +31,21 @@ function deal(S, A, B, next, show){ S.pool = S.pool.slice(); const take = k => {
 // The walk goes on with the nicest move each time. A step of the other player that must not depend on what the learner did picks its own place when it comes to it.
 const DRAW = {want: 'd3', mark: []}, say = (a, ...x) => typeof a === 'function' ? a(...x) : a || '';
 const wanted = (S, t) => E.legal(S).filter(c => (!t.kinds || c[0] !== 'p' || t.kinds.includes(kindOf(c))) && t.test(S, E.apply(S, c), c)), best = (S, t, L) => t.rank ? L.map(c => [t.rank(S, E.apply(S, c), c), c]).sort((a, b) => a[0] - b[0])[0][1] : L[0];
+// The words and the marks of a step for the valley as it is now. Of the marked open spaces only those stay that lead to what is wanted, the nicest first
+function aim(step, S, L, c){ const t = step.plan; step.say = say(t.say, S); if (t.want === null) { step.mark = say(t.mark, S) || []; return step; } if (t.by || typeof t.want === 'string') { step.mark = []; return step; }
+  L = L || wanted(S, t); if (!L.length) return step; c = c || best(S, t, L); const m = t.mark ? say(t.mark, S, L, c) : []; if (c[0] !== 'p') { step.mark = m; return step; } const d = E.dec(c), cells = new Set(L.flatMap(z => { const q = E.dec(z); return z[0] === 'p' ? [q.a, q.b] : []; }));
+  step.mark = [...m.filter(k => !open(S, k)), ...m.filter(k => open(S, k) && cells.has(k)).sort((x, y) => (y === d.a || y === d.b) - (x === d.a || x === d.b))]; return step; }
 function build(o){
   const S0 = o.scene(), steps = []; let S = S0; for (const t of o.plan(S0)) { if (t.by === 'B' && S.cur !== 'B' || !t.by && t.want !== null && S.cur !== 'A') throw new Error('out of turn at “' + say(t.say, S) + '”');
-    if (t.want === null) { steps.push({say: say(t.say, S), want: null, mark: say(t.mark, S) || [], reply: ''}); continue; }
+    if (t.want === null) { steps.push(aim({plan: t, want: null, reply: ''}, S)); continue; }
     if (typeof t.want === 'string') { steps.push({say: say(t.say, S), want: t.want, mark: [], reply: t.reply || '', by: t.by}); S = E.apply(S, t.want); continue; }
-    const L = must(wanted(S, t), 'the step “' + say(t.say, S) + '”'), c = best(S, t, L), step = {say: say(t.say, S), want: (Z, code) => (!t.kinds || code[0] !== 'p' || t.kinds.includes(kindOf(code))) && !!t.test(Z, E.apply(Z, code), code), mark: t.by ? [] : t.mark ? say(t.mark, S, L, c) : halves([c], 0), reply: t.reply, no: t.no, by: t.by}; { const cells = new Set(L.flatMap(z => { const d = E.dec(z); return z[0] === 'p' ? [d.a, d.b] : []; })), d = E.dec(c); if (!t.by && c[0] === 'p') step.mark = [...step.mark.filter(k => !open(S, k)), ...step.mark.filter(k => open(S, k) && cells.has(k)).sort((x, y) => (y === d.a || y === d.b) - (x === d.a || x === d.b))]; }       // only spaces that lead to it, the nicest first
+    const L = must(wanted(S, t), 'the step “' + say(t.say, S) + '”'), c = best(S, t, L), step = {plan: t, want: (Z, code) => (!t.kinds || code[0] !== 'p' || t.kinds.includes(kindOf(code))) && !!t.test(Z, E.apply(Z, code), code), reply: t.reply, no: t.no, by: t.by};
     if (t.hint) step.hint = {after: t.hint, tries: 0, mark: [E.dec(c).a, E.dec(c).b]};
-    step.all = step.mark; step.free = step.mark.filter(i => open(S, i)); if (t.by) step.move = Z => { const l = wanted(Z, t); return l.length ? best(Z, t, l) : E.legal(Z)[0]; }; steps.push(step); S = E.apply(S, c); }
-  return {S0, steps, end: S};
+    aim(step, S, L, c); if (t.by) step.move = Z => { const l = wanted(Z, t); return l.length ? best(Z, t, l) : E.legal(Z)[0]; }; steps.push(step); S = E.apply(S, c); }
+  for (const z of steps) z.first = [z.say, z.mark]; return {S0, steps, end: S};
 }
 const L = []; function lesson(o){ let made = null; const make = () => { if (!made) try { made = build(o); } catch (e) { made = {broken: e.message, steps: []}; } return made; };
-  L.push({id: o.id, title: o.title, line: o.line, n: 2, x: o.x || 0, map: MAP, names: NM, start: () => { const m = make(); if (m.broken) throw new Error(m.broken); for (const t of m.steps) { t.mark = t.all || t.mark; if (t.hint) t.hint.tries = 0; } return JSON.parse(JSON.stringify(m.S0)); }, get steps(){ return make().steps; }, get made(){ return made && made.steps; }, get broken(){ return make().broken || ''; }}); }
+  L.push({id: o.id, title: o.title, line: o.line, n: 2, x: o.x || 0, map: MAP, names: NM, start: () => { const m = make(); if (m.broken) throw new Error(m.broken); for (const t of m.steps) { [t.say, t.mark] = t.first; if (t.hint) t.hint.tries = 0; } return JSON.parse(JSON.stringify(m.S0)); }, get steps(){ return make().steps; }, get made(){ return made && made.steps; }, get broken(){ return make().broken || ''; }}); }
 // The other player builds something of their own a good way off, and leaves alone what the lesson still needs
 const aside = (keep, more) => ({by: 'B', say: 'Wren’s turn.', test: (S, T) => put(S, T, 'A') === 0 && put(S, T, 'B') >= 0 && T.b.v.join() === S.b.v.join() && !T.fx.some(f => f.k === 'join') && (!more || more(S, T)), rank: (S, T, c) => { const t = E.dec(c); return -Math.min(5, gap([t.a, t.b], keep(S))) * 10 - put(S, T, 'B') * 6 + mid(t.a); }}), wren = {by: 'B', say: 'Wren draws.', want: 'd3'};
 
@@ -161,8 +165,8 @@ lesson({id: 'more', title: 'Open tiles and wind gates', line: 'Two options you c
 // ---------- what the page asks ----------
 const ok = (t, S, c) => { try { return !!t && t.want != null && E.isLegal(S, c) && (typeof t.want === 'function' ? !!t.want(S, c) : Array.isArray(t.want) ? t.want.includes(c) : t.want === c); } catch (e) { return false; } };
 function answer(t, S, c){ if (c[0] === 'p' && !E.isLegal(S, c)) { const d = E.dec(c), y = E.why(S, d.kind, d.a, d.dir); return y ? DEEP.why(y, S, c, nm) : 'That isn’t possible now.'; } if (!E.isLegal(S, c)) return 'That isn’t possible now.'; const T = E.apply(S, c), h = t.hint; let x = say(t.no, S, c, T) || 'You could do that in a game. ' + t.say; if (h && ++h.tries >= h.after) { t.mark = h.mark; x += h.tries === h.after ? ' A hint: look at the marked spaces.' : ''; } return x; }
-// Called after every move of a lesson, so this is also where the marks of the steps to come let go of spaces that have been built on
-function reply(t, S, c, T){ if (!t) return ''; T = T || E.apply(S, c); const l = L.find(z => z.made && z.made.includes(t)); if (l) for (const z of l.made) if (z.free && z !== t && !(z.hint && z.hint.tries)) z.mark = z.all.filter(i => !z.free.includes(i) || !T.b.c[i]); return t.reply ? say(t.reply, S, c, T) : ''; }
+// Called after every move of a lesson, so this is also where the next steps' words and marks are fitted to what the learner really built
+function reply(t, S, c, T){ if (!t) return ''; T = T || E.apply(S, c); const l = L.find(z => z.made && z.made.includes(t)); if (l && !T.over) for (let i = l.made.indexOf(t) + 1; i < l.made.length; i++) { const z = l.made[i]; if (z.plan && T.cur === (z.by || 'A')) aim(z, T); if (z.want !== null) break; } return t.reply ? say(t.reply, S, c, T) : ''; }
 const move = (t, S) => t.move ? t.move(S) : typeof t.want === 'string' ? t.want : Array.isArray(t.want) ? t.want[0] : E.legal(S).find(c => ok(t, S, c));
 return Object.assign(L, {ok, answer, reply, move, names: NM});
 })();
