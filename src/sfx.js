@@ -60,7 +60,7 @@ const SFX = (() => {
     o = o || {}; const i0 = Math.floor(t * SR), n = Math.floor(d * SR), A = (o.a || .01) * SR; let p = 0, dp = 0;
     for (let j = 0; j < n && i0 + j < a.length; j++){
       if (j % 8 === 0){ const x = j / n * (f.length - 1), i = Math.min(f.length - 2, x | 0), u = x - i; dp = TAU / SR * f[i] * Math.pow(f[i + 1] / f[i], u * u * (3 - 2 * u)); if (o.vib) dp *= 1 + o.vib[1] * Math.sin(TAU * o.vib[0] * j / SR); }
-      p += dp; let e = Math.min(1, j / A) * Math.pow(1 - j / n, o.fall == null ? .8 : o.fall); if (o.am) e *= 1 - o.am[1] * (.5 + .5 * Math.cos(TAU * o.am[0] * j / SR));
+      p += dp; let e = o.hump ? Math.pow(Math.sin(Math.PI * Math.pow(j / n, .8)), .7) : Math.min(1, j / A) * Math.pow(1 - j / n, o.fall == null ? .8 : o.fall); if (o.am) e *= 1 - o.am[1] * (.5 + .5 * Math.cos(TAU * o.am[0] * j / SR));
       a[i0 + j] += (Math.sin(p) + (o.h2 || 0) * Math.sin(2 * p)) * e * g;
     }
   }
@@ -70,12 +70,12 @@ const SFX = (() => {
   const mix = (a, b, g, at) => { const i0 = Math.floor((at || 0) * SR); for (let i = 0; i < b.length && i0 + i < a.length; i++) a[i0 + i] += b[i] * g; return a; };
   // how loud it seems on a small speaker: the loudest tenth of a second above 250 Hz or so
   function seems(a){
-    const b = high(Float32Array.from(a), 250, true), w = Math.floor(.1 * SR); let e = 0, top = 0;
-    for (let i = 0; i < b.length; i++){ e += b[i] * b[i]; if (i >= w) e -= b[i - w] * b[i - w]; if (e > top) top = e; } return Math.sqrt(top / w);
+    const w = Math.floor(.1 * SR), top = b => { let e = 0, t = 0; for (let i = 0; i < b.length; i++){ e += b[i] * b[i]; if (i >= w) e -= b[i - w] * b[i - w]; if (e > t) t = e; } return Math.sqrt(t / w); };
+    return Math.max(top(high(Float32Array.from(a), 250, true)), .62 * top(a));      // deep things count too, or they would boom on headphones
   }
   const LOUD = .12, TOP = .9;                                // everything in the bank seems equally loud, so a gain in a recipe means what it says
   function done(a, o){
-    o = o || {}; let dc = 0, pk = 0; if (!o.loop){ for (const x of a) dc += x; dc /= a.length; const n = Math.floor(Math.min(.3, o.out || .15) * a.length), m = Math.floor(.0012 * SR); for (let i = 0; i < a.length; i++) a[i] -= dc; for (let i = 0; i < n; i++) a[a.length - 1 - i] *= i / n; for (let i = 0; i < m; i++) a[i] *= i / m; }
+    o = o || {}; let dc = 0, pk = 0; if (!o.loop){ for (const x of a) dc += x; dc /= a.length; const n = Math.floor(Math.min(.3, o.out || .15) * a.length), m = Math.floor((o.soft || .0012) * SR); for (let i = 0; i < a.length; i++) a[i] -= dc; for (let i = 0; i < n; i++) a[a.length - 1 - i] *= i / n; for (let i = 0; i < m; i++) a[i] *= i / m; }
     for (const x of a) pk = Math.max(pk, Math.abs(x)); const g = pk ? Math.min(LOUD / Math.max(1e-6, seems(a)), TOP / pk) : 0; for (let i = 0; i < a.length; i++) a[i] *= g; return a;
   }
 
@@ -101,16 +101,16 @@ const SFX = (() => {
   function flute(m, h){
     const a = blank(LEAD + ROUND), n = a.length, L = Math.round(ROUND * SR), i1 = n - L, cyc = Math.round(hz(m) * L / SR), f = cyc * SR / L, air = blank(LEAD + ROUND + .1);
     puff(air, 0, {f: f * 1.02, q: 5, a: .03, h: 99, d: 1, g: .5}, h); puff(air, 0, {f: f * 2.4, q: 1.2, a: .03, h: 99, d: 1, g: .28}, h);
-    const w = TAU * f / SR, sw = TAU / L; [[1, 1, 0], [2, .3, .4], [3, .17, 1], [4, .05, 0], [5, .03, 2]].forEach(([k, g, p]) => steady(a, w * k, p, g * .5, sw * (1 + k), k, .06));
+    const w = TAU * f / SR, sw = TAU / L; [[1, 1, 0], [2, .4, .4], [3, .23, 1], [4, .08, 0], [5, .05, 2]].forEach(([k, g, p]) => steady(a, w * k, p, g * .5, sw * (1 + k), k, .06));
     for (let i = 0, e = 1, k = Math.exp(-1 / (.045 * SR)); i < n; i++){ a[i] *= 1 - e; e *= k; } glide(a, 0, .16, [2 * f, 2 * f], .12, {a: .012, fall: 2});
-    const X = Math.floor(.09 * SR); for (let i = 0; i < n; i++){ const k = i - (n - X), x = k > 0 ? k / X : 0; a[i] += .34 * (air[i] * Math.sqrt(1 - x) + (k > 0 ? air[i - L] * Math.sqrt(x) : 0)); }      // the breath's end runs into its beginning
+    const X = Math.floor(.09 * SR); for (let i = 0; i < n; i++){ const k = i - (n - X), x = k > 0 ? k / X : 0; a[i] += .46 * (air[i] * Math.sqrt(1 - x) + (k > 0 ? air[i - L] * Math.sqrt(x) : 0)); }      // the breath's end runs into its beginning
     puff(a, 0, {f: f * 2.1, q: 1.4, a: .008, d: .07, g: .3}, h); a.f0 = f; a.loop = [i1 / SR, n / SR]; return done(a, {loop: 1});
   }
   // a held chord's one voice: reeds and glass far away. Every partial goes round a whole number of times, so the seam can't be heard
   function pad(m, h){
-    const L = 2 * SR, a = new Float32Array(L), f = Math.round(hz(m) * 2) / 2;
-    [[1, 1], [2, .42], [3, .2], [4, .1], [5, .045], [6, .02]].forEach(([k, g]) => { for (const d of k < 4 ? [-1, 0, 1] : [0, 1]){ const c = Math.round(f * k * 2) + d; steady(a, TAU * c / L, h() * TAU, g * (d ? .5 : 1), TAU * Math.floor(1 + h() * 3) / L, h() * TAU, .22); } });
-    a.f0 = f; a.loop = [0, 2]; return done(a, {loop: 1});
+    const L = 3 * SR, a = new Float32Array(L), f = Math.round(hz(m) * 3) / 3;
+    [[1, 1], [2, .42], [3, .2], [4, .1], [5, .045], [6, .02]].forEach(([k, g]) => { const c = Math.round(f * k * 3); for (const [d, x] of [[0, 1], [k < 3 ? -1 : -2, .2], [k < 3 ? 2 : 3, .16]]) steady(a, TAU * (c + d) / L, h() * TAU, g * x, TAU * Math.floor(1 + h() * 3) / L, h() * TAU, .15); });
+    a.f0 = f; a.loop = [0, 3]; return done(a, {loop: 1});
   }
   // noise that goes round without a seam
   function around(len, make){ const X = .4, a = blank(len + X), L = Math.round(len * SR), x = a.length - L; make(a); const b = a.slice(0, L); for (let i = 0; i < x; i++){ const k = i / x; b[i] = a[i] * Math.sqrt(k) + a[L + i] * Math.sqrt(1 - k); } b.loop = [0, L / SR]; return done(b, {loop: 1}); }
@@ -127,15 +127,15 @@ const SFX = (() => {
   const range = (lo, hi, by) => { const L = []; for (let m = lo; m <= hi; m += by) L.push(m); return L; };
   // name: {at: the pitches it is made at, or the pitch of its one recording} or {takes: how many different ones}
   const BANK = {
-    string: {at: range(50, 83, 3), make: (h, m) => string(m, m < 62 ? 2.6 : m < 74 ? 2.2 : 1.7, {T: 5.2 - (m - 50) * .085, dull: .2, at: .13, tone: .92, twin: 3.5, body: 210}, h)},      // long strings over a hollow board
-    lute: {at: range(50, 77, 3), make: (h, m) => string(m, m < 62 ? 1.7 : 1.3, {T: 2.3 - (m - 50) * .04, dull: .5, at: .31, tone: 1.35, body: 165, soft: .005}, h)},                    // round-bellied, short, dark
-    bass: {at: [38, 42, 46, 50], make: (h, m) => string(m, 2.4, {T: 3.6, dull: .42, at: .14, tone: .85, body: 130, soft: .005}, h)},
+    string: {at: range(50, 83, 3), make: (h, m) => string(m, m < 62 ? 2.6 : m < 74 ? 2.2 : 1.7, {T: 5.2 - (m - 50) * .085, dull: .22 * Math.pow(.945, m - 50), at: .13, tone: .85, twin: 3.5, body: 210}, h)},      // long strings over a hollow board
+    lute: {at: range(50, 77, 3), make: (h, m) => string(m, m < 62 ? 1.7 : 1.3, {T: 2.3 - (m - 50) * .04, dull: .4 * Math.pow(.945, m - 50), at: .23, tone: 1.02, body: 165, soft: .004}, h)},                    // round-bellied, short, dark
+    bass: {at: [38, 42, 46, 50], make: (h, m) => string(m, 2.4, {T: 3.6, dull: .36, at: .14, tone: .85, body: 130, soft: .005}, h)},
     flute: {at: [62, 66, 70, 74, 78, 82], make: (h, m) => flute(m, h)},
     pad: {at: [50, 57, 64], make: (h, m) => pad(m, h)},
-    bell: {at: 81, make: h => { const a = blank(2.6); modes(a, hz(81), [[.5, .3, 1.9, .7], [1, 1, 2.2, 1.3], [1.5, .2, 1.2, .9], [2.002, .6, 1.3, 2.1], [2.52, .16, .8], [3.01, .36, .75, 2.9], [4.1, .2, .42], [5.42, .1, .2]]); puff(a, 0, {f: 2800, q: 1, a: .001, d: .012, g: .3}, h); return done(a); }},
-    grand: {at: 62, make: h => { const a = blank(4.4); modes(a, hz(62), [[.5, .4, 4.4, .5], [1, 1, 3.8, .9], [1.5, .34, 2.6, .7], [2, .8, 2.3, 1.3], [2.52, .22, 1.5], [3, .5, 1.5, 1.6], [4.04, .32, 1, 2.2], [5.3, .2, .6], [6.6, .1, .3]]); puff(a, 0, {f: 900, q: .8, a: .001, d: .03, g: .5}, h); return done(a, {out: .3}); }},
+    bell: {at: 81, make: h => { const a = blank(2.6); modes(a, hz(81), [[.5, .3, 1.9, .7], [1, 1, 2.2, 1.3], [1.5, .2, 1.2, .9], [2.002, .6, 1.3, 2.1], [2.52, .16, .8], [3.01, .36, .75, 2.9], [4.1, .2, .42], [5.42, .1, .2]]); puff(a, 0, {f: 2800, q: 1, a: .002, d: .012, g: .3}, h); return done(a, {soft: .003}); }},
+    grand: {at: 62, make: h => { const a = blank(4.4); modes(a, hz(62), [[.5, .4, 4.4, .5], [1, 1, 3.8, .9], [1.5, .34, 2.6, .7], [2, .8, 2.3, 1.3], [2.52, .22, 1.5], [3, .5, 1.5, 1.6], [4.04, .32, 1, 2.2], [5.3, .2, .6], [6.6, .1, .3]]); puff(a, 0, {f: 900, q: .8, a: .002, d: .03, g: .5}, h); return done(a, {out: .3, soft: .003}); }},
     gong: {at: 57, make: h => { const a = blank(2.6); modes(a, hz(57), [[1, 1, 2.4, .8, .004], [1.498, .5, 1.9, 1.2, .02], [2, .55, 1.7, 1.4, .03], [2.38, .28, 1.3, 2, .06], [2.99, .3, 1.2, 2.2, .08], [3.61, .2, 1, 2.6, .1], [4.2, .14, .8, 3, .1], [5.1, .09, .6, 3, .1]]); puff(a, 0, {f: 500, q: .7, a: .002, d: .06, g: .6}, h); return done(a, {out: .3}); }},
-    stone: {at: 74, make: h => { const a = blank(1.5); modes(a, hz(74), [[1, 1, 1.2], [1.503, .1, .6], [2.01, .2, .5], [2.76, .2, .2], [5.2, .08, .06]]); puff(a, 0, {f: 2400, q: 1.4, a: .0008, d: .009, g: .4}, h); return done(a); }},
+    stone: {at: 74, make: h => { const a = blank(1.5); modes(a, hz(74), [[1, 1, 1.2, .9], [1.503, .34, .7], [2.01, .4, .5, 1.5], [2.76, .46, .3], [4.1, .2, .14], [5.2, .16, .08]]); puff(a, 0, {f: 2400, q: 1.2, a: .0008, d: .01, g: .7}, h); return done(a); }},
     drum: {takes: 2, make: h => { const a = blank(.7), f = 118 + h() * 6; modes(a, f, [[1, 1, .5], [1.59, .7, .3], [2.14, .5, .22], [2.65, .3, .15], [3.5, .2, .1]]); puff(a, 0, {f: 420, q: .7, a: .002, d: .05, g: .8}, h); return done(a); }},
     rim: {takes: 2, make: h => { const a = blank(.3), f = 310 + h() * 20; modes(a, f, [[1, 1, .16], [1.63, .6, .1], [2.4, .35, .07], [3.9, .15, .03]]); puff(a, 0, {f: 1300, q: .8, a: .001, d: .02, g: .5}, h); return done(a); }},
     wood: {takes: 4, make: h => { const a = blank(.22), f = 560 * (.97 + h() * .06); modes(a, f, [[1, 1, .055], [1.44 + h() * .06, .6, .042], [2.13, .4, .034], [2.76, .5, .03], [4.3, .24, .018]]); modes(a, 270, [[1, .5, .045]]); puff(a, 0, {f: 1500, q: .7, a: .0008, d: .01, g: 1.3}, h); return done(a); }},
@@ -148,11 +148,11 @@ const SFX = (() => {
     straw: {takes: 4, make: h => { const a = blank(.55), n = 90; puff(a, 0, {f: 1500, to: 2900, q: .9, a: .12, h: .04, d: .32, g: .8}, h); for (let i = 0; i < n; i++){ const x = h(); puff(a, x * .46, {f: 1700 + h() * 2300, q: 2.4, a: .001, d: .004 + h() * .008, g: (.2 + h() * .8) * Math.sin(Math.PI * Math.min(1, x * 1.05 + .08))}, h); } for (let i = 0; i < 5; i++) modes(a, 1500 + h() * 700, [[1, .3, .012]], .1 + h() * .3, .7); return low(done(a), 5200); }},
     // stems in water: a soft splash, reeds rubbing, a few drops closing
     stem: {takes: 4, make: h => { const a = blank(.7); puff(a, 0, {f: 480, to: 900, q: .7, a: .02, h: .03, d: .26, g: .9}, h); puff(a, .02, {f: 1500, to: 1050, q: 1, a: .03, d: .22, g: .3}, h); for (let i = 0; i < 6; i++) puff(a, .03 + h() * .22, {f: 700 + h() * 500, q: 5, a: .01, d: .04 + h() * .04, g: .35}, h); let t = .06; for (let i = 0; i < 5; i++){ const f = 420 + h() * 420; glide(a, t, .055 + h() * .03, [f, f * 1.05, f * (1.7 + h() * .5)], .3 * (1 - i * .13), {a: .006, h2: .08}); t += .05 + h() * .1; } return done(a); }},
-    paper: {takes: 3, make: h => { const a = blank(.3); puff(a, 0, {f: 1100, to: 2300, q: .7, a: .05, h: .03, d: .15, g: .8}, h); for (let i = 0; i < 16; i++) puff(a, h() * .2, {f: 1500 + h() * 1800, q: 1.4, a: .001, d: .006 + h() * .01, g: .25 + h() * .4}, h); return low(done(a), 4800); }},
+    paper: {takes: 3, make: h => { const a = blank(.3); puff(a, 0, {f: 900, to: 1900, q: .7, a: .05, h: .03, d: .15, g: .8}, h); puff(a, .01, {f: 430, to: 640, q: .8, a: .04, h: .02, d: .14, g: .9}, h); for (let i = 0; i < 16; i++) puff(a, h() * .2, {f: 1500 + h() * 1800, q: 1.4, a: .001, d: .006 + h() * .01, g: .25 + h() * .4}, h); return low(done(a), 4200); }},
     crowd: {takes: 3, make: h => done(crowd(1.5, h), {out: .3})},
     air: {takes: 2, make: h => around(4.6, a => { let x = 0, y = 0; for (let i = 0; i < a.length; i++){ const w = h() * 2 - 1; x += .06 * (w - x); y += .4 * (w - y); a[i] = x * 2.4 + y * .5; } })},
     // a stream over stones, some way off
-    brook: {takes: 1, make: h => around(4.2, a => { for (let i = 0; i < a.length; i++) a[i] = 0; puff(a, 0, {f: 620, q: .6, a: .01, h: 99, d: 1, g: .55}, h); let t = 0; while (t < a.length / SR){ const f = 380 + h() * h() * 1300, d = .02 + h() * .05; glide(a, t, d, [f, f * (1.1 + h() * .5)], .12 + h() * .2, {a: .004}); t += .006 + h() * .02; } low(a, 1900); })},
+    brook: {takes: 1, make: h => around(4.2, a => { for (let i = 0; i < a.length; i++) a[i] = 0; puff(a, 0, {f: 700, q: .7, a: .01, h: 99, d: 1, g: .22}, h); let t = 0; while (t < a.length / SR){ const f = 380 + h() * h() * 1300, d = .02 + h() * .05; glide(a, t, d, [f, f * (1.1 + h() * .5)], .12 + h() * .2, {a: .004}); t += .006 + h() * .02; } low(a, 1900); })},
     // the small lives of the valley, all invented
     bird: {takes: 7, make: (h, k) => { const a = blank(1.3), v = (h() - .5) * .04, S = [
       [[0, .16, [2300, 2750], .7], [.2, .12, [2750, 2500], .6], [.36, .3, [2050, 2150, 1850], .8]],
@@ -161,11 +161,11 @@ const SFX = (() => {
       [[0, .06, [3000, 2600], .5], [.09, .06, [3000, 2600], .55], [.18, .06, [3000, 2600], .6], [.27, .06, [3000, 2600], .6], [.36, .34, [2250, 2350, 2050], .75, {am: [24, .6]}]],
       [[0, .2, [1550, 1950], .8], [.28, .2, [1950, 1550], .8], [.62, .34, [1750, 1700], .7]],
       [[0, .12, [2100, 2500], .6], [.17, .3, [2500, 1900, 2300], .8, {vib: [9, .012]}], [.55, .1, [2700, 2400], .5]],
-      [[0, .5, [1450, 1600, 1500], .7, {am: [17, .7]}], [.6, .16, [2100, 1900], .5]]][k % 7]; for (const [t, d, f, g, o] of S) glide(a, t, d, f.map(x => x * (1 + v)), g, Object.assign({a: .018, h2: .06}, o)); return done(a); }},
+      [[0, .5, [1450, 1600, 1500], .7, {am: [17, .7]}], [.6, .16, [2100, 1900], .5]]][k % 7]; for (const [t, d, f, g, o] of S) glide(a, t, d, f.map(x => x * (1 + v)), g, Object.assign({hump: 1, h2: .06}, o)); return done(a); }},
     frog: {takes: 4, make: (h, k) => { const a = blank(.62), f = [300, 370, 255, 440][k % 4], n = [9, 7, 12, 5][k % 4], gap = [.031, .036, .027, .05][k % 4]; for (let i = 0; i < n; i++) modes(a, f * (1 + i * .006), [[1, 1, .045], [2.1, .5, .03], [3.3, .2, .02]], .01 + i * gap, Math.sin(Math.PI * (i + .8) / (n + .6))); return low(done(a), 1700); }},
     cricket: {takes: 3, make: (h, k) => { const L = [.62, .74, .9][k % 3], a = new Float32Array(Math.round(L * 2 * SR)), f = [2650, 2880, 2420][k % 3]; for (let r = 0; r < 2; r++) for (let i = 0; i < 3 + k % 2; i++) glide(a, .02 + r * L + i * .043, .034, [f, f * 1.012], .8 + r * .1, {a: .012, fall: 1}); a.loop = [0, L * 2]; return done(a, {loop: 1}); }},
     hum: {takes: 2, make: (h, k) => around(2.8, a => { puff(a, 0, {f: 2300 + k * 350, q: 6, a: .01, h: 99, d: 1, g: 1}, h); const r = [31, 38][k % 2]; for (let i = 0; i < a.length; i++) a[i] *= .35 + .65 * Math.pow(.5 + .5 * Math.sin(TAU * r * i / SR), 2); })},      // insects in the warm grass
-    owl: {takes: 1, make: h => { const a = blank(1.5); glide(a, 0, .26, [415, 440, 425], .7, {a: .05, h2: .12}); glide(a, .5, .7, [440, 465, 400], .9, {a: .08, h2: .12, vib: [7, .008]}); return done(a); }},
+    owl: {takes: 1, make: h => { const a = blank(1.5); glide(a, 0, .26, [415, 440, 425], .7, {hump: 1, h2: .12}); glide(a, .5, .7, [440, 465, 400], .9, {hump: 1, h2: .12, vib: [7, .008]}); return done(a); }},
   };
   const bank = new Map();                                    // 'string/62' -> AudioBuffer, or the bare numbers until there is a context
   const keyOf = (name, k) => name + '/' + k;
@@ -237,8 +237,8 @@ const SFX = (() => {
   // A recipe calls X(what, seconds from now, {…, d: a step of the scale instead of a pitch}). [level, how much room]
   let X = null;                                              // set while a recipe runs
   const LV = {
-    tap: 0.6, no: 0.9, page: 0.534, lift: 0.712, turn: 0.986, snap: 0.863, 'place/1': 0.827, 'place/2': 0.851, 'place/3': 0.759, grow: 1.02, join: 1.38, back: 1.7, 'tower/1': 1.53, 'tower/2': 1.61,
-    take: 1.14, gate: 1.71, draw: 0.582, your: 1.22, pass: 1.1, next: 1.18, 'over/1': 1.51, 'over/0': 1.55, hello: 0.996, bell: 1.16,
+    tap: 0.754, no: 0.923, page: 0.524, lift: 0.728, turn: 0.981, snap: 0.96, 'place/1': 0.834, 'place/2': 0.854, 'place/3': 0.759, grow: 1.04, join: 1.63, back: 1.92, 'tower/1': 1.53, 'tower/2': 1.49,
+    take: 1.4, gate: 1.72, draw: 0.605, your: 1.24, pass: 1.1, next: 1.26, 'over/1': 1.523, 'over/0': 1.53, hello: 1.01, bell: 1.14,
   };
   const BIG = {'tower/2': [1.6, .6], join: [1.1, .6], next: [2, .5], 'over/1': [4, .22], 'over/0': [3.6, .22], take: [1.1, .7], gate: [1.2, .7]};      // the music steps back: for how long, to how much
   const FX = {
@@ -248,8 +248,8 @@ const SFX = (() => {
     page(){ X('paper', 0, {r: rnd(.92, 1.08), g: .8}); X('wood', .16, {r: rnd(.8, .86), g: .12}); },
     // roots let go of the ground, leaves shake
     lift(){ X('leaf', 0, {r: rnd(1.02, 1.16), g: .6, a: .03}); X('stem', 0, {r: rnd(.85, .95), g: .3, hold: .12}); X('wood', .02, {r: rnd(.86, .94), g: .34}); X('string', .07, {d: pick([3, 5]), g: .16, lp: 1800, room: 'mid'}); },
-    turn(){ const s = pick([-1, 1]); X('leaf', 0, {r: rnd(1.25, 1.4), g: .5, a: .02, p: -.25 * s, p2: .25 * s}); X('wood', .05, {r: rnd(1.1, 1.2), g: .4}); },
-    snap(){ X('wood', 0, {r: rnd(.92, 1), g: .85}); X('wood', .034, {r: rnd(1.2, 1.3), g: .22}); X('leaf', .02, {r: rnd(1.15, 1.3), g: .34, hold: .16, z: .12}); },
+    turn(){ const s = pick([-1, 1]); X('leaf', 0, {r: rnd(1.02, 1.18), g: .5, a: .02, lp: 4200, hold: .2, z: .12, p: -.25 * s, p2: .25 * s}); X('wood', .05, {r: rnd(1.1, 1.2), g: .4}); },
+    snap(){ X('wood', 0, {r: rnd(.9, .98), g: .82, lp: 3600}); X('wood', .034, {r: rnd(1.2, 1.3), g: .24}); X('leaf', .015, {r: rnd(.98, 1.1), g: .34, hold: .16, z: .12, lp: 4600}); },
     place(o){ const plant = o.plant, up = {1: [3, -2], 2: [4, -1], 3: [5, 0]}[plant];
       X('knock', 0, {r: rnd(.72, .8), g: .62, lp: 1500}); X('drum', 0, {r: rnd(1.02, 1.1), g: .34});
       if (plant === 1){ X('leaf', .03, {r: rnd(.86, .96), g: .8}); X('leaf', .16, {r: rnd(1, 1.1), g: .4, p: .3}); }
@@ -307,33 +307,33 @@ const SFX = (() => {
     home: {n: 6, st: .35, pace: 1, level: 1, tunes: {
       A: [[0, 0, 2], [2, 1, 1], [3, 3, 4], [7, 4, 1], [8, 3, 2], [10, 2, 2]], B: [[0, 1, 2], [2, 2, 1], [3, 1, 3], [6, 0, 5]], C: [[0, 5, 3], [3, 4, 2], [5, 3, 1], [6, 4, 5]],
       D: [[0, 3, 2], [2, 2, 1], [3, 1, 2], [5, 2, 1], [6, 1, 5]], E: [[0, 5, 2], [2, 6, 1], [3, 8, 3], [6, 7, 1], [7, 6, 1], [8, 5, 4]], Z: [[0, 2, 2], [2, 1, 1], [3, -1, 2], [5, 1, 1], [6, 0, 6]]},
-      forms: ['ABAZ', 'ABCZ', 'EDAZ', 'CB-Z', 'A-DZ', 'EBCZ'], chords: {a: [-5, -5, -2, 0, 1], b: [-8, -3, -1, 0, 2], c: [-9, -4, -1, 1, 2], d: [-7, -2, 0, 1, 3]}, prog: ['aabbccda', 'aaccbbda', 'bbaaddca'],
+      forms: ['ABAZ', 'ABCZ', 'EDAZ', 'CB-Z', 'A-DZ', 'EBCZ'], chords: {a: [-5, -5, -2, 0, 1], b: [-8, -3, -1, 0, 2], c: [-9, -4, -1, 1, 2], d: [-7, -2, 0, 1, 3]}, prog: ['aabbccda', 'aaccbbda', 'bbaaddca', 'aaddccba', 'ccbbaada'],
       comp: [[[0, 0, 1], [2, 1, .7], [4, 2, .8]], [[0, 0, 1], [3, 2, .8], [5, 3, .6]], [[0, 0, .9], [1, 1, .5], [2, 2, .7], [3, 3, .8], [5, 2, .5]]], beat: [[[0, 'drum', .5]], []], lead: ['string', 'string', 'flute'], back: 'flute',
-      mix: {string: .3, flute: .2, lute: .2, bass: .26, pad: .13, drum: .13, stone: .1, bell: .11}, spark: ['bell', .3, 5, 9], dark: 2600, tex: {full: 3, thin: 2, duet: 2, still: 1}},
+      mix: {string: .34, flute: .2, lute: .2, bass: .2, pad: .07, drum: .13, stone: .11, bell: .1}, spark: ['bell', .3, 5, 9], dark: 2600, tex: {full: 3, thin: 2, duet: 2, still: 1}},
     dawn: {n: 10, st: .345, pace: 1, level: 1, tunes: {
       A: [[0, 0, 3], [3, 1, 1], [4, 3, 6], [12, 4, 1], [13, 3, 2], [15, 2, 4]], B: [[0, 3, 4], [4, 4, 1], [5, 5, 5], [11, 4, 2], [13, 3, 5]], C: [[2, 5, 3], [5, 6, 1], [6, 5, 2], [8, 3, 6], [15, 2, 1], [16, 3, 4]],
       D: [[0, 2, 2], [2, 1, 1], [3, 0, 6], [11, 1, 2], [13, 2, 1], [14, 1, 5]], E: [[0, 8, 4], [4, 7, 1], [5, 6, 2], [7, 5, 6], [15, 3, 4]], Z: [[0, 1, 3], [3, 2, 1], [4, 0, 9]]},
-      forms: ['A-BZ', 'AD-Z', 'C-BZ', 'E-AZ', 'BD-Z', '-ACZ'], chords: {a: [-5, -5, -2, 0, 2], b: [-6, -3, -1, 0, 2], c: [-9, -4, -1, 1, 2], d: [-7, -2, 1, 3, 4]}, prog: ['aabbccaa', 'aaddbbaa', 'bbaaccda'],
+      forms: ['A-BZ', 'AD-Z', 'C-BZ', 'E-AZ', 'BD-Z', '-ACZ'], chords: {a: [-5, -5, -2, 0, 2], b: [-6, -3, -1, 0, 2], c: [-9, -4, -1, 1, 2], d: [-7, -2, 1, 3, 4]}, prog: ['aabbccaa', 'aaddbbaa', 'bbaaccda', 'ccaabbdd', 'aaccddba'],
       comp: [[[0, 1, .9], [.6, 2, .7], [1.2, 3, .8]], [[0, 0, .9], [5, 2, .6]], [[0, 0, .8], [2, 1, .6], [4, 2, .6], [7, 3, .6]]], beat: [[]], lead: ['flute', 'flute', 'string'], back: 'stone',
-      mix: {string: .27, flute: .25, lute: .2, bass: .22, pad: .17, drum: .1, stone: .17, bell: .1}, spark: ['stone', .75, 5, 10], dark: 2300, tex: {full: 2, thin: 3, duet: 2, still: 2}},
+      mix: {string: .31, flute: .25, lute: .2, bass: .17, pad: .085, drum: .1, stone: .17, bell: .09}, spark: ['stone', .75, 5, 10], dark: 2300, tex: {full: 2, thin: 3, duet: 2, still: 2}},
     day: {n: 8, st: .285, pace: 1, level: 1, tunes: {
       A: [[0, 0, 1], [1, 1, 2], [3, 3, 3], [6, 4, 1], [7, 3, 1], [8, 2, 3], [11, 1, 2], [13, 2, 3]], B: [[0, 3, 2], [2, 4, 1], [3, 5, 3], [6, 4, 2], [8, 3, 1], [9, 2, 2], [11, 1, 5]], C: [[0, 5, 1], [1, 6, 2], [3, 5, 1], [4, 4, 2], [6, 3, 2], [8, 4, 3], [11, 3, 5]],
       D: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 2, 3], [6, 1, 2], [8, 0, 3], [11, -1, 2], [13, 0, 3]], E: [[0, 6, 3], [3, 8, 3], [6, 7, 2], [8, 6, 1], [9, 5, 2], [11, 6, 5]], Z: [[0, 2, 2], [2, 3, 1], [3, 1, 3], [6, -1, 2], [8, 0, 7]]},
-      forms: ['ABAZ', 'CDAZ', 'ABEZ', 'EC-Z', 'D-BZ', 'BCDZ'], chords: {a: [-8, -3, -1, 0, 2], b: [-5, -5, -2, 0, 1], c: [-9, -4, -1, 1, 2], d: [-7, -2, 0, 1, 3]}, prog: ['aaccbbda', 'abcdaaba', 'aabbccdb', 'ccaabbda'],
+      forms: ['ABAZ', 'CDAZ', 'ABEZ', 'EC-Z', 'D-BZ', 'BCDZ'], chords: {a: [-8, -3, -1, 0, 2], b: [-5, -5, -2, 0, 1], c: [-9, -4, -1, 1, 2], d: [-7, -2, 0, 1, 3]}, prog: ['aaccbbda', 'abcdaaba', 'aabbccdb', 'ccaabbda', 'bbccaadb', 'ddaaccba'],
       comp: [[[0, 0, 1], [3, 1, .7], [6, 2, .8]], [[0, 0, 1], [2, 1, .5], [3, 2, .8], [6, 3, .7], [7, 2, .45]], [[0, 0, 1], [1, 2, .45], [3, 3, .8], [4, 2, .45], [6, 1, .7]], [[0, 0, .9], [3, 2, .8], [5, 1, .5], [6, 3, .6]]],
       beat: [[[0, 'drum', 1], [3, 'rim', .5], [6, 'drum', .6]], [[0, 'drum', 1], [3, 'rim', .45], [5, 'rim', .25], [6, 'rim', .5]], [[0, 'drum', .9], [3, 'clap', .35], [6, 'rim', .5], [7, 'rim', .3]]], lead: ['string', 'string', 'flute', 'lute'], back: 'flute',
-      mix: {string: .28, flute: .17, lute: .21, bass: .25, pad: .09, drum: .15, rim: .09, clap: .07, stone: .1, bell: .08}, spark: ['stone', .25, 5, 9], dark: 3200, tex: {full: 4, thin: 1, duet: 2, still: 2}},
+      mix: {string: .34, flute: .19, lute: .22, bass: .2, pad: .05, drum: .16, rim: .09, clap: .07, stone: .11, bell: .08}, spark: ['stone', .25, 5, 9], dark: 3200, tex: {full: 4, thin: 1, duet: 2, still: 2}},
     dusk: {n: 6, st: .375, pace: 1, level: 1, tunes: {
       A: [[0, 0, 2], [2, 1, 1], [3, 3, 3], [6, 4, 1], [7, 3, 1], [8, 2, 4]], B: [[0, 4, 2], [2, 3, 1], [3, 2, 3], [6, 1, 2], [8, 0, 4]], C: [[0, 5, 2], [2, 4, 1], [3, 3, 3], [6, 1, 1], [7, 2, 1], [8, 3, 4]],
       D: [[0, 3, 1], [1, 4, 2], [3, 6, 3], [6, 5, 2], [8, 4, 1], [9, 3, 3]], E: [[0, 1, 3], [3, 2, 1], [4, 1, 2], [6, -1, 3], [9, 0, 3]], Z: [[0, 2, 1], [1, 1, 2], [3, -1, 3], [6, 0, 6]]},
-      forms: ['ABCZ', 'CEAZ', 'DB-Z', 'A-CZ', 'EDBZ', 'C-DZ'], chords: {a: [-7, -2, -1, 1, 3], b: [-5, -5, -2, 0, 2], c: [-6, -4, -3, -1, 1], d: [-8, -3, 0, 1, 2]}, prog: ['bbccddab', 'aabbccdb', 'bbaaccab'],
+      forms: ['ABCZ', 'CEAZ', 'DB-Z', 'A-CZ', 'EDBZ', 'C-DZ'], chords: {a: [-7, -2, -1, 1, 3], b: [-5, -5, -2, 0, 2], c: [-6, -4, -3, -1, 1], d: [-8, -3, 0, 1, 2]}, prog: ['bbccddab', 'aabbccdb', 'bbaaccab', 'ccddaabb', 'aaccddab'],
       comp: [[[0, 0, 1], [2, 2, .7], [4, 1, .7]], [[0, 0, 1], [1, 1, .5], [2, 2, .7], [4, 3, .7]], [[0, 0, .9], [3, 3, .7], [4, 2, .5]]], beat: [[[0, 'drum', .9]], [[0, 'drum', .9], [4, 'rim', .4]], []], lead: ['lute', 'string', 'flute'], back: 'string', drop: -5,
-      mix: {string: .27, flute: .2, lute: .27, bass: .27, pad: .14, drum: .15, rim: .07, stone: .09, bell: .1}, spark: ['bell', .35, 3, 8], dark: 1900, tex: {full: 3, thin: 2, duet: 2, still: 2}},
+      mix: {string: .32, flute: .21, lute: .3, bass: .2, pad: .07, drum: .16, rim: .07, stone: .1, bell: .09}, spark: ['bell', .35, 3, 8], dark: 1900, tex: {full: 3, thin: 2, duet: 2, still: 2}},
     night: {n: 8, st: .41, pace: 1, level: 1, tunes: {
       A: [[0, 0, 3], [3, 1, 1], [4, 3, 6], [11, 4, 2], [13, 3, 3]], B: [[0, 5, 4], [4, 4, 2], [6, 3, 6]], C: [[2, 3, 2], [4, 2, 2], [6, 1, 6], [13, 0, 3]], D: [[0, 6, 3], [3, 5, 3], [8, 3, 4], [12, 2, 4]], E: [[0, -2, 4], [4, 0, 4], [8, 1, 7]], Z: [[0, 2, 3], [3, 1, 1], [4, 0, 10]]},
-      forms: ['A-BZ', 'C-AZ', 'DE-Z', 'B-CZ', '-DAZ', 'E-CZ'], chords: {a: [-5, -5, -2, 0, 1], b: [-9, -4, -2, -1, 1], c: [-8, -3, -1, 0, 2], d: [-6, -3, -1, 0, 2]}, prog: ['aabbccda', 'aaccbbaa', 'bbaaddca'],
+      forms: ['A-BZ', 'C-AZ', 'DE-Z', 'B-CZ', '-DAZ', 'E-CZ', 'BA-Z', '-EDZ'], chords: {a: [-5, -5, -2, 0, 1], b: [-9, -4, -2, -1, 1], c: [-8, -3, -1, 0, 2], d: [-6, -3, -1, 0, 2]}, prog: ['aabbccda', 'aaccbbaa', 'bbaaddca', 'ddbbccaa', 'ccaaddba'],
       comp: [[[0, 0, .9], [4, 2, .6]], [[0, 0, .8], [2, 1, .5], [4, 2, .6], [6, 3, .5]], [[0, 1, .7], [.5, 2, .6], [1, 3, .6]]], beat: [[]], lead: ['stone', 'string', 'stone', 'flute'], back: 'bell',
-      mix: {string: .25, flute: .15, lute: .21, bass: .26, pad: .18, drum: .1, stone: .27, bell: .12}, spark: ['bell', .4, 3, 8], dark: 1500, tex: {full: 2, thin: 3, duet: 2, still: 2}},
+      mix: {string: .3, flute: .17, lute: .21, bass: .19, pad: .09, drum: .1, stone: .29, bell: .1}, spark: ['bell', .4, 3, 8], dark: 1500, tex: {full: 2, thin: 3, duet: 2, still: 2}},
   };
   const SIDE = {string: -.14, flute: .22, lute: .3, bass: 0, pad: 0, drum: -.05, rim: .12, clap: -.25, stone: -.4, bell: .45};
   const vary = (T, R, h, much) => {                          // a tune comes back a little different each time
@@ -343,14 +343,14 @@ const SFX = (() => {
   };
   // two bars, as a list of [time, instrument, {…}]. M: where the piece has got to
   function compose(q, M, h, t0){
-    const R = (a, z) => a + h() * (z - a), one = L => L[Math.floor(h() * L.length)], other = (L, was) => { let x = one(L); if (x === was && L.length > 1) x = L[(L.indexOf(x) + 1) % L.length]; return x; }, u = M.u % 4, ev = [];
+    const R = (a, z) => a + h() * (z - a), one = L => L[Math.floor(h() * L.length)], other = (L, key) => { const was = M[key + 's'] = M[key + 's'] || [], left = L.filter(x => !was.includes(x)), x = one(left.length ? left : L); was.push(x); if (was.length > (L.length > 3 ? 2 : 1)) was.shift(); return x; }, u = M.u % 4, ev = [];
     if (u === 0){                                            // a new page of eight bars: an order, a player, a way to accompany
-      const bag = []; for (const k in q.tex) for (let i = 0; i < q.tex[k]; i++) bag.push(k); M.tex = M.u ? other(bag, M.tex) : 'thin'; M.form = M.u ? other(q.forms, M.form) : q.forms[0]; M.prog = other(q.prog, M.prog); M.lead = M.u ? other(q.lead, M.lead) : q.lead[0]; M.pace = R(.97, 1.04); M.comp = [other(q.comp, M.comp && M.comp[0]), one(q.comp)]; M.beat = one(q.beat); M.up = 0; if (M.tex === 'still') M.form = '--' + one(['-', 'B', 'D']) + 'Z';
+      const bag = []; for (const k in q.tex) for (let i = 0; i < q.tex[k]; i++) bag.push(k); M.tex = M.u ? one(bag.filter(x => x !== M.tex)) : 'thin'; M.form = M.u ? other(q.forms, 'form') : (M.forms = [q.forms[0]], q.forms[0]); M.prog = other(q.prog, 'prog'); M.lead = M.u ? one(q.lead) : q.lead[0]; M.pace = R(.97, 1.04); M.comp = [one(q.comp), one(q.comp)]; M.beat = one(q.beat); M.held = one([[2, 4], [2, 3], [1, 3], [3, 4]]); if (M.tex === 'still') M.form = '--' + one(['-', 'B', 'D']) + 'Z';
     }
     const st = q.st * M.pace, len = st * q.n * 2, G = q.mix, T = M.tex, letter = M.form[u], put = (e, what, o) => ev.push([t0 + e * st + R(0, .014), what, o]), drop = q.drop || 0, arc = [.92, 1, 1.05, .9][u];
     const ch = [0, 1].map(b => q.chords[M.prog[u * 2 + b]]);
     // what is held underneath
-    [0, 1].forEach(b => { const c = ch[b], same = b && ch[1] === ch[0]; if (same) return; const span = (ch[1] === ch[0] ? 2 : 1) * q.n; [c[2], c[4]].forEach((d, k) => put(b * q.n + k * .7, 'pad', {d, g: G.pad * (k ? .8 : 1), a: Math.min(1.6, span * st * .4), hold: span * st * .92, z: 1.5, p: k ? .35 : -.35, room: 'mid', lp: q.dark * .7})); });
+    [0, 1].forEach(b => { const c = ch[b], same = b && ch[1] === ch[0]; if (same) return; const span = (ch[1] === ch[0] ? 2 : 1) * q.n; M.held.map(i => c[i]).forEach((d, k) => put(b * q.n + k * .7, 'pad', {d, g: G.pad * (k ? .8 : 1), a: Math.min(1.6, span * st * .4), hold: span * st * .92, z: 1.5, p: k ? .35 : -.35, room: 'mid', lp: q.dark * .7})); });
     [0, 1].forEach(b => { if (T !== 'thin' || !b || h() < .4) put(b * q.n, 'bass', {d: ch[b][0], g: G.bass * R(.85, 1) * (b ? .85 : 1), lp: q.dark * .8, room: 'near'}); });
     if (T !== 'thin' || (u === 3 && h() < .6)) [0, 1].forEach(b => M.comp[b].forEach(([e, i, lv], k) => { if (k && h() < (T === 'still' ? .12 : .24)) return; put(b * q.n + e, 'lute', {d: ch[b][1 + i], g: G.lute * lv * R(.8, 1) * (letter === '-' ? 1.1 : .85), p: SIDE.lute + (i - 1.5) * .06, lp: q.dark, room: 'mid', hold: 1.1, z: .3}); }));
     if (M.beat.length && (T === 'full' || T === 'duet') && M.u > 1) [0, 1].forEach(b => M.beat.forEach(([e, w, lv]) => { if (e && h() < .2) return; put(b * q.n + e, w, {r: R(.97, 1.03), g: G[w] * lv * R(.75, 1), p: SIDE[w], room: 'mid'}); }));
@@ -378,21 +378,21 @@ const SFX = (() => {
     S.clear = () => { todo = []; S.stop = -1; for (const v of S.mine) free(v); S.mine.clear(); for (const n of [out, wet, ...R.n]) try { n.disconnect(); } catch (_) {} };
     return S;
   }
-  const MUSIC = {home: 1, dawn: 1, day: 1, dusk: 1, night: 1};      // each part of the day's level, set from the measurements
+  const MUSIC = {home: .78, dawn: .97, day: .82, dusk: .79, night: 1.08};      // each part of the day's level, set from the measurements
 
   // ================= the air =================
   // Two beds that never stop (a breeze, a stream) and now and then something alive. wind, water: how strong; who: [what, how often, how loud]
   const AIR = {
     home: {wind: .7, wf: 620, water: .5, who: [['bird', 1, .5]], gap: [4, 11]}, dawn: {wind: .5, wf: 520, water: .85, who: [['bird', 1, .8]], gap: [1.6, 5.5]}, day: {wind: 1, wf: 760, water: .35, who: [['hum', 3, .5], ['bird', 1.6, .5]], gap: [2.5, 7]},
     dusk: {wind: .55, wf: 480, water: .5, who: [['frog', 6, .75], ['bird', .7, .35], ['cricket', 1, .25]], gap: [1.2, 5]}, night: {wind: .35, wf: 400, water: .4, who: [['cricket', 7, .5], ['frog', .8, .3], ['owl', .8, .35], ['far', .9, .5]], gap: [2, 5]},
-  }, AIRS = {wind: .1, water: .06, life: .1};
+  }, AIRS = {wind: .062, water: .044, life: .1};
   function breeze(K, mood, t0, seed){
     const c = K.c, h = seeded(seed), R = (a, z) => a + h() * (z - a), A = {mood}, out = c.createGain(), beds = {}; let life = t0 + R(.5, 2.5), gust = t0; out.gain.value = 0; out.connect(K.air);
     for (const [k, what, type, f] of [['wind', 'air', 'bandpass', 600], ['water', 'brook', 'lowpass', 1500]]){ const s = c.createBufferSource(), S = sample(c, what, 0), F = c.createBiquadFilter(), g = c.createGain(); s.buffer = S.buf; s.loop = true; s.loopEnd = S.loop[1]; F.type = type; F.Q.value = .4; F.frequency.value = f; g.gain.value = 0; s.connect(F); F.connect(g); g.connect(out); s.start(t0, h() * 3);
       const v = {K, s, G: g, n: [s, F, g], home: K.V.air, t0, t1: Infinity, t2: Infinity, env: [[t0, 1]], loop: true, dead: false, what}; K.V.air.add(v); beds[k] = {v, g: g.gain, f: F.frequency}; }
     A.level = (v, t, tau) => out.gain.setTargetAtTime(v, t, tau); A.to = (m, t) => { A.mood = m; beds.water.g.setTargetAtTime(AIRS.water * AIR[m].water, t, 1.6); gust = Math.min(gust, t); life = Math.min(life, t + R(1, 3)); }; A.to(mood, t0);
     A.fill = (now, until) => { const q = AIR[A.mood];
-      while (gust < until){ const t = Math.max(now, gust), x = R(.35, 1); beds.wind.g.setTargetAtTime(AIRS.wind * q.wind * x, t, R(.7, 1.5)); beds.wind.f.setTargetAtTime(q.wf * (.6 + x * .7), t, 1.1); gust = t + R(1.6, 4.4); }
+      while (gust < until){ const t = Math.max(now, gust), x = Math.pow(h(), 1.6) * .95 + .05; beds.wind.g.setTargetAtTime(AIRS.wind * q.wind * x, t, R(.8, 1.8)); beds.wind.f.setTargetAtTime(q.wf * (.6 + x * .7), t, 1.1); gust = t + R(2, 6); }
       while (life < until){ const t = Math.max(now, life); let n = 0; for (const w of q.who) n += w[1]; n *= h(); const [what, , lv] = q.who.find(w => (n -= w[1]) < 0) || q.who[0], g = AIRS.life * lv * R(.55, 1), p = R(-.8, .8), long = what === 'cricket' || what === 'hum';
         if (what === 'far') voice(K, 'air', K.airRooms.far, t, 'grand', {m: step(A.mood, pick([0, -2])), g: g * 1.1, p: p * .5, lp: 1400});
         else if (long) voice(K, 'air', K.airRooms.mid, t, what, {g, p, r: R(.94, 1.05), a: R(.8, 1.6), hold: R(3, 7), z: R(1, 2)});
@@ -475,7 +475,7 @@ const SFX = (() => {
       const c = new OC(2, n + z, r), k = kit(c, o.raw), L = [], shots = []; let kth = 0; k.log = []; k.mood = own(MOOD, o.key) ? o.key : null; dice = seeded(s0 + 77);
       for (const word of String(what).split('+')){ const [p, at] = word.split('@'), t = lead + num(at, 0, 0, 600), sd = s0 + kth++;
         if (p.startsWith('music:') && own(MOOD, p.slice(6))){ k.mood = k.mood || p.slice(6); L.push(scene(k, p.slice(6), t, .05, sd)); } else if (p.startsWith('air:') && own(AIR, p.slice(4))){ const a = breeze(k, p.slice(4), t, sd + 1); a.level(1, t, .05); L.push(a); } else shots.push([p, t]); }
-      for (const [p, t] of shots){ const [name, x] = p.split('/'); if (own(FX, name)) effect(k, name, t, tidy(name, {v: o.v, pan: o.pan, n: x, plant: x})); else if (p.startsWith('one:')){ const [w, m] = p.slice(4).split('/'); if (own(BANK, w)) voice(k, 'fx', k.fx, t, w, {m: +m, k: +m, g: .5, hold: num(o.hold, 1.5, .1, 9), a: .05, z: .2}); } }
+      for (const [p, t] of shots){ const [name, x] = p.split('/'); if (own(FX, name)) effect(k, name, t, tidy(name, {v: o.v, pan: o.pan, n: x, plant: x})); else if (p.startsWith('one:')){ const [w, m] = p.slice(4).split('/'); if (own(BANK, w)) voice(k, 'fx', k.fx, t, w, {m: +m, k: +m, g: .5, hold: num(o.hold, 1.5, .1, 9), a: raw(w, BANK[w].takes ? +m % BANK[w].takes : [].concat(BANK[w].at)[0]).loop ? .05 : 0, z: .2}); } }
       const fill = t => { const d = dice; dice = seeded(s0 + Math.round(t * 10)); try { for (const s of L) s.fill(0, Math.min(stop, t + 3)); } finally { dice = d; } };
       fill(0); if (L.length && c.suspend) for (let t = 2; t < stop; t += 2) quiet(c.suspend(t).then(() => { try { fill(t); } catch (_) {} c.resume(); })); else fill(stop);
       return c.startRendering().then(b => { const A = b.getChannelData(0).slice(z), B = b.getChannelData(1).slice(z), a = new Float32Array(n); let pk = 0; for (let i = 0; i < n; i++){ a[i] = (A[i] + B[i]) / 2; pk = Math.max(pk, Math.abs(A[i]), Math.abs(B[i])); } a.L = A; a.R = B; a.peak = pk; a.notes = k.log.map(x => Object.assign(x, {t: x.t - lead})); return a; }, none);
