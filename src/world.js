@@ -636,12 +636,15 @@ function draw(dt){
   frameNo++; if (X.shadeOn && X.built && (frameNo % 2 || !tw.size)) { X.shadeOn = false; fitSun(); gl.shadowMap.needsUpdate = true; } if (X.cover) X.cover.visible = R.cover > .002; gl.info.reset(); gl.render(scene, cam); drawn++; dirty = false;
 }
 const calm = () => !tw.size && !from && !free.held && !sparks.length && now() > busyUntil;               // nothing but wind and water moves
-function start(){ if (!live() || raf || X.clock) return; last = 0; skip = 24; sum = judged = 0; raf = requestAnimationFrame(frame); }
+const REST = 60000, FADE = 3000;      // left alone this long, wind and water come to rest and nothing is drawn until something happens
+function start(){ if (!live() || raf || X.clock) return; busyUntil = Math.max(busyUntil, now()); last = 0; skip = 24; sum = judged = 0; raf = requestAnimationFrame(frame); }
 function stop(){ if (raf) cancelAnimationFrame(raf); raf = 0; }
-function frame(t){
-  raf = 0; if (!live()) return; const gap = last ? t - last : 16; if (last && gap < (calm() && X.built ? 29 : 14.5)) { raf = requestAnimationFrame(frame); return; } const dt = last ? Math.min(.05, gap / 1000) : .016; last = t; const cm = calm(); if (gen) buildSome(q ? 9 : 6); if (glide(dt) || from || view.k === 'home') { moved(); dirty = true; }
+// One loop only: while a picture is drawn raf is -1, so a wake() from inside it doesn't start a second one.
+function frame(t){ raf = -1; try { picture(t); } finally { if (raf === -1) raf = 0; } }
+function picture(t){
+  if (!live()) return; const gap = last ? t - last : 16; if (last && gap < (calm() && X.built ? 29 : 14.5)) { raf = requestAnimationFrame(frame); return; } const cm = calm(), rest = cm && X.built && !gen ? clamp((busyUntil + REST + FADE - now()) / FADE) : 1, dt = (last ? Math.min(.05, gap / 1000) : .016) * rest; last = t; if (gen) buildSome(q ? 9 : 6); if (glide(dt) || from || view.k === 'home' && rest > 0) { moved(); dirty = true; }
   if (!still || dirty || !cm) { try { draw(dt); X.fails = 0; } catch (e) { X.err = String(e && e.stack || e); console.warn('WORLD draw', X.err); X.fails = (X.fails || 0) + 1; if (X.fails > 20) { lost = true; return; } } }
-  if (still && X.built && !gen && !dirty && cm) return;       // nothing moves: wake() starts it again
+  if ((still || rest <= 0) && X.built && !gen && !dirty && calm()) return;       // nothing moves: wake() starts it again
   raf = requestAnimationFrame(frame);
   if (level === 'auto' && X.built && !still && !cm && gap < 200) { if (skip > 0) { skip--; return; } sum += gap; if (++judged >= 50) { if (sum / judged > 21.5 && q > 0) X.want = q - 1; sum = judged = 0; } } else if (cm) { skip = Math.max(skip, 4); if (X.want != null && !G0 && !plays.length) { if (level === 'auto') setQ(X.want); X.want = null; } }      // too slow while something moves: draw less, but only once all is still
 }
