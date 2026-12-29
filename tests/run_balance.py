@@ -3,13 +3,14 @@
 
   python3 tests/run_balance.py [--maps abcdef] [--seats 2,3,4] [--deals 100] [--level 1] [--x 0] [--seed 1]
       --towers 24,19,15    try other tower counts (for the seats asked for)      --file other_maps.js    try other maps
+      --less 0,1           whoever begins later has so many towers fewer (one number for each place in the turn order)
       --land               also draw each map with how often each space is planted (9: nearly always, -: never) and where games are opened
       --json out.json      keep the numbers
 One line per map and number of players: how games end, how long they are, how close, how lively, and who wins by turn order."""
 import argparse, json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
-ap = argparse.ArgumentParser(); ap.add_argument('--maps', default='abcdef'); ap.add_argument('--seats', default='2,3,4'); ap.add_argument('--deals', type=int, default=100, help='each is played once with every seat going first'); ap.add_argument('--level', type=int, default=1); ap.add_argument('--x', type=int, default=0); ap.add_argument('--seed', type=int, default=1); ap.add_argument('--towers'); ap.add_argument('--file'); ap.add_argument('--ai'); ap.add_argument('--land', action='store_true'); ap.add_argument('--json'); ap.add_argument('--jobs', type=int, default=2); o = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--maps', default='abcdef'); ap.add_argument('--seats', default='2,3,4'); ap.add_argument('--deals', type=int, default=100, help='each is played once with every seat going first'); ap.add_argument('--level', type=int, default=1); ap.add_argument('--x', type=int, default=0); ap.add_argument('--seed', type=int, default=1); ap.add_argument('--towers'); ap.add_argument('--less', help='towers fewer to begin with, by turn order, such as 0,1'); ap.add_argument('--file'); ap.add_argument('--ai'); ap.add_argument('--land', action='store_true'); ap.add_argument('--json'); ap.add_argument('--jobs', type=int, default=2); o = ap.parse_args()
 rd = lambda p: open(p, encoding='utf-8').read(); maps = rd(o.file or R + '/src/maps.js'); code = '\n'.join([maps, rd(R + '/src/engine.js'), rd(o.ai or R + '/src/ai.js')]); test = rd(R + '/tests/balance.js'); seats = [int(k) for k in o.seats.split(',')]; towers = dict(zip(seats, map(int, o.towers.split(',')))) if o.towers else {}
 def run(part):
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f: f.write('const PART=' + json.dumps(part) + ';\n' + code + '\n' + test)
@@ -21,9 +22,9 @@ def add(a, b):
     if isinstance(a, list): return [x + y for x, y in zip(a, b)]
     return a + b
 KEEP = ('turns', 'left', 'near'); pool = ThreadPoolExecutor(min(2, o.jobs)); size = max(2, min(25, -(-o.deals // 4))); every = {}; names = {l[1]: l.split("'")[3] for l in maps.split('\n') if l.startswith("['")}
-print(f"level {o.level}, options {o.x}, towers {towers or 'as in engine.js'}, {o.deals} deals each, played once with every seat going first" + (f" from {o.file}" if o.file else ''))
+print(f"level {o.level}, options {o.x}, towers {towers or 'as in engine.js'}{', fewer by turn order ' + o.less if o.less else ''}, {o.deals} deals each, played once with every seat going first" + (f" from {o.file}" if o.file else ''))
 print('map  n | last tower | turns each (middle nine in ten) | losers left, nearest | within 2 | lead changes | villages: first, change hands | joins: rivals, own | great | none of: village change, join | wins by turn order (+-)')
-av2 = {}; jobs = [(k, n, [pool.submit(run, dict(map=k, n=n, x=o.x, level=o.level, seed=f'{o.seed}.{i}', games=min(size, o.deals - i), towers=towers.get(n))) for i in range(0, o.deals, size)]) for n in seats for k in o.maps]
+av2 = {}; jobs = [(k, n, [pool.submit(run, dict(map=k, n=n, x=o.x, level=o.level, seed=f'{o.seed}.{i}', games=min(size, o.deals - i), towers=towers.get(n), less=[int(z) for z in o.less.split(',')] if o.less else None)) for i in range(0, o.deals, size)]) for n in seats for k in o.maps]
 for k, n, F in jobs:
     T = None
     for f in F:
