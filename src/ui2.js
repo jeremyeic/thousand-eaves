@@ -57,9 +57,9 @@ function askHTML(){
   const who = isTable() || shared() ? nm(w) + ': ' : '', low = t => who && t ? who + (/^(You|I)\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1)) : t, ex = prefs.explain ? nowText() : '';
   if (a.k === 'place') return sayBox(low('Pick up one of your tiles'), ex);
   if (a.k === 'more') return sayBox(low('The gate lets you build again'), ex, btn('code', 'No second tile', '', '', 'data-k="n"'));
-  if (a.k === 'end') return sayBox('', '', btn('code', 'End your turn', 'No tiles are left to draw', 'main', 'data-k="e"'));
+  if (oneDraw()) return isTable() ? sayBox(`${nm(w)} finishes the turn`) : '';
   if (a.k === 'next') return sayBox('', '', btn('code', `On to ${E.MAPS[nextMap()].name}`, `Map ${S.round + 2} of ${E.rounds(S.x)}`, 'main', 'data-k="w"') + btn('scores', 'So far'));
-  if (a.k === 'draw') { if (!S.show) return sayBox('', '', btn('code', 'Draw a tile', S.need > 1 ? `${S.need} to draw` : 'This ends your turn', 'main', 'data-k="d3"')); const k = ui.pre && legalNow().includes(ui.pre) ? ui.pre : null;
+  if (a.k === 'draw') { const k = ui.pre && legalNow().includes(ui.pre) ? ui.pre : null;
     return `${sayBox(low(S.need > 1 ? `Take a tile, ${S.need} to go` : 'Take a tile'), ex && !k ? ex : '')}${openRow(true)}${k ? `<div class="yn">${btn('code', k === 'd3' ? 'Take an unknown one' : `Take ${tileN(S.show[+k[1]])}`, '', 'main', `data-k="${k}"`)}</div>` : ''}`; }
   return '';
 }
@@ -68,9 +68,9 @@ function ideasHTML(){ const L = ui.ideas; if (L === 'wait') return card('Looking
 function panelHTML(){
   if (gate()) return `<div class="gate" style="--h:${HUE[V.cur]}">${PIC.emblem(V.cur)}<p>Pass the device to <b>${nm(V.cur)}</b></p><button class="btn main" data-act="mine">I’m ${nm(V.cur)}</button></div>`;
   const les = G.lesson ? lessonHTML() : '', h = held(); if (ui.ideas && ui.idea < 0) return les + ideasHTML();
-  if (h) return les + placeHTML(h); const inf = infoHTML(); if (inf) return les + inf; return les || (V.show && !(mineNow() && S.ask.k === 'draw') && !ui.cap ? askHTML() + openRow() : askHTML());
+  if (h) return les + placeHTML(h); const inf = infoHTML(); if (inf) return les + inf; return les || (V.show && !(mineNow() && S.ask.k === 'draw' && !oneDraw()) && !ui.cap ? askHTML() + openRow() : askHTML());
 }
-// A button that has only just come up under the finger doesn't count yet: the second tap of a double tap on "Build" would draw a tile
+// A button that has only just come up under the finger doesn't count yet: the second tap of a double tap on "Build" would turn down the second tile of a wind gate
 let panK = '', panT = 0, panW = ''; const early = () => performance.now() - panT < LOOK_MS;
 function drawPanel(){ put('panel', panelHTML()); const m = $('#panel .btn.main'), k = m ? JSON.stringify(m.dataset) : ''; if (k !== panK) { panK = k; panT = performance.now(); } tight(); const w = [...$('#panel').children].map(e => e.classList[0]) + '|' + (G && G.lesson ? G.lesson + G.step : ''); if (w !== panW) { panW = w; $('#panel').scrollTop = 0; } }
 // Words never lie over the map, and beside it a card never pushes its own buttons out of view. What would is set smaller, then smaller still, and at last a card's sentences run on from one another; a lesson makes way for the card of the tile just laid down, unless it has something to say about it; and of three long ideas the last one goes
@@ -89,7 +89,7 @@ function deckHTML(L){ if (isTable()) return ''; const id = mineNow() && (S.ask.k
 let handL = [];
 function render(){
   const b = document.body; b.className = (ui.home ? 'in-home' : 'in-game') + (isTable() ? ' table' : '') + (G && !G.known ? ' waiting' : '') + (NEAR.on ? ' app' : '') + (v3() ? ' v3' : ' plain') + (wide() ? ' side' : ' up') + (corner() ? ' corner' : '') + (G && G.lesson ? ' lesson' : '') + (G && V && !ui.home && gate() ? ' gated' : ''); if (ui.home) { put('home', homeHTML()); renderLayer(); return; }
-  if (!V) return; const L = handList(); handL = L || []; b.classList.toggle('nohand', !L); putTop(); drawPanel(); put('hand', deckHTML(L)); fitBoard(); tight(true); syncBoard(); const B = BD(); try { B.hand(L); } catch (e) { console.warn('hand', e); } drawPlace(); drawTags(); renderLayer(); if (G.lesson) pointOut();
+  if (!V) return; drawSoon(); const L = handList(); handL = L || []; b.classList.toggle('nohand', !L); putTop(); drawPanel(); put('hand', deckHTML(L)); fitBoard(); tight(true); syncBoard(); const B = BD(); try { B.hand(L); } catch (e) { console.warn('hand', e); } drawPlace(); drawTags(); renderLayer(); if (G.lesson) pointOut();
 }
 // the held tile over the map, and every space that matters to what is being looked at
 function drawPlace(){ const B = BD(), h = held(), m = []; let g = null; if (playing) { B.marks([]); B.ghost(null); return; }

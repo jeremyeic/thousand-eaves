@@ -68,7 +68,7 @@ print(`${games} random games, ${moves} moves, ${abouts} times about, ${whys} tim
   chk('works without anything', GUIDE.html().length > 5000); const was = E.TOWERS[2]; E.TOWERS[2] = 31; chk('the towers come from the engine', GUIDE.html({n: 2}).includes('>31<') && !GUIDE.html({n: 2}).includes(`>${was}<`)); E.TOWERS[2] = was; print(`${ids.length} sections, ${Object.keys(GUIDE.EX).length} worked examples, ${(GUIDE.html().match(/<svg/g) || []).length} pictures`); }
 
 // The buttons and settings the guide talks about are really called that on the page
-for (const b of ['Build', 'Turn', 'Back', 'Ideas', 'Undo', 'Join a game', 'Be the table', 'Draw by itself after building', 'Turn alerts', 'Online', 'By sound', 'Nearby']) { chk('the guide mentions ' + b, GUIDE.html().includes(b)); chk('the page has it too', PAGE.includes(b), b); }
+for (const b of ['Build', 'Turn', 'Back', 'Ideas', 'Undo', 'Join a game', 'Be the table', 'Turn alerts', 'Online', 'By sound', 'Nearby']) { chk('the guide mentions ' + b, GUIDE.html().includes(b)); chk('the page has it too', PAGE.includes(b), b); }
 
 // ---------- the lessons ----------
 { let walks = 0, tries = 0; const good = (s, S) => E.legal(S).filter(c => LESSONS.ok(s, S, c));

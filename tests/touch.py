@@ -35,7 +35,7 @@ def t_taps(P):
     P.tap(*P.hand(1)); check('another tile can be taken instead', P.held()['k'] == 1, P.held()); P.p.locator('#panel [data-act=unpick]').tap(); P.p.wait_for_timeout(150); check('and put back', P.held() is None)
     v = P.ev('X.E.MAPS[X.S.map].vill[2].cells[0]'); P.tap(*P.at(v)); check('a touch on a village tells about it', P.ev("X.ui.info&&X.ui.info.k==='village'&&X.ui.info.v===2"), P.ev('X.ui.info')); P.tap(*P.at(v)); check('a second touch closes that', P.ev('!X.ui.info')); check('still nothing played', P.moves() == n)
 def t_double(P):
-    P.start(); n = P.moves(); P.tap(*P.hand(0)); P.tap(*P.at(P.good()[3]['a'])); P.p.wait_for_timeout(350); q = P.p.locator('#panel [data-act=build]').bounding_box(); x, y = q['x'] + q['width'] / 2, q['y'] + q['height'] / 2
+    P.start(); P.ev('X.drawMs=60000'); n = P.moves(); P.tap(*P.hand(0)); P.tap(*P.at(P.good()[3]['a'])); P.p.wait_for_timeout(350); q = P.p.locator('#panel [data-act=build]').bounding_box(); x, y = q['x'] + q['width'] / 2, q['y'] + q['height'] / 2
     for _ in range(2): P.p.touchscreen.tap(x, y); P.p.wait_for_timeout(70)
     P.wait('!X.playing'); P.p.wait_for_timeout(500); check('a double tap on Build builds once and draws nothing', P.moves() == n + 1 and P.ev("X.S.ask.k==='draw'"), P.ev('X.G.moves')); check('then it can still be undone', P.ev("X.whyNotBack()") == '', P.ev('X.whyNotBack()'))
     P.p.locator('#top [data-act=undo]').tap(); P.p.wait_for_timeout(500); check('undo puts the tile back in the hand', P.ev("X.S.ask.k==='place'&&X.S.hand[X.S.cur].length===3"), P.ev('X.S.ask'))

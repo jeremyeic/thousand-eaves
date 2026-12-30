@@ -9,7 +9,7 @@ An original game in a familiar family: its world, maps, names, words, models, so
 are its own.
 
 ## A turn
-Place one of your three tiles, then draw a new one. Each tile covers two spaces, and one half must touch something planted.
+Place one of your three tiles, and a new one is drawn for you. Each tile covers two spaces, and one half must touch something planted.
 - **A garden** is two or more spaces of the same plant. Start one, and it is yours: put a tower on it.
 - **A great garden** has five spaces or more. It gets a second tower, and nobody can take it over.
 - **Joining gardens:** the largest one takes the others in, and their towers go back to their owners. Two great gardens can never join.
@@ -28,7 +28,7 @@ nothing fits, the player with the fewest towers left wins.
   device as the table that never shows a hand. Games can move from one device to several and between online and nearby.
   Turn alerts, rematch, and it works without internet.
 - **Look first:** a touch only shows what a place would do: every tower placed or sent home, for everybody. Only the *Build* button does it.
-  Undo takes your tile back until you draw a new one.
+  Undo takes your tile back until the new one is drawn, about two seconds later.
 - Six short lessons in the valley, a guide with every rule and worked examples, ideas when you are stuck, and *Explain everything*.
   None of them ever plays for you.
 

@@ -1,4 +1,4 @@
-// ===== LESSONS: six short lessons in the valley. The words point, the player makes every move. Needs maps.js, engine.js and deep.js. =====
+// ===== LESSONS: six short lessons in the valley. The words point, the player does all the building. Needs maps.js, engine.js and deep.js. =====
 // LESSONS = [{id, title, line, n, x, map, names, start() -> S, steps: [{say, want, mark, reply, no, by}], broken}]; the learner is always seat A.
 // How the page runs them (LESSONS.ok, .answer, .reply, .move) is in notes/words.md.
 // Nothing is pinned to spaces of a map, but for the late valley of the lesson "last": every scene is grown on the map tile by tile with the engine's own
@@ -29,7 +29,7 @@ function deal(S, A, B, next, show){ S.pool = S.pool.slice(); const take = k => {
 // ---------- turning a plan into steps ----------
 // A plan's step: test(S, T, code) says whether a move is wanted; rank picks the nicest of them for the marks and for walking through; mark(S, codes, best) or a list of spaces.
 // The walk goes on with the nicest move each time. A step of the other player that must not depend on what the learner did picks its own place when it comes to it.
-const DRAW = {want: 'd3', mark: []}, say = (a, ...x) => typeof a === 'function' ? a(...x) : a || '';
+const DRAW = {by: 'A', say: 'You get a new tile.', want: 'd3'}, say = (a, ...x) => typeof a === 'function' ? a(...x) : a || '';
 const wanted = (S, t) => E.legal(S).filter(c => (!t.kinds || c[0] !== 'p' || t.kinds.includes(kindOf(c))) && t.test(S, E.apply(S, c), c)), best = (S, t, L) => t.rank ? L.map(c => [t.rank(S, E.apply(S, c), c), c]).sort((a, b) => a[0] - b[0])[0][1] : L[0];
 // The words and the marks of a step for the valley as it is now. Of the marked open spaces only those stay that lead to what is wanted, the nicest first
 function aim(step, S, L, c){ const t = step.plan; step.say = say(t.say, S); if (t.want === null) { step.mark = say(t.mark, S) || []; return step; } if (t.by || typeof t.want === 'string') { step.mark = []; return step; }
@@ -59,17 +59,17 @@ lesson({id: 'first', title: 'Your first gardens', line: 'Place a tile, turn it, 
     {say: 'Pick up your tile with maple on both halves. Lay it beside the maple patch, then press Build.', kinds: [MM], test: (S, T) => { const q = at(T, m); return q.w === 'A'; }, rank: (S, T, c) => mid(E.dec(c).a) + mid(E.dec(c).b) + put(S, T) * 50, mark: S => round(S, [m]),
       reply: (S, c, T) => `${at(T, m).size} maple spaces side by side: that is a garden, and it is yours. Your tower stands on it.${plus(S, T)} You have ${E.left(T, 'A')} left.`,
       no: (S, c, T) => kindOf(c) === MM ? 'That would make a garden too, but it leaves the patch alone. Lay it right beside the maple patch.' : 'You could do that in a game. Here, take the tile with maple on both halves.'},
-    {...DRAW, say: `A turn ends with a draw, so that you hold ${E.HAND} tiles again. Draw one.`},
+    DRAW, {want: null, say: `A new tile comes by itself, so that you hold ${E.HAND} again. That ends your turn.`},
     {by: 'B', say: 'Wren’s turn.', kinds: [GG], test: (S, T, c) => at(T, g).w === 'B' && calm(c) && put(S, T, 'B') === 1, rank: (S, T, c) => -gap([E.dec(c).a, E.dec(c).b], U)}, wren,
     {say: 'Now your grain and iris tile. Turn it until the iris half touches the iris patch.', kinds: [GI], test: (S, T) => at(T, i).w === 'A', rank: (S, T, c) => { const t = E.dec(c); return -gap([t.a], [g]) + mid(t.b) / 9 + put(S, T) * 50; }, mark: S => round(S, [i]),
       reply: (S, c, T) => `A second garden is yours. ${T.fx.some(f => f.k === 'grow' && f.w === 'B') ? 'The grain half made Wren’s garden bigger: grain joins grain, whoever owns it.' : 'The grain half stands alone: one space is only a patch, and nobody owns it.'}${plus(S, T)}`,
       no: (S, c, T) => kindOf(c) !== GI ? 'This step is for the tile with one grain and one iris half.' : S.b.c[E.dec(c).a] || !NEAR[E.dec(c).b].includes(i) && NEAR[E.dec(c).a].includes(i) ? 'The grain half touches the iris patch. Different plants don’t join, so turn the tile round.' : 'The iris half must touch the iris patch with a side. Then the two make a garden.'},
-    {...DRAW, say: 'Draw a tile.'},
+    DRAW,
     {by: 'B', say: 'Wren’s turn.', kinds: [MG], test: (S, T, c) => { const t = E.dec(c); return calm(c) && at(T, t.a).size === 1 && at(T, t.b).size === 1 && spots(T).length > 0 && T.b.v.join() === S.b.v.join(); }, rank: (S, T, c) => mid(E.dec(c).a) - spots(T).length}, wren,
     {say: 'Wren left two patches side by side, maple and grain. Lay your maple and grain tile along them the same way round.', kinds: [MG], test: twin, mark: (S, l, c) => [E.dec(c).a, E.dec(c).b], rank: (S, T, c) => calm(c) ? mid(E.dec(c).a) : 99,
       reply: (S, c, T) => `Two gardens with one tile, and a tower on each.${plus(S, T)} You have ${E.left(T, 'A')} left.`,
       no: (S, c, T) => kindOf(c) !== MG ? 'This step is for your maple and grain tile.' : put(S, T) > 0 ? 'That starts one garden. Lay it so that maple touches maple and grain touches grain, and you get two.' : 'No new garden there. Maple has to touch the lone maple, and grain the lone grain.'},
-    {want: null, say: 'That is all a turn is: place one tile, see what it does, draw one. A tile may lie anywhere as long as one half touches something planted.'}]; }});
+    {want: null, say: 'That is all a turn is: place one tile, see what it does, get a new one. A tile may lie anywhere as long as one half touches something planted.'}]; }});
 
 // ---------- 2: growing, great gardens ----------
 lesson({id: 'great', title: 'Great gardens', line: 'Five spaces, two towers, and safe for good',
@@ -80,13 +80,13 @@ lesson({id: 'great', title: 'Great gardens', line: 'Five spaces, two towers, and
     return [
     {want: null, say: S => `The wall round a garden shows whose it is: green for you, purple for Wren. Your maple garden has ${at(S, m).size} spaces, and one tower.`, mark: S => at(S, m).cells},
     {say: S => `At ${GREAT} spaces a garden is great and gets a second tower. Lay your maple tile against your maple garden.`, kinds: [MM], test: (S, T) => at(T, m).w === 'A' && at(T, m).size >= GREAT, mark: S => round(S, at(S, m).cells), rank: (S, T, c) => mid(E.dec(c).a),
-      reply: (S, c, T) => `${at(T, m).size} spaces: a great garden. The second tower stands on the first, and there is never a third. Nobody can take it from you now.${plus(S, T)}`,
+      reply: (S, c, T) => `${at(T, m).size} spaces: a great garden. The second tower stands on the first. Nobody can take it from you now.${plus(S, T)}`,
       no: (S, c) => kindOf(c) === MM ? 'That starts another garden. Good for a tower, but here let your first one grow: touch it with the tile.' : 'That would do something else. Take the tile with maple on both halves.'},
-    {...DRAW, say: 'Draw a tile.'}, aside(keep, (S, T) => at(T, g).size === 4), wren,
+    DRAW, aside(keep, (S, T) => at(T, g).size === 4), wren,
     {say: S => `Wren’s grain garden has ${at(S, g).size} spaces. A garden keeps its owner, whoever makes it bigger. Make your iris garden grow, and keep the grain half away from Wren’s.`, kinds: [GI], test: (S, T) => at(T, i).w === 'A' && at(T, i).size > at(S, i).size && grain(S, T), mark: S => round(S, at(S, i).cells), rank: (S, T, c) => { const t = E.dec(c); return mid(t.b) - gap([t.a], at(S, g).cells) * 2; },
       reply: (S, c, T) => `Your iris garden has ${at(T, i).size} spaces.${put(S, T) ? '' : ' No tower this time.'} One more space makes it great.${plus(S, T)}`,
       no: (S, c, T) => kindOf(c) !== GI ? 'That would do something else. Take the grain and iris tile.' : !grain(S, T) ? `The grain half would make Wren’s garden great, and Wren would place a tower. Turn it away from there.` : 'The iris half must touch your iris garden with a side.'},
-    {...DRAW, say: 'Draw a tile.'}, aside(keep), wren,
+    DRAW, aside(keep), wren,
     {say: 'Make your iris garden great.', test: big, mark: S => round(S, at(S, i).cells), rank: (S, T, c) => mid(E.dec(c).a), reply: (S, c, T) => `Great, with ${at(T, i).size} spaces and two towers.${plus(S, T)} You have ${E.left(T, 'A')} left.`, no: S => `It has ${at(S, i).size} spaces and needs ${GREAT}. Any tile with iris will do, if the iris half touches the garden.`},
     {want: null, say: 'A great garden never gets a third tower, however big it grows. So once one is great, begin the next.'}]; }});
 
@@ -105,7 +105,7 @@ lesson({id: 'village', title: 'Villages', line: 'Win one, keep it, win one over'
     {say: 'Start a garden that touches this village. A tile with the same plant on both halves is a garden all by itself.', test: (S, T) => owner(T, u) === 'A' && (own(T) || {}).size === 3 && T.hand.A.includes(q), mark: S => V[u].near.filter(k => open(S, k)), rank: (S, T, c) => mid(E.dec(c).a),
       reply: (S, c, T) => `${put(S, T) === 2 ? 'Two towers' : n_(put(S, T), 'tower')} with one tile: one for the garden, one for the village.`,
       no: (S, c, T) => owner(T, u) === 'A' ? `That works, but keep your two ${PL[P]} halves: you need them in a moment. Take another tile.` : 'That doesn’t reach the village. A garden has to share a side with it.'},
-    {...DRAW, say: 'Draw a tile.'},
+    DRAW,
     {by: 'B', say: 'Wren’s turn.', test: (S, T) => E.tally(T, u).A === 1 && E.tally(T, u).B === 1 && owner(T, u) === 'A' && owner(T, v) === 'B' && (own(T) || {}).size === 3 && E.tally(T, v).B === 1 && T.b.left[0] === S.b.left[0], rank: (S, T, c) => -gap([E.dec(c).a, E.dec(c).b], V[v].cells)}, wren,
     {want: null, say: 'Now Wren has a tower beside it too. One against one is a tie, and on a tie nothing changes. The village stays yours.', mark: V[u].cells},
     {say: S => `This village is Wren’s, and it is one against one here as well. A great garden counts 2, so make your ${PL[P]} garden great.`, test: (S, T) => owner(T, v) === 'A', mark: S => [...V[v].cells, ...round(S, own(S).cells)], rank: (S, T, c) => mid(E.dec(c).a),
@@ -127,12 +127,12 @@ lesson({id: 'join', title: 'Joining gardens', line: 'Swallow a smaller one, and 
     {say: 'Put maple between them, and the two become one garden.', kinds: [MI], test: (S, T) => joined(T, M), mark: S => bridges(S, M), rank: (S, T, c) => -gap([E.dec(c).b], [a2, b2]),
       reply: (S, c, T) => `Whoever brought the most spaces owns it all: ${at(S, a1).size} against ${at(S, b1).size}, so it is yours. It is great, with two towers, and Wren takes 1 back.${plus(S, T)}`,
       no: () => 'That leaves a gap. The maple half has to touch both maple gardens with a side.'},
-    {...DRAW, say: 'Draw a tile.'}, aside(all, still), wren,
+    DRAW, aside(all, still), wren,
     {want: null, say: S => `The two grain gardens have ${at(S, a2).size} spaces each. Joined, nobody would have brought more, so that is not allowed. First make yours bigger.`, mark: S => bridges(S, G)},
     {say: 'Let your grain garden grow by one, and leave the gap open.', kinds: [GI, MG], test: (S, T) => still(T) && at(T, a2).size > at(T, b2).size && plays(T, G, GI).length > 0, mark: S => { const x = bridges(S, G); return round(S, at(S, a2).cells).filter(k => !x.includes(k)); }, rank: (S, T, c) => -plays(T, G, GI).length,
       reply: (S, c, T) => `${at(T, a2).size} against ${at(T, b2).size}. Now you may join them, if Wren doesn’t spoil it.`,
       no: (S, c, T) => at(T, b2).size > at(S, b2).size ? 'That makes Wren’s garden bigger, not yours.' : at(T, a2).size > at(S, a2).size ? 'That would block the gap between the gardens. Leave it open: you need it next turn.' : 'Your grain garden doesn’t grow there. A grain half has to touch it.'},
-    {...DRAW, say: 'Draw a tile.'}, aside(all, (S, T) => still(T) && at(T, b2).size === at(S, b2).size && plays(T, G, GI).length > 0), wren,
+    DRAW, aside(all, (S, T) => still(T) && at(T, b2).size === at(S, b2).size && plays(T, G, GI).length > 0), wren,
     {say: 'Now join the two grain gardens.', test: (S, T) => joined(T, G), mark: S => bridges(S, G), rank: (S, T, c) => mid(E.dec(c).a), reply: (S, c, T) => `All ${at(T, a2).size} spaces are yours.${plus(S, T)} You have ${E.left(T, 'A')} towers left, and Wren has ${E.left(T, 'B')}.`, no: () => 'The two gardens don’t meet there. A grain half has to touch both.'},
     {want: null, say: 'A great garden always swallows the others, whatever their size, so it is safe. Two great gardens can never be joined, not even two of your own.', mark: S => [...at(S, a1).cells, ...at(S, a2).cells]}]; }});
 // Spaces that touch gardens of both players, and the ways to join there with this tile

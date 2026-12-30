@@ -45,7 +45,8 @@ Towers each: `E.TOWERS` by number of players. Who begins is drawn by lot. Every 
    each garden once however many sides touch. The tower on the village itself doesn't count.
    - If one player has more than every other player, the village is theirs: they put a tower on it, and the one before takes theirs back.
    - On a tie for the most nothing changes: an empty village stays empty, and an owner keeps it. An owner who no longer touches it keeps it too, until somebody leads.
-7. **Drawing.** Draw one tile. When none are left you play on with the ones you hold.
+7. **Drawing.** Draw one tile. When none are left you play on with the ones you hold. On the page there is no button for it: with only one thing to do (`d3` with no open tiles, or `e`) it happens by itself after
+   `DRAW_MS` (2 seconds), the time in which Undo works; at once when the player goes home or leaves the page. With open tiles the player chooses.
 
 **In what order.** Towers go back and come out one at a time: first those taken off joined gardens, then towers on gardens, then the villages one by one.
 Wherever several players place in the same step, the one whose turn it is goes first, then the others in turn order.

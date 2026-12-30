@@ -4,7 +4,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&am
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, NOP = () => {};
 const LS = {get(k, d){ try { const v = localStorage.getItem('eaves.' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } }, set(k, v){ try { localStorage.setItem('eaves.' + k, JSON.stringify(v)); } catch (_) {} if (k === 'games') tellApp(); }};
 let tellT = 0; const tellApp = () => { clearTimeout(tellT); tellT = setTimeout(() => appList(games), 250); };
-const prefs = Object.assign({simple: false, hide: true, explain: true, nums: true, autodraw: false, alerts: null, via: 'here', seen: {}, fx: true, music: true, haptic: true, gfx: 'auto', fast: false, lvl: 1, n: 2, map: 'a', x: 0, seats: {}, nseats: {}}, LS.get('prefs', {}) || {});
+const prefs = Object.assign({simple: false, hide: true, explain: true, nums: true, alerts: null, via: 'here', seen: {}, fx: true, music: true, haptic: true, gfx: 'auto', fast: false, lvl: 1, n: 2, map: 'a', x: 0, seats: {}, nseats: {}}, LS.get('prefs', {}) || {});
 const savePrefs = () => LS.set('prefs', prefs);
 const WD = typeof WORLD !== 'undefined' ? WORLD : null, SX = typeof SFX !== 'undefined' ? SFX : {init: NOP, unlock: NOP, play: NOP, music: NOP, on: NOP, musicOn: NOP, hold: NOP};
 // Pocket Table's own Settings (games-ios/docs/LAYOUT.md, part 5): window.__appAudio = {fx, music} counts on top of the switches here. A website has none
@@ -76,6 +76,16 @@ function jump(){ tok++; Q.length = 0; playing = false; ui.cap = ''; S = V = stac
 let modK = ''; function syncBoard(quiet, force){ if (!V || playing && !force) return; const m = model(V), k = JSON.stringify([m.map, m.gates, m.c, V.b.p, V.b.pr, m.v, m.on, m.day, m.over]); if (k === modK) return; modK = k; try { BD().sync(m, {quiet: !!quiet}); } catch (e) { console.warn('board', e); } }
 
 function clearPick(){ ui.k = ui.s = ui.pre = ui.info = ui.ideas = null; ui.idea = -1; ui.flip = false; ui.hover = null; ui.at = 0; }
+// ---------- the end of a turn ----------
+// With nothing to choose the new tile is drawn by itself, and a turn without a tile left to draw ends by itself. Until then the building can be taken back, so this is how long Undo is there.
+// The table only steps in when the device that built has gone away. render() starts the clock, so it runs however this moment is reached
+let DRAW_MS = 2000, drawT = 0, drawS = null; const oneDraw = () => !!S && !!S.ask && (S.ask.k === 'draw' || S.ask.k === 'end') && E.legal(S).length === 1, drawing = () => !!drawT && drawS === S;
+function drawSoon(){ const on = !ui.home && live() && !G.lesson && !gate() && oneDraw(); if (on && drawS === S) return; clearTimeout(drawT); drawT = 0; drawS = null; if (!on) return; drawS = S; drawT = setTimeout(drawNow, isTable() ? DRAW_MS * 4 : canUndo() ? DRAW_MS : 350); }
+function drawNow(){ const s = drawS; clearTimeout(drawT); drawT = 0; if (!s || s !== S || ui.home || !live()) { drawS = null; return; } if (quiet()) { drawT = setTimeout(drawNow, 900); return; } act(E.legal(S)[0]); }
+// Whoever builds and puts the device away at once has finished the turn: the others don't wait for the clock
+function endTurn(){ for (let i = 0; i < 4 && S && G && !G.lesson && !ui.home && !isTable() && canAct() && oneDraw(); i++) { if (playing || V !== S) jump(); if (!drawing() || quiet()) return; const s = S; drawNow(); if (S === s) return; } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) endTurn(); }); addEventListener('pagehide', endTurn);
+
 let botT = 0, botOff = null, turnSeen = '';
 function after(){                                               // things that wait until the valley is still
   if (!S || ui.home || playing || V !== S) return; try { SX.music(moodOf(S)); } catch (_) {} if (G.lesson) return lessonAfter();
@@ -83,7 +93,6 @@ function after(){                                               // things that w
   if (!bot(S.cur)) {
     if (!shared() || ui.open === S.cur) ui.lastMe = S.cur; const k = S.cur + ':' + S.round + ':' + S.deck.length + S.ask.k;
     if (canAct() && S.ask.k === 'place' && k !== turnSeen) { turnSeen = k; if (S.v) { snd('your'); hap('light'); } }
-    if (prefs.autodraw && canAct() && !isTable() && !gate() && S.by === S.cur && (S.ask.k === 'end' || S.ask.k === 'draw' && !S.show)) { const g = G, s = S; clearTimeout(botT); botT = setTimeout(() => { if (G === g && S === s && live()) act(S.ask.k === 'end' ? 'e' : 'd3'); }, 1100); }
     return; }
   clearTimeout(botT); if (botOff) { botOff(); botOff = null; } if (quiet()) { botT = setTimeout(after, 900); return; }
   // the host's device plays the computer players; if it stays silent another one does (the same move: they count steps, not time)
