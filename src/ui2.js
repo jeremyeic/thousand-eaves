@@ -74,8 +74,8 @@ function panelHTML(){
 let panK = '', panT = 0; const early = () => performance.now() - panT < LOOK_MS;
 function drawPanel(){ put('panel', panelHTML()); const m = $('#panel .btn.main'), k = m ? JSON.stringify(m.dataset) : ''; if (k !== panK) { panK = k; panT = performance.now(); } tight(); }
 // Words never lie over the map, and beside it a card never pushes its own buttons out of view. What would is set smaller, then smaller still, and at last a card's sentences run on from one another; a lesson makes way for the card of the tile just laid down, unless it has something to say about it; and of three long ideas the last one goes
-let mapEnd = 0; function tight(last){ const p = $('#panel'), side = wide(), B = [...p.children].filter(e => e.matches(side ? '.pre' : '.pre, .less, .ideas')), over = () => side ? p.scrollHeight > p.clientHeight + 1 : mapEnd && $('#hand').getBoundingClientRect().top - 1 - p.offsetHeight < mapEnd; if (!B.length || side && innerHeight <= 450) return;
-  for (const e of B) e.classList.remove('lng', 'brief', 'fold', 'flow'); for (const k of !side && B.length > 1 ? ['lng', 'brief', 'fold', 'flow'] : ['lng', 'brief', 'flow']) if (over()) for (const e of B) e.classList.add(k);
+let mapEnd = 0; function tight(last){ const p = $('#panel'), side = wide(), B = [...p.children].filter(e => e.matches('.pre, .less, .ideas')), over = () => side ? p.scrollHeight > p.clientHeight + 1 : mapEnd && $('#hand').getBoundingClientRect().top - 1 - p.offsetHeight < mapEnd; for (const e of p.children) e.classList.remove('lng', 'brief', 'fold', 'flow'); if (!B.length || side && !p.querySelector('.pre')) return;
+  for (const k of side && innerHeight <= 450 ? ['fold'] : B.length > 1 ? ['lng', 'brief', 'fold', 'flow'] : ['lng', 'brief', 'flow']) if (over()) for (const e of B) e.classList.add(k);
   if (last && Array.isArray(ui.ideas) && ui.idea < 0 && ui.ideas.length > 2 && over()) { ui.ideas = ui.ideas.slice(0, 2); put('panel', panelHTML()); tight(); } }
 
 // ---------- the hand ----------

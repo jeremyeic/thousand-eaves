@@ -25,5 +25,9 @@ with sync_playwright() as p:
         else: pg.goto(URL, wait_until='commit'); pg.wait_for_timeout(ms); pg.set_viewport_size({'width': 874, 'height': 292}); pg.wait_for_function('()=>window.__EA', timeout=30000); pg.wait_for_timeout(300); pg.evaluate(START)
         pg.wait_for_function(READY, timeout=30000); pg.wait_for_timeout(900); o = pg.evaluate(LOOK); ok = abs(o['pic'][0] - o['pic'][1]) < .02 and o['hand'] and o['map']; n += 1; bad += not ok
         print('ok  ' if ok else 'FAIL', f"{way}, after {ms} ms: picture {o['pic'][0]:.2f} by {o['pic'][1]:.2f} of the page, hand in its strip {o['hand']}, map in its place {o['map']}", flush=True); ctx.close()
-    b.close()
+    # A long card is open while the phone is turned: the small upright words don't stay sideways, and come back upright
+    ctx = b.new_context(viewport={'width': 375, 'height': 667}, device_scale_factor=2); pg = ctx.new_page(); pg.add_init_script("""if(!localStorage.getItem('eaves.prefs'))localStorage.setItem('eaves.prefs','{"simple":true}')"""); pg.goto(URL); pg.wait_for_function('()=>window.__EA', timeout=30000); pg.wait_for_timeout(300); pg.evaluate(START); pg.wait_for_function(READY, timeout=30000); pg.wait_for_function('()=>__EA.legal().length', timeout=30000)      # the computer may go first
+    pg.evaluate("""()=>{const X=__EA,t=X.E.dec(X.legal().find(c=>c[0]==='p'));X.DO.tile({k:X.S.hand[X.S.cur].indexOf(t.kind)});X.ui.dir=t.dir;X.ui.s=t.a;X.ui.note='One more sentence, long enough to need two whole lines here</small><small>And another one, just as long, so that nothing fits any more</small><small>And a last one, to be sure';X.redraw()}"""); got = []
+    for w, h in ((375, 667), (667, 375), (375, 667)): pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(700); got.append('flow' in pg.evaluate("()=>document.querySelector('.pre').className"))
+    ok = got == [True, False, True]; n += 1; bad += not ok; print('ok  ' if ok else 'FAIL', f'turned with a long card open: small words upright, sideways, upright again: {got}', flush=True); ctx.close(); b.close()
 print('ALL GOOD' if not bad else f'{bad} OF {n} WRONG'); sys.exit(1 if bad else 0)

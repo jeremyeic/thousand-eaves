@@ -12,7 +12,12 @@ def check(n, ok, d=''): print(('ok   ' if ok else 'FAIL ') + n + ('' if ok else 
 STEP = "(()=>{const G=X.G;if(!G||!G.lesson)return null;const L=X.lessons.find(l=>l.id===G.lesson),t=L.steps[G.step];return {i:G.step,n:L.steps.length,want:!!t&&t.want!=null,by:t&&t.by,say:t&&t.say,done:!t,playing:X.playing,k:X.S.ask&&X.S.ask.k}})()"
 COVER = "(()=>{const c=[...document.querySelectorAll('#panel>*')].find(e=>e.offsetHeight);if(!c||document.body.classList.contains('side'))return [0,0];const r=c.getBoundingClientRect(),b=Math.max(...[0,11,156,167].map(i=>{const q=X.board.at(i);return q.y+q.r})),h=document.querySelector('#hand').getBoundingClientRect();return [Math.round(b-r.top),Math.round(r.bottom-h.top)]})()"
 WORST = [0, '', 0]
+# Beside the map: is the card's button in view and off its words, and how small was the card set?
+SIDE = "(()=>{const c=document.querySelector('#panel .pre');if(!c||!document.body.classList.contains('side'))return null;const q=c.querySelector('.main').getBoundingClientRect(),p=document.querySelector('#panel').getBoundingClientRect();const w=c.querySelector('.pt').getBoundingClientRect(),b=c.querySelector('.pb').getBoundingClientRect();return [Math.max(Math.round(q.bottom-p.bottom),b.top<w.bottom-3&&b.left<w.right-3?Math.round(w.bottom-b.top):0),(c.className.match(/lng|brief|flow/g)||['as it is']).pop(),document.querySelector('#panel').children.length]})()"
+OUT = [0, '', {}]
 def cover(ev, what):
+    s = ev(SIDE)
+    if s: k = f'{s[1]}, {s[2]} boxes'; OUT[2][k] = OUT[2].get(k, 0) + 1; OUT[:2] = [s[0], what] if s[0] > OUT[0] else OUT[:2]
     c = ev(COVER)[0]; WORST[2] += 1
     if c > WORST[0]: WORST[:2] = [c, what]
 def lesson(p, ev, id, shot):
@@ -51,7 +56,8 @@ def lesson(p, ev, id, shot):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel='chrome', args=['--use-angle=metal']); c = b.new_context(viewport={'width': W, 'height': H}, has_touch=True, service_workers='block', reduced_motion='reduce'); c.add_init_script("if(!localStorage.getItem('eaves.prefs'))localStorage.setItem('eaves.prefs','{\"music\":false,\"fx\":false,\"fast\":true,\"simple\":%s}')" % ('true' if PLAIN else 'false'))
-        import layout as LA; LA.edges(c, {(402, 874): 'iphone', (874, 402): 'iphone-wide', (874, 292): 'iphone-tabs'}.get((W, H), ''))
+        import layout as LA; LA.edges(c, {(402, 874): 'iphone', (874, 402): 'iphone-wide', (874, 292): 'iphone-tabs', (951, 669): 'duo-open'}.get((W, H), ''))
+        if (W, H) == (951, 669): c.add_init_script(LA.SC.corner_script('duo-open'))
         p = c.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.goto(URL); p.wait_for_timeout(600); ev = lambda x: p.evaluate('()=>{const X=window.__EA;return ' + x + '}')
         def shot(n):
             if SHOTS: os.makedirs(SHOTS, exist_ok=True); p.screenshot(path=f'{SHOTS}/{n}.png')
@@ -60,5 +66,5 @@ if __name__ == '__main__':
             if sys.argv[1:] and id not in sys.argv[1:]: continue
             try: lesson(p, ev, id, shot)
             except Exception as e: check(id + ' ran to the end', False, repr(e)[:500])
-        check(f'the words leave the map free in all {WORST[2]} looks', WORST[0] <= 5, WORST); check('no errors', not errs, errs[:3]); check('a lesson never lands among the saved games', ev('Object.keys(X.games).length') == 0); b.close()
+        check(f'the words leave the map free in all {WORST[2]} looks', WORST[0] <= 5, WORST); OUT[2] and check(f'beside the map the card’s words and its button are in view: {OUT[2]}', OUT[0] <= 2, OUT[:2]); check('no errors', not errs, errs[:3]); check('a lesson never lands among the saved games', ev('Object.keys(X.games).length') == 0); b.close()
     print('ALL GOOD' if not FAILS else f'{len(FAILS)} FAILED'); sys.exit(1 if FAILS else 0)
