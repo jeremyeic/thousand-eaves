@@ -71,11 +71,12 @@ function panelHTML(){
   if (h) return les + placeHTML(h); const inf = infoHTML(); if (inf) return les + inf; return les || (V.show && !(mineNow() && S.ask.k === 'draw') && !ui.cap ? askHTML() + openRow() : askHTML());
 }
 // A button that has only just come up under the finger doesn't count yet: the second tap of a double tap on "Build" would draw a tile
-let panK = '', panT = 0; const early = () => performance.now() - panT < LOOK_MS;
-function drawPanel(){ put('panel', panelHTML()); const m = $('#panel .btn.main'), k = m ? JSON.stringify(m.dataset) : ''; if (k !== panK) { panK = k; panT = performance.now(); } tight(); }
+let panK = '', panT = 0, panW = ''; const early = () => performance.now() - panT < LOOK_MS;
+function drawPanel(){ put('panel', panelHTML()); const m = $('#panel .btn.main'), k = m ? JSON.stringify(m.dataset) : ''; if (k !== panK) { panK = k; panT = performance.now(); } tight(); const w = [...$('#panel').children].map(e => e.classList[0]) + '|' + (G && G.lesson ? G.lesson + G.step : ''); if (w !== panW) { panW = w; $('#panel').scrollTop = 0; } }
 // Words never lie over the map, and beside it a card never pushes its own buttons out of view. What would is set smaller, then smaller still, and at last a card's sentences run on from one another; a lesson makes way for the card of the tile just laid down, unless it has something to say about it; and of three long ideas the last one goes
-let mapEnd = 0; function tight(last){ const p = $('#panel'), side = wide(), B = [...p.children].filter(e => e.matches('.pre, .less, .ideas')), over = () => side ? p.scrollHeight > p.clientHeight + 1 : mapEnd && $('#hand').getBoundingClientRect().top - 1 - p.offsetHeight < mapEnd; for (const e of p.children) e.classList.remove('lng', 'brief', 'fold', 'flow'); if (!B.length || side && !p.querySelector('.pre')) return;
+let mapEnd = 0; function tight(last){ const p = $('#panel'), side = wide(), B = [...p.children].filter(e => e.matches('.pre, .less, .ideas')), over = () => side ? p.scrollHeight > p.clientHeight + 1 : mapEnd && $('#hand').getBoundingClientRect().top - 1 - p.offsetHeight < mapEnd; for (const e of p.children) e.classList.remove('lng', 'brief', 'fold', 'flow'); p.style.removeProperty('--ph'); if (!B.length || side && !p.querySelector('.pre')) return;
   for (const k of side && innerHeight <= 450 ? ['fold'] : B.length > 1 ? ['lng', 'brief', 'fold', 'flow'] : ['lng', 'brief', 'flow']) if (over()) for (const e of B) e.classList.add(k);
+  if (side && innerHeight <= 450 && over()) { const c = getComputedStyle(p); p.style.setProperty('--ph', p.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) + 'px'); }      // a phone held sideways: the card gets the room there is, its words scroll, its buttons stay
   if (last && Array.isArray(ui.ideas) && ui.idea < 0 && ui.ideas.length > 2 && over()) { ui.ideas = ui.ideas.slice(0, 2); put('panel', panelHTML()); tight(); } }
 
 // ---------- the hand ----------

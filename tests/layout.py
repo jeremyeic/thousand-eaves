@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.ins
 import screens as SC
 SC.SCREENS.update({'iphone-wide': (874, 402, 0, 0, 0), 'iphone-old': (375, 667, 0, 0, 0), 'iphone-tabs': (874, 292, 0, 0, 0), 'iphone-safari': (402, 714, 0, 0, 0), 'iphone-old-wide': (667, 375, 0, 0, 0), 'desktop': (1512, 860, 0, 0, 0)})
 # What the phone keeps for itself at the edges (left, right, top, bottom): the Dynamic Island and the bar at the bottom. In Safari the bars take the top and bottom
-EDGES = {'iphone': (0, 0, 62, 34), 'iphone-wide': (62, 62, 0, 21), 'iphone-tabs': (62, 62, 0, 0), 'duo-shut': (0, 0, 0, 21), 'duo-open': (0, 0, 0, 21)}
+EDGES = {'iphone': (0, 0, 62, 34), 'iphone-wide': (62, 62, 0, 21), 'iphone-tabs': (62, 62, 0, 21), 'duo-shut': (0, 0, 0, 21), 'duo-open': (0, 0, 0, 21)}
 def edges(ctx, size):
     if size in EDGES: ctx.add_init_script("(()=>{const f=()=>{const s=document.documentElement.style;%s};if(document.documentElement)f();else new MutationObserver((_,o)=>{if(document.documentElement){o.disconnect();f()}}).observe(document,{childList:true})})()" % ''.join(f"s.setProperty('--sa{k}','{v}px');" for k, v in zip('lrtb', EDGES[size])))
 class Quiet(http.server.SimpleHTTPRequestHandler):

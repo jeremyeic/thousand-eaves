@@ -15,7 +15,12 @@ WORST = [0, '', 0]
 # Beside the map: is the card's button in view and off its words, and how small was the card set?
 SIDE = "(()=>{const c=document.querySelector('#panel .pre');if(!c||!document.body.classList.contains('side'))return null;const q=c.querySelector('.main').getBoundingClientRect(),p=document.querySelector('#panel').getBoundingClientRect();const w=c.querySelector('.pt').getBoundingClientRect(),b=c.querySelector('.pb').getBoundingClientRect();return [Math.max(Math.round(q.bottom-p.bottom),b.top<w.bottom-3&&b.left<w.right-3?Math.round(w.bottom-b.top):0),(c.className.match(/lng|brief|flow/g)||['as it is']).pop(),document.querySelector('#panel').children.length]})()"
 OUT = [0, '', {}]
+# Beside the map: is every button of the lesson in view, and can a finger scroll what scrolls? iOS scrolls nothing whose touches go through to the map
+ROW = "(()=>{const P=document.querySelector('#panel'),p=P.getBoundingClientRect();if(!document.body.classList.contains('side'))return null;return [Math.round(Math.max(0,...[...P.querySelectorAll('.btn, .open.ask .ot')].filter(e=>e.offsetHeight).map(e=>{const r=e.getBoundingClientRect();return Math.max(r.bottom-p.bottom,p.top-r.top)}))),[...document.querySelectorAll('#g *')].filter(e=>/auto|scroll/.test(getComputedStyle(e).overflowY)&&getComputedStyle(e).pointerEvents==='none').map(e=>e.id||e.className).join()]})()"
+HID = [0, '', '']
 def cover(ev, what):
+    r = ev(ROW)
+    if r: HID[:2] = [r[0], what] if r[0] > HID[0] else HID[:2]; HID[2] = HID[2] or r[1]
     s = ev(SIDE)
     if s: k = f'{s[1]}, {s[2]} boxes'; OUT[2][k] = OUT[2].get(k, 0) + 1; OUT[:2] = [s[0], what] if s[0] > OUT[0] else OUT[:2]
     c = ev(COVER)[0]; WORST[2] += 1
@@ -43,11 +48,11 @@ def lesson(p, ev, id, shot):
                 p.wait_for_timeout(300); cover(ev, f'{id} {s["i"] + 1} with {c} on its place'); shot(f'{id}-{s["i"]:02d}-{c}'); p.locator('#panel [data-act=build]').click()
             else:
                 b = p.locator(f'#panel [data-act=code][data-k="{c}"]')
-                if not b.count(): p.locator(f'#panel [data-act=pick][data-k="{c}"]').first.click(); p.wait_for_timeout(320)
+                if not b.count(): p.locator(f'#panel [data-act=pick][data-k="{c}"]').first.click(); p.wait_for_timeout(320); cover(ev, f'{id} {s["i"] + 1} with an open tile picked')
                 p.locator(f'#panel [data-act=code][data-k="{c}"]').first.click()
             p.wait_for_timeout(120)
         if codes[1]:
-            n = ev('X.G.step'); do(codes[1][len(codes[1]) // 2]); p.wait_for_timeout(150); wrong += 1; no = p.locator('#panel .less .no'); ok = ev('X.G.step') == n and no.count() == 1 and len(no.inner_text()) > 8; shot(f'{id}-{s["i"]:02d}-wrong')
+            n = ev('X.G.step'); do(codes[1][len(codes[1]) // 2]); p.wait_for_timeout(150); wrong += 1; HID[2] = HID[2] or (ev(ROW) or [0, ''])[1]; no = p.locator('#panel .less .no'); ok = ev('X.G.step') == n and no.count() == 1 and len(no.inner_text()) > 8; shot(f'{id}-{s["i"]:02d}-wrong')
             if not ok: check(f'{id} {s["i"] + 1}: a wrong try is answered and plays nothing', False, (ev('X.G.step'), n, codes[1][len(codes[1]) // 2], p.inner_text('#panel')))
         do(codes[0][0])
     try: p.wait_for_function("()=>window.__EA.ui.sheet&&window.__EA.ui.sheet.k==='ldone'", timeout=9000); end = True
@@ -66,5 +71,5 @@ if __name__ == '__main__':
             if sys.argv[1:] and id not in sys.argv[1:]: continue
             try: lesson(p, ev, id, shot)
             except Exception as e: check(id + ' ran to the end', False, repr(e)[:500])
-        check(f'the words leave the map free in all {WORST[2]} looks', WORST[0] <= 5, WORST); OUT[2] and check(f'beside the map the card’s words and its button are in view: {OUT[2]}', OUT[0] <= 2, OUT[:2]); check('no errors', not errs, errs[:3]); check('a lesson never lands among the saved games', ev('Object.keys(X.games).length') == 0); b.close()
+        check(f'the words leave the map free in all {WORST[2]} looks', WORST[0] <= 5, WORST); OUT[2] and check(f'beside the map the card’s words and its button are in view: {OUT[2]}', OUT[0] <= 2, OUT[:2]); check('no button of a lesson is hidden, and a finger can scroll what scrolls', HID[0] <= 2 and not HID[2], HID); check('no errors', not errs, errs[:3]); check('a lesson never lands among the saved games', ev('Object.keys(X.games).length') == 0); b.close()
     print('ALL GOOD' if not FAILS else f'{len(FAILS)} FAILED'); sys.exit(1 if FAILS else 0)

@@ -7,7 +7,7 @@ function startLesson(id){
 }
 const lessonWaits = () => !!stepNow() && !playing && !stepNow().by;
 // Is this the move the step waits for? If not, it says why, and nothing is played
-function lessonMay(code){ const t = stepNow(); if (!t || t.by || t.want == null) return false; if (LESSONS.ok(t, S, code)) return true; G.no = LESSONS.answer(t, S, code) || ''; G.nudge++; snd('no'); hap('light'); render(); return false; }
+function lessonMay(code){ const t = stepNow(); if (!t || t.by || t.want == null) return false; if (LESSONS.ok(t, S, code)) return true; G.no = LESSONS.answer(t, S, code) || ''; G.nudge++; ui.pre = null; snd('no'); hap('light'); render(); return false; }
 let lessonWas = null; function lessonMoved(code){ lessonWas = {t: stepNow(), s: S, code}; G.step++; G.no = ''; G.nudge = 0; }
 function lessonAfter(){
   clearTimeout(lessonT); if (lessonWas) { const w = lessonWas; lessonWas = null; const r = LESSONS.reply(w.t, w.s, w.code, S); if (r || !w.t.by) G.reply = r || ''; }
@@ -17,8 +17,8 @@ function lessonAfter(){
 }
 function lessonDone(){ const L = lessonOf(); if (!L || G.finished) return; G.finished = true; prefs.seen['l-' + L.id] = 1; savePrefs(); lessonT = setTimeout(() => { if (lessonOf() === L) openSheet({k: 'ldone', l: L.id}); }, G.reply ? 2600 : 500); render(); }
 function lessonHTML(){
-  const L = lessonOf(); if (!L || playing) return ''; const t = stepNow(), n = L.steps.length, head = `<div class="lt"><b>${L.title}</b><i style="--p:${Math.round(100 * Math.min(n, G.step + (t ? 0 : 1)) / n)}%"></i></div>`; if (!t) return `<div class="less">${head}${G.reply ? `<p class="re">${G.reply}</p>` : ''}${btn('ldone', 'Go on', '', 'main')}</div>`;
-  const h = held(), look = h && h.s != null && t.want != null, no = h && h.code && t.want != null && LESSONS.ok(t, S, h.code) ? '' : G.no; return `<div class="less ${no ? 'again' : ''} ${look ? 'slim' : ''}" data-n="${G.nudge}" role="status">${head}${G.reply && !look ? `<p class="re">${G.reply}</p>` : ''}${no ? `<p class="no">${no}</p>` : ''}${look && no ? '' : `<p>${t.say}</p>`}${t.want == null && !t.by ? btn('lnext', G.step + 1 < n ? 'Next' : 'Done', '', 'main') : ''}${!h && t.want != null && !t.by && S.ask && S.ask.k !== 'place' ? askButtons() : ''}</div>`;
+  const L = lessonOf(); if (!L || playing) return ''; const t = stepNow(), n = L.steps.length, head = `<div class="lt"><b>${L.title}</b><i style="--p:${Math.round(100 * Math.min(n, G.step + (t ? 0 : 1)) / n)}%"></i></div>`; if (!t) return `<div class="less go">${head}${G.reply ? `<p class="re">${G.reply}</p>` : ''}${btn('ldone', 'Go on', '', 'main')}</div>`;
+  const h = held(), look = h && h.s != null && t.want != null, no = h && h.code && t.want != null && LESSONS.ok(t, S, h.code) ? '' : G.no; const row = !h && t.want != null && !t.by && S.ask && S.ask.k !== 'place' ? askButtons() : ''; return `<div class="less ${no ? 'again' : ''} ${look ? 'slim' : ''} ${t.want == null && !t.by || /^<div class="yn"/.test(row) ? 'go' : ''}" data-n="${G.nudge}" role="status">${head}${G.reply && !look ? `<p class="re">${G.reply}</p>` : ''}${no ? `<p class="no">${no}</p>` : ''}${look && no ? '' : `<p>${t.say}</p>`}${t.want == null && !t.by ? btn('lnext', G.step + 1 < n ? 'Next' : 'Done', '', 'main') : ''}${row}</div>`;
 }
 const askButtons = () => { const L = legalNow().filter(c => c[0] !== 'p'); return L.length === 1 ? `<div class="yn">${btn('code', {d: 'Draw a tile', e: 'End your turn', n: 'No second tile', w: 'On to the next map'}[L[0][0]], '', 'main', `data-k="${L[0]}"`)}</div>` : S.ask.k === 'draw' && S.show ? openRow(true) + (ui.pre ? `<div class="yn">${btn('code', ui.pre === 'd3' ? 'Take an unknown one' : `Take ${tileN(S.show[+ui.pre[1]])}`, '', 'main', `data-k="${ui.pre}"`)}</div>` : '') : ''; };
 // Where the hint points besides the map: the tile to pick up, as long as none is held
