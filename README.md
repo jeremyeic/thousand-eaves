@@ -27,6 +27,7 @@ nothing fits, the player with the fewest towers left wins.
 - One device passed around, several devices online with a code, nearby in the Pocket Table app, by sound for two, and a spare
   device as the table that never shows a hand. Games can move from one device to several and between online and nearby.
   Turn alerts, rematch, and it works without internet.
+- *Report a problem* in the menus and on the home page: it sends your words, and the game if you like, to the people making it.
 - **Look first:** a touch only shows what a place would do: every tower placed or sent home, for everybody. Only the *Build* button does it.
   Undo takes your tile back until the new one is drawn, about two seconds later.
 - Six short lessons in the valley, a guide with every rule and worked examples, ideas when you are stuck, and *Explain everything*.

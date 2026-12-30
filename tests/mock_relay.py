@@ -16,11 +16,13 @@ and, so one mock covers the turn alerts too:
     POST /push                    the Pocket Table app registering a device for an alert topic -> RELAY.devices {topic: {token: env}};
                                   alerts to a topic with a device answer {"ok": true, "via": "push"}
     POST /                        an ntfy JSON publish (games that still post alerts to ntfy.sh, pointed here) -> RELAY.alerts
+    POST /report                  a problem report ({game, where, text, state, shot, ...}) -> RELAY.reports, {ok, id}
+    GET  /reports, /reports/<id>  read them back (no key needed here)
     POST /__clear                 forget every stored message (like a long-idle game being wiped)
 A leading /ntfy/ in the path is ignored, for harnesses that mount the mock under that prefix.
 
 Test hooks: RELAY.alerts (list of alert dicts), RELAY.posts (count of POSTs), RELAY.msgs ({topic: [msg, ...]}),
-RELAY.add(topic, text) (inject a message as if a phone posted it), RELAY.clear(), RELAY.presence ([(topic, frame), ...]),
+RELAY.reports (problem reports received, as sent, each with an id; RELAY.report_status = 404 answers every report with that, as an older relay would), RELAY.add(topic, text) (inject a message as if a phone posted it), RELAY.clear(), RELAY.presence ([(topic, frame), ...]),
 RELAY.sockets(topic) (open sockets on a topic), RELAY.drop(topic) (cut every socket on a topic, as a network blip would),
 RELAY.go_down() / RELAY.come_up() (no internet for anyone: every request and socket fails), RELAY.lag (seconds a post takes).
 For live frames (all 0 unless set): RELAY.live_lag (seconds each takes), RELAY.live_jitter (up to this many seconds more, at random;
@@ -86,7 +88,7 @@ class Relay:
     def __init__(self):
         self.cv = threading.Condition(); self.lock = self.cv
         self.msgs, self.alerts, self.posts, self.seq, self.presence, self.conns = {}, [], 0, 0, [], []
-        self.devices = {}; self.down = False; self.lag = 0
+        self.devices = {}; self.down = False; self.lag = 0; self.reports = []; self.report_status = 0
         self.live_lag = self.live_jitter = self.live_drop = 0; self.live_count = self.live_cut = 0
 
     def add(self, topic, message):
@@ -146,6 +148,12 @@ class RelayHandler(BaseHTTPRequestHandler):
         if RELAY.lag: time.sleep(RELAY.lag)
         RELAY.posts += 1
         if parts == ['__clear']: RELAY.clear(); return self.reply(200)
+        if parts == ['report'] and RELAY.report_status: return self.reply(RELAY.report_status, 'refused (test)', 'text/plain')
+        if parts == ['report']:
+            try: o = json.loads(body); assert isinstance(o, dict) and (str(o.get('text') or '').strip() or o.get('shot'))
+            except (ValueError, AssertionError): return self.reply(400, 'not a report', 'text/plain')
+            with RELAY.cv: o['id'] = len(RELAY.reports) + 1; RELAY.reports.append(o)
+            return self.reply(200, json.dumps({'ok': True, 'id': o['id']}))
         if not parts or parts == ['alert']:
             try: RELAY.alerts.append(json.loads(body))
             except ValueError: return self.reply(400, 'bad json', 'text/plain')
@@ -155,6 +163,11 @@ class RelayHandler(BaseHTTPRequestHandler):
             if o.get('off'): d.pop(o['token'], None)
             else: d[o['token']] = o.get('env')
             return self.reply(200, '{"ok": true}')
+        if len(parts) == 2 and parts[0] == 'reports':
+            with RELAY.cv: r = next((r for r in RELAY.reports if str(r['id']) == parts[1]), None)
+            if not r: return self.reply(404, 'no such report', 'text/plain')
+            o = json.loads(body or '{}'); r.update({k: o[k] for k in ('status', 'note') if k in o}); r['changed'] = int(time.time())
+            return self.reply(200, json.dumps({k: v for k, v in r.items() if k not in ('state', 'shot')}))
         if len(parts) != 1: return self.reply(404, 'no such game', 'text/plain')
         if not body.strip(): return self.reply(400, 'empty message', 'text/plain')
         m = RELAY.add(parts[0], body)
@@ -164,6 +177,11 @@ class RelayHandler(BaseHTTPRequestHandler):
         if RELAY.down: self.close_connection = True; return
         parts, q = self.path_parts()
         since = (q.get('since') or ['all'])[0]; since = int(since) if since.isdigit() else 0
+        if parts and parts[0] == 'reports':
+            with RELAY.cv: lst = list(RELAY.reports)
+            if len(parts) == 1: return self.reply(200, json.dumps({'reports': [{k: v for k, v in r.items() if k not in ('state', 'shot')} for r in lst if r['id'] > since]}))
+            r = next((r for r in lst if str(r['id']) == parts[1]), None)
+            return self.reply(200, json.dumps(r)) if r else self.reply(404, 'no such report', 'text/plain')
         if len(parts) == 2 and parts[1] == 'json':
             with RELAY.cv: lst = [m for m in RELAY.msgs.get(parts[0], []) if m['id'] > since]
             return self.reply(200, ''.join(json.dumps(m) + '\n' for m in lst), 'application/x-ndjson')

@@ -2,7 +2,7 @@
 """Thousand Eaves end to end: real pages in Chrome, tests/mock_relay.py standing in for the relay. e2e.py [test names]
 EA_SITE=<folder> tests another build. LIVE=1 plays on the published site through the real relay (alerts are caught, so no device buzzes): LIVE=1 e2e.py two table undo
 LIVE=local does the same with this folder's build instead of the published one."""
-import functools, http.server, os, sys, threading, time
+import functools, http.server, json, os, sys, threading, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tests'))
 from mock_relay import RELAY, serve_relay
@@ -187,6 +187,39 @@ def t_saved(b):
     a = Dev(b, 'Solo'); a.p.fill('#myname', 'Solo'); a.tap('[data-act=start]'); a.wait('X.S&&!X.playing'); play([a], "X.G.moves.length>6&&X.canAct()&&X.S.ask.k==='place'"); g = a.ev('X.G.gid'); a.p.wait_for_timeout(400); h = a.ev('X.P.stateHash(X.S)'); a.ev('X.goHome()'); check('it is in the list of games', a.p.locator(f'[data-act=gopen][data-g="{g}"]').count() >= 1); print('     it says:', a.p.locator('.gl').first.inner_text().replace('\n', ' / '))
     a.p.close(); a.open('?open=' + g); check('the app can open it by its number', a.wait(f'X.G&&X.G.gid==="{g}"') and a.ev('X.P.stateHash(X.S)') == h); a.ev('X.goHome()'); check('and from outside the page', a.p.evaluate(f'window.__openSaved("{g}")') is True and a.ev(f'X.G.gid==="{g}"')); check('an unknown number is refused', a.p.evaluate('window.__openSaved("zzzzz")') is False)
 
+def t_report(b):
+    """Report a problem (games-ios docs/LAYOUT.md 7): from home and from the menus, with a picture, kept while offline, and in the app"""
+    if LIVE: return
+    RELAY.reports.clear(); BOX = 'document.querySelector("#report-sheet").shadowRoot'; d = Dev(b, 'Rita'); sheet = lambda x=d: x.p.locator('#report-sheet'); Q = "JSON.parse(localStorage.getItem('report.queue.v1')||'[]')"; SHOTS = os.environ.get('SHOTS')
+    def got(n, t=8):
+        e = time.time() + t
+        while time.time() < e and len(RELAY.reports) < n: time.sleep(.05)
+        return len(RELAY.reports) >= n
+    def menu(x=d): x.tap('#top [data-act=menu]'); x.tap('#lsheet [data-act=report]')
+    def send(text, x=d): x.p.locator('#report-sheet textarea').fill(text); x.p.locator('#report-sheet .go').click()
+    said = lambda w, x=d: x.wait(f'/{w}/.test({BOX}.querySelector(".say").textContent)', 8)
+    gone = lambda x=d: x.wait('!document.querySelector("#report-sheet")', 6)
+    def shot(n):
+        if SHOTS: os.makedirs(SHOTS, exist_ok=True); d.p.wait_for_timeout(300); d.p.screenshot(path=f'{SHOTS}/{n}.png')
+    d.tap('#home [data-act=report]'); check('the home page opens it', sheet().count() == 1 and d.p.locator('#report-sheet h2').inner_text() == 'Report a problem' and d.p.locator('#report-sheet .go').is_disabled()); shot('eaves-home')
+    d.p.locator('#report-sheet input[type=file]').set_input_files(os.path.join(ROOT, 'icon-512.png')); d.wait(f'(i=>i&&!i.hidden)({BOX}.querySelector(".pic img"))'); send('The home page looks odd'); ok = got(1); r = RELAY.reports[0] if ok else {}
+    check('it reaches the relay with the game, the build, the screen and the picture', ok and r.get('game') == 'eaves' and r.get('where') == 'web' and r.get('text') == 'The home page looks odd' and r.get('build') == d.p.locator('meta[name=build]').get_attribute('content') and r['device']['w'] == 393 and (r.get('shot') or '').startswith('data:image/jpeg'), {k: str(r.get(k))[:80] for k in r}); st = r.get('state') or {}; check('at home there is no game in it', st.get('home') is True and st.get('game') is None, st); check('it closes after “Sent”', gone())
+    a, c, code, _ = pair(b); play([a, c], 'X.G.moves.length>7'); settle(a, c); k = len(RELAY.reports); menu(a); check('from the menu: that closes, and this opens', sheet(a).count() == 1 and a.ev('!X.ui.sheet')); a.p.keyboard.press('Escape'); check('Escape closes it', sheet(a).count() == 0); menu(a); a.p.locator('#report-sheet .no').click(); check('so does Cancel', sheet(a).count() == 0)
+    menu(a); send('A move went wrong', a); ok = got(k + 1); st = (RELAY.reports[-1].get('state') or {}) if ok else {}; g = st.get('game') or {}; check('the game goes with it: every move, and what they lead to', ok and g.get('gid') == code and g.get('moves') == a.ev('X.G.moves') and st.get('check') == a.ev('X.P.stateHash(X.S)') and st.get('home') is False, st)
+    a.ev("(X.G.alertIds={B:'zz9alert'},X.G.sentA='mine3333',0)"); secret = a.ev("[X.G.nonce,...Object.values(X.G.roster).map(r=>r.nonce)].filter(n=>n&&n!=='---')") + ['zz9alert', 'mine3333']; gone(a); menu(a); send('Again', a); got(k + 2); flat = json.dumps(RELAY.reports[-1]); check('but nothing that lets a device into a seat, or sends alerts to one', len(secret) > 1 and not [x for x in secret if x in flat] and '"seated"' in flat, secret); check('only that this device has alerts on', ((RELAY.reports[-1].get('state') or {}).get('game') or {}).get('sentA') == 'set'); a.ev("(X.G.sentA=null,0)"); gone(a)
+    t = Dev(b, 'Table', size=(1194, 834)); t.table(code); t.wait('X.G&&X.G.known'); menu(t); check('a table device has it too', sheet(t).count() == 1); t.ctx.close()
+    d.ev("X.DO.lesson({l:'first'})"); d.wait('!X.playing'); menu(); n = len(RELAY.reports); send('In a lesson'); ok = got(n + 1); g = ((RELAY.reports[-1].get('state') or {}).get('game') or {}) if ok else {}; check('a lesson has it too, and says which', g.get('lesson') == 'first', list(g)); gone(); d.ev('(X.goHome(),0)')
+    d.ev("(X.ui.via='here',X.ui.n=2,X.prefs.seats={1:'p'},X.DO.start(),0)"); d.wait('X.G&&X.S&&!X.playing'); d.ev("document.querySelector('[data-act=mine]')&&X.DO.mine()"); d.wait('X.canAct()'); play([d], 'X.G.moves.length>5&&X.S.ask.k==="place"')
+    menu(); shot('eaves-menu'); d.p.locator('#report-sheet input.st').uncheck(); n = len(RELAY.reports); send('No game please'); check('unticked, no game goes', got(n + 1) and RELAY.reports[-1].get('state') is None and RELAY.reports[-1]['text'] == 'No game please'); gone()
+    d.ev("(document.querySelector('[data-act=mine]')&&X.DO.mine(),X.DO.tile({k:1}),0)"); was = "JSON.stringify([X.G.moves.length,X.ui.k,X.ui.dir,X.ui.s,X.ui.ideas,X.ui.sheet])"; menu(); v = d.ev(was); d.p.locator('#report-sheet textarea').click()
+    for q in ('i', 'r', 'u', 'Space', '1', 'Enter', 'x', 'Backspace', 'ArrowLeft', 'r'): d.p.keyboard.press(q)
+    w = d.p.locator('#report-sheet textarea').input_value(); check('typing in it stays in it', w == 'iru r1\n' or w == 'iru 1r\n', repr(w)); q = d.p.locator('#report-sheet textarea').bounding_box(); d.p.touchscreen.tap(q['x'] + 60, q['y'] + 40); check('and the game is as it was', d.ev(was) == v, (v, d.ev(was))); d.p.keyboard.press('Escape'); check('Escape closes only this', d.ev(was) == v, (v, d.ev(was)))
+    e0 = len(ERRS); d.ev("(setTimeout(()=>{throw new Error('boom in a test')}),0)"); time.sleep(.3); menu(); n = len(RELAY.reports); send('After an error'); check('recent errors go with it', got(n + 1) and any('boom in a test' in x for x in RELAY.reports[-1].get('errors', [])), RELAY.reports[-1].get('errors')); ERRS[e0:] = [x for x in ERRS[e0:] if 'boom in a test' not in x]; gone()
+    e0 = len(ERRS); RELAY.report_status = 404; menu(); send('An older relay'); check('a relay that doesn’t know reports yet: kept, not “Sent”', said('Kept on this device') and len(d.ev(Q)) == 1, d.ev(Q)); gone(); RELAY.report_status = 0; d.p.reload(); d.wait('X.games'); n = len(RELAY.reports); check('and sent when it does', got(n + 1, 12) and RELAY.reports[-1]['text'] == 'An older relay' and d.wait("!localStorage.getItem('report.queue.v1')"))
+    d.wait('!X.playing'); RELAY.report_status = 400; menu(); send('Not a report'); check('refused as not a report: dropped, and it says so', said('refused') and not d.ev(Q)); RELAY.report_status = 0; gone(); n = len(RELAY.reports)
+    RELAY.go_down(); menu(); send('Sent while offline'); check('with no internet it is kept', said('Kept on this device') and len(d.ev(Q)) == 1); RELAY.come_up(); d.p.reload(); d.wait('X.games'); check('and goes by itself afterwards', got(n + 1, 12) and RELAY.reports[-1]['text'] == 'Sent while offline' and d.wait("!localStorage.getItem('report.queue.v1')")); ERRS[e0:] = [x for x in ERRS[e0:] if 'Failed to load resource' not in x]
+    n = len(RELAY.reports); m = Dev(b, 'App', app=True); m.tap('#home [data-act=report]'); check('in the app, the app takes the picture', m.wait("window.__sent.some(x=>x[1].op==='snap')")); m.ev("(window.__reportSnapped('data:image/jpeg;base64,/9j/4AAQ'),0)"); m.p.wait_for_selector('#report-sheet input.sh', timeout=4000); check('so there is no box for a file', m.p.locator('#report-sheet input[type=file]').count() == 0)
+    send('From the app', m); m.wait("window.__sent.some(x=>x[1].op==='report')"); r = m.sent('report')[0][1]; check('the app is handed the report', r['report']['game'] == 'eaves' and r['report']['text'] == 'From the app' and r['report']['where'] == 'app' and r['shot'] is True, r); check('and the page sends nothing itself', len(RELAY.reports) == n); m.ev('(window.__reportDone({sent:true}),0)'); check('“Sent” once the app says so', said('Sent', m))
 def t_app(b):
     """Pocket Table: every kind of saved game is told with canDelete, and deleted as Delete in the list of games does (LAYOUT.md, part 4)"""
     last = lambda d, p=None: (d.sent('ongoing', p) or [[0, {}]])[-1][1]

@@ -25,6 +25,9 @@ takeName(); addEventListener('appplayer', takeName); addEventListener('pagehide'
 const ui = {home: true, sheet: null, w3: false, open: -1, toastQ: [], over: false, overSeen: null, cap: '', lastMe: null, joining: null, invite: null, jcode: '', nearBox: false, asTable: false, quietUntil: 0, quietCap: 0,
   k: null, dir: 0, s: null, flip: false, pre: null, info: null, ideas: null, idea: -1, n: prefs.n, x: prefs.x, map: prefs.map, via: prefs.via === 'sound' ? 'here' : prefs.via, seenPast: 0};
 if (!E.MAPS[ui.map] && ui.map !== '?') ui.map = 'a';
+// "Report a problem": what somebody needs to see it happen again. The moves lead to exactly this valley. What only lets a device into a seat, or sends alerts to a device (this one's too: sentA), stays here
+REPORT.setup({game: 'eaves', name: () => myName, state: () => { let game = null; if (G) { const {alertIds, nonce, roster, sentA, ...g} = G; game = {...g, sentA: sentA && sentA !== '-' ? 'set' : sentA, seated: Object.keys(roster || {})}; }
+  return {home: !!ui.home, sheet: ui.sheet && ui.sheet.k || null, over: !!ui.over, held: ui.home ? null : {k: ui.k, dir: ui.dir, at: ui.s, pre: ui.pre, info: ui.info}, playing, ask: S && S.ask, check: S ? P.stateHash(S) : null, view: v3() ? '3D' : 'simple', prefs, game, count: Object.keys(games).length}; }});
 
 // ---------- who is who ----------
 const HUE = {A: '#2fb894', B: '#b765d6', C: '#f2ead6', D: '#e9b95a'}, FILL = {A: '#2fb894', B: '#b765d6', C: '#f2ead6', D: '#33323f'}, HOUSE = {A: 'Jade', B: 'Plum', C: 'Ivory', D: 'Ink'}, PLANT = ['', 'maple', 'grain', 'iris'];

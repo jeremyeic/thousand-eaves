@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Thousand Eaves">
-<meta name="build" content="20261230-0007-61575f4e">
+<meta name="build" content="20261230-0253-af93ae1e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -48,7 +48,7 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 .less{width:100%;max-width:480px;pointer-events:auto;border-radius:20px;padding:11px 15px 13px;background:linear-gradient(#fffaf0,#f3e8cf);color:var(--pink);box-shadow:0 8px 26px #0006}.less p{margin:6px 0 0;font-size:16.500px;line-height:1.36}.less .re{color:#2f6a3a;font-weight:600;font-size:15.500px}.less .no{color:#9a4420;font-weight:600;font-size:15.500px}.less .btn{width:100%;margin-top:10px}.less .yn .btn{margin-top:10px}.lt{display:flex;align-items:center;gap:12px}.lt b{font:400 17px/1.1 var(--ser)}.lt i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#d99a35 var(--p),#dccfae var(--p))}.less.again{animation:nudge .3s}@keyframes nudge{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}.less.slim p{font-size:14.500px}.less.slim{padding:8px 14px 9px}
 .btn.lrow{display:flex;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;width:100%}.lrow>span{flex:1;min-width:0}.lrow b,.lrow small{display:block;text-align:left}.lrow em{font-style:normal;font-size:13px;color:#9fe0a0}
 /* home */
-.hbar{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding-right:max(0px,calc(var(--cr) - 16px))}.tx{min-height:44px;font-weight:600;padding:0 14px;border-radius:14px;background:#10201fb0}.hero{text-align:center;padding:5vh 0 4vh}.hero h1{font-size:clamp(46px,calc((100vw - 2*var(--cr))*.185),76px);line-height:.95;text-shadow:0 2px 5px #10201fb0,0 4px 34px #10201fd0}.hero p{display:inline-block;margin:12px 0 0;padding:5px 16px;border-radius:16px;background:#10201f8a;font-size:17px}.col{max-width:480px;margin:0 auto;display:grid;gap:12px;width:100%;grid-template-columns:minmax(0,1fr)}.hr{margin-top:12px}.pan{background:var(--panx);border:1px solid var(--line);border-radius:22px;padding:13px 14px}.pan h3{font-size:21px;margin:0 0 9px}.pan h3.gap{font-size:18px;margin-top:16px}
+.hbar{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding-right:max(0px,calc(var(--cr) - 16px))}.tx{min-height:44px;font-weight:600;padding:0 14px;border-radius:14px;background:#10201fb0}.rp{justify-self:center;align-self:center;font-size:14.5px;color:var(--dim)}.hero{text-align:center;padding:5vh 0 4vh}.hero h1{font-size:clamp(46px,calc((100vw - 2*var(--cr))*.185),76px);line-height:.95;text-shadow:0 2px 5px #10201fb0,0 4px 34px #10201fd0}.hero p{display:inline-block;margin:12px 0 0;padding:5px 16px;border-radius:16px;background:#10201f8a;font-size:17px}.col{max-width:480px;margin:0 auto;display:grid;gap:12px;width:100%;grid-template-columns:minmax(0,1fr)}.hr{margin-top:12px}.pan{background:var(--panx);border:1px solid var(--line);border-radius:22px;padding:13px 14px}.pan h3{font-size:21px;margin:0 0 9px}.pan h3.gap{font-size:18px;margin-top:16px}
 .seg{display:flex;gap:5px;margin-bottom:8px}.seg button{flex:1;min-height:44px;border-radius:13px;background:#ffffff14;text-align:center;font-weight:600;padding:0 5px}.seg .on{background:var(--gold2);color:#2c1c06}.seg.ways button{white-space:nowrap;flex:1 1 auto}.seg.ways:has(button:nth-child(4)) button{font-size:clamp(12.5px,3.7vw,15px)}.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 0 28%}.seg.tiny{margin:0}.seg.tiny button{width:44px;flex:none}
 .whos{display:grid;gap:6px}.who{display:flex;align-items:center;gap:10px;width:100%;padding:6px 12px;background:#ffffff0f;border-radius:13px;min-height:50px;box-shadow:inset 4px 0 0 var(--h)}.who>span{flex:1;min-width:0}.who b{display:block}.who .em{width:24px;height:24px}.who.sm b{flex:1}input{width:100%;min-height:36px;background:none;border:0;font-size:17px;font-weight:600;-webkit-user-select:text;user-select:text;outline-offset:4px}input::placeholder{color:var(--dim)}
 .maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:7px;margin-bottom:8px}.maps button{border-radius:15px;padding:6px 6px 7px;background:#ffffff0f;text-align:center}.maps b{display:block;font-size:12.5px;font-weight:600;line-height:1.15;margin-top:5px}.mp{display:block;width:100%;height:auto;aspect-ratio:120/110;object-fit:cover}.maps .on{background:#ffd97a2e;box-shadow:0 0 0 2.500px var(--gold2)}.mp.any{display:grid;place-items:center;border-radius:9px;background:linear-gradient(140deg,#4b7a4a,#2c5664);font:400 34px var(--ser)}
@@ -1196,6 +1196,198 @@ const SYNC = (() => {
 })();
 /*@@SYNC-END@@*/
 /*@@NET-END@@*/
+/*@@REPORT-BEGIN@@*/
+// Report a problem: the sheet behind "Report a problem" in every game's menus (games-ios docs/LAYOUT.md section 7).
+// Master copy: games-ios/report/report.js, copied into each game between its REPORT-BEGIN and REPORT-END markers by
+// games-ios/tools/report_copy.py (--check). It needs nothing from the game to load, and runs in no ?applist / ?appdelete page.
+//   REPORT.setup({game, state, name, build})  once, early. game: the app's id for the game ('saltmarket', 'eaves', ...);
+//       state(): what someone fixing it needs to see the problem happen: the open game's record (options, seats, names,
+//       moves or log), the prefs, which screen or sheet is open; null at home. name(): the player's own name, if known.
+//       build: optional (the page's version is found by itself: <meta name=build>, or sw.js; in the app also the copied commit).
+//   REPORT.open()  shows the sheet. Close the game's own menu first: in the app the picture is of the screen behind it.
+// Websites: a report waits in localStorage ('report.queue.v1') until the relay has it, and goes again on load and when
+// the device is back online. App: it goes to the app (op 'report'), which adds the picture and its own details and keeps
+// it until it is sent. Errors are noted from the moment this block runs (the last 30), for the report.
+const REPORT = (() => {
+  const RELAY = (typeof self !== 'undefined' && self.__RELAY) || 'https://game-relay.jeremyeichhorn.workers.dev';
+  const QK = 'report.queue.v1', MAXQ = 6, MAXSHOT = 600000, MAXSTATE = 280000;
+  // Never in a report, at any depth of state(): what lets a device claim a seat or send the players alerts.
+  const SECRET = new Set(['nonce', 'nonces', 'alertIds', 'alertId', 'alertTopic', 'pushToken', 'deviceToken']);
+  const cfg = { game: '', build: '', state: null, name: null }, errs = [];
+  const hidden = /[?&](applist|appdelete)=/.test(location.search);
+  const app = () => { try { return (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.app) || null; } catch (_) { return null; } };
+  const str = v => { try { return v && v.stack ? String(v.stack) : typeof v === 'object' ? JSON.stringify(v) : String(v); } catch (_) { return String(v); } };
+  const note = (kind, m) => { errs.push(new Date().toISOString().slice(11, 19) + ' ' + kind + ': ' + String(m).slice(0, 560)); if (errs.length > 30) errs.shift(); };
+  addEventListener('error', e => {
+    if (e.target && e.target !== window && e.target.tagName) return note('load', e.target.tagName.toLowerCase() + ' ' + (e.target.src || e.target.href || ''));
+    note('error', (e.message || 'error') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno + ':' + e.colno : '') + (e.error && e.error.stack ? ' | ' + String(e.error.stack).split('\n').slice(0, 4).join(' | ') : ''));
+  }, true);
+  addEventListener('unhandledrejection', e => note('promise', str(e.reason)));
+  for (const k of ['error', 'warn']) {
+    const f = console[k];
+    console[k] = function (...a) { try { note('console.' + k, a.map(str).join(' ')); } catch (_) {} return f.apply(this, a); };
+  }
+
+  let ver = null;
+  const version = async () => {
+    if (cfg.build) return cfg.build;
+    if (ver !== null) return ver;
+    const m = document.querySelector('meta[name=build]');
+    ver = m && !/@@/.test(m.content) ? m.content : '';
+    if (!ver) try { const c = /CACHE\s*=\s*'([^']+)'/.exec(await (await fetch('sw.js', { cache: 'no-store' })).text()); if (c) ver = c[1]; } catch (_) {}
+    const c = document.querySelector('meta[name=app-copy]'); if (c) ver = (ver ? ver + ' ' : '') + 'app copy ' + c.content;
+    return ver;
+  };
+  const device = () => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio, screen: [screen.width, screen.height], ua: navigator.userAgent, lang: navigator.language,
+    online: navigator.onLine, standalone: !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)),
+    corner: window.__sbox || null, audio: window.__appAudio || null, body: document.body ? String(document.body.className).slice(0, 200) : '', time: new Date().toString() });
+  const stateNow = () => {
+    if (!cfg.state) return null;
+    try { const s = JSON.stringify(cfg.state(), (k, v) => SECRET.has(k) ? undefined : v); return s === undefined ? null : s.length > MAXSTATE ? { cut: s.length, start: s.slice(0, MAXSTATE) } : JSON.parse(s); }
+    catch (e) { return { error: str(e).slice(0, 400) }; }
+  };
+  const nameNow = () => { try { return String((cfg.name && cfg.name()) || (window.__appPlayer && window.__appPlayer.name) || '').slice(0, 24); } catch (_) { return ''; } };
+
+  // ---- the websites' queue ----
+  const load = () => { try { const q = JSON.parse(localStorage.getItem(QK) || '[]'); return Array.isArray(q) ? q : []; } catch (_) { return []; } };
+  const save = q => {
+    for (;;) {
+      try { if (q.length) localStorage.setItem(QK, JSON.stringify(q)); else localStorage.removeItem(QK); return true; }
+      catch (_) { const i = q.findIndex(r => r.shot); if (i < 0) return false; q[i].shot = ''; q[i].text += ' [the picture was too big to keep on this device]'; }
+    }
+  };
+  // Only a 2xx means the relay has it. A 400 (not a report) or a 413 with no picture left never will be: dropped.
+  // Anything else (no internet, a refusal from an older relay, too many, a fault) keeps it for the next try.
+  const took = new Set(), refused = new Set();
+  let running = null;
+  async function sendAll() {
+    for (;;) {
+      const q = load().filter(r => !(r.at < Date.now() - 30 * 86400e3)); if (!q.length) { save(q); break; }
+      let res; try { res = await fetch(RELAY + '/report', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(q[0]) }); } catch (_) { break; }
+      if (res.status === 413 && q[0].shot) { q[0].shot = ''; q[0].text += ' [the picture was too big to send]'; save(q); continue; }
+      if (res.ok) took.add(q[0].qid); else if (res.status === 400 || res.status === 413) refused.add(q[0].qid); else break;
+      q.shift(); save(q);
+    }
+  }
+  function flush() {
+    if (hidden || app()) return Promise.resolve();
+    if (!running) running = sendAll().finally(() => { running = null; });
+    return running;
+  }
+  if (!hidden) { addEventListener('online', () => flush()); setTimeout(flush, 4000); }
+
+  // ---- a picture the player picks (websites) ----
+  const shrink = file => new Promise(res => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      let k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), q = 0.72, d = '';
+      for (let i = 0; i < 6; i++) {
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); d = c.toDataURL('image/jpeg', q);
+        if (d.length <= MAXSHOT) break;
+        k *= 0.8; q = Math.max(0.45, q - 0.08);
+      }
+      URL.revokeObjectURL(u); res(d.length <= MAXSHOT ? d : '');
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); res(''); };
+    im.src = u;
+  });
+
+  // ---- the sheet ----
+  let host = null;
+  const CSS = `:host{all:initial}*{box-sizing:border-box}
+.dim{position:fixed;inset:0;display:flex;justify-content:center;align-items:flex-start;overflow:auto;pointer-events:auto;
+ padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right), calc(var(--sbox-r, 0px) + 8px)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left), calc(var(--sbox-l, 0px) + 8px));
+ font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#f1efe8;-webkit-text-size-adjust:100%}
+.card{width:100%;max-width:520px;background:#1f2329;border:1px solid #ffffff1f;border-radius:18px;padding:16px 16px 14px;box-shadow:0 12px 40px #000a;pointer-events:auto}
+.top{display:flex;align-items:center;gap:8px;margin:-4px -4px 10px}.top h2{flex:1;margin:0;text-align:center;font-size:18px;font-weight:700;line-height:1.2}.top button{min-width:84px;padding:6px 12px}p{margin:0 0 10px;color:#c5c9cf;font-size:14.5px}
+textarea{width:100%;min-height:118px;resize:vertical;border-radius:12px;border:1px solid #ffffff2e;background:#12151a;color:#f6f4ee;font:inherit;padding:10px 12px;outline:none}
+textarea:focus{border-color:#7fb0ff}
+label{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:15px;cursor:pointer}label small{display:block;color:#9aa1aa;font-size:13px}
+input[type=checkbox]{width:22px;height:22px;margin:0;flex:none;accent-color:#5b9cff}
+.pic{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.pic img{max-width:84px;max-height:84px;border-radius:8px;border:1px solid #ffffff2e}.pic button{min-height:44px;padding:6px 14px;font-size:15px;font-weight:500}
+button{font:inherit;font-weight:600;border-radius:12px;border:1px solid #ffffff2e;background:#2c323b;color:#f1efe8;min-height:46px;padding:8px 16px;cursor:pointer}
+button.main{background:#4b8df8;border-color:#7fb0ff;color:#fff}button:disabled{opacity:.5}
+.dim.short{padding-top:8px;padding-bottom:8px}.dim.short .intro{display:none}.dim.short textarea{min-height:76px}.dim.short .card{padding-top:12px}
+.say{min-height:20px;margin-top:10px;font-size:14px;color:#b8e3b0}.say:empty{min-height:0;margin:0}.say.no{color:#ffc29a}`;
+  const esc = e => { if (e.key === 'Escape' && host) { e.stopPropagation(); e.preventDefault(); close(); } };
+  // with the on-screen keyboard up, the sheet keeps to the part of the screen still showing, and grows shorter
+  const fit = () => {
+    const vv = window.visualViewport, d = host && host.shadowRoot && host.shadowRoot.querySelector('.dim'); if (!vv || !d) return;
+    const kb = innerHeight - vv.height > 80;
+    d.style.top = kb ? vv.offsetTop + 'px' : ''; d.style.height = kb ? vv.height + 'px' : ''; d.style.bottom = kb ? 'auto' : '';
+    d.classList.toggle('short', kb || innerHeight < 560);
+  };
+  const vvOn = on => { const vv = window.visualViewport; if (!vv) return; for (const t of ['resize', 'scroll']) vv[on ? 'addEventListener' : 'removeEventListener'](t, fit); };
+  const close = () => { if (host) { host.remove(); host = null; removeEventListener('keydown', esc, true); vvOn(false); } };
+
+  async function open(opts = {}) {
+    if (hidden || host) return;
+    const a = app();
+    host = document.createElement('div'); host.id = 'report-sheet';
+    host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:rgba(0,0,0,.6)';
+    // what happens in the sheet stays in the sheet: the game's own keys and touches don't see it
+    for (const t of ['keydown', 'keyup', 'keypress', 'touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mouseup', 'click', 'wheel', 'contextmenu'])
+      host.addEventListener(t, e => e.stopPropagation());
+    let thumb = null;
+    if (a) {   // the app takes the picture before the sheet is drawn
+      await new Promise(r => setTimeout(r, opts.wait == null ? 320 : opts.wait));
+      thumb = await new Promise(res => { const t = setTimeout(() => res(null), 2000); window.__reportSnapped = d => { clearTimeout(t); res(d || null); }; try { a.postMessage({ op: 'snap' }); } catch (_) { clearTimeout(t); res(null); } });
+    }
+    if (!host) return;
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<style>${CSS}</style><div class="dim"><div class="card" role="dialog" aria-label="Report a problem">
+<div class="top"><button class="no" type="button">Cancel</button><h2>Report a problem</h2><button class="main go" type="button" disabled>Send</button></div>
+<p class="intro">Say what happened, and what you expected to happen. It goes to the people making these games.</p>
+<textarea maxlength="4000" placeholder="What went wrong?"></textarea>
+${cfg.state ? '<label><input type="checkbox" class="st" checked><span>Include this game<small>Its moves, names and settings</small></span></label>' : ''}
+${a ? (thumb ? `<label class="pic"><input type="checkbox" class="sh" checked><img alt="" src="${thumb}"><span>Include this picture of the screen</span></label>` : '')
+    : '<div class="pic"><button class="add" type="button">Add a screenshot…</button><img alt="" hidden><button class="rm" type="button" hidden>Remove</button><input type="file" accept="image/*" hidden></div>'}
+<div class="say" aria-live="polite"></div></div></div>`;
+    document.body.appendChild(host); vvOn(true); fit();
+    const $ = s => root.querySelector(s), ta = $('textarea'), go = $('.go'), say = $('.say');
+    let pic = '';
+    const ready = () => { go.disabled = !(ta.value.trim() || pic); };
+    ta.addEventListener('input', ready);
+    $('.no').addEventListener('click', close);
+    addEventListener('keydown', esc, true);
+    if (!a) {
+      const f = $('input[type=file]'), im = $('.pic img'), rm = $('.rm'), add = $('.add');
+      add.addEventListener('click', () => f.click());
+      f.addEventListener('change', async () => {
+        if (!f.files[0]) return;
+        add.disabled = true; pic = await shrink(f.files[0]); add.disabled = false; f.value = '';
+        im.hidden = rm.hidden = !pic; if (pic) im.src = pic; add.textContent = pic ? 'Change' : 'That picture could not be read: another…'; ready();
+      });
+      rm.addEventListener('click', () => { pic = ''; im.hidden = rm.hidden = true; add.textContent = 'Add a screenshot…'; ready(); });
+    }
+    go.addEventListener('click', async () => {
+      go.disabled = true; say.className = 'say'; say.textContent = 'Sending…';
+      const st = $('.st'), r = { v: 1, game: cfg.game, build: await version(), where: a ? 'app' : 'web', name: nameNow(), text: ta.value.trim(),
+        device: device(), state: st && !st.checked ? null : stateNow(), errors: errs.slice(), url: location.href.split('#')[0].slice(0, 400), shot: '' };
+      let sent = false;
+      if (a) {
+        const sh = $('.sh');
+        sent = await new Promise(res => { const t = setTimeout(() => res(false), 8000); window.__reportDone = o => { clearTimeout(t); res(o && o.sent === true ? true : o && o.refused ? null : false); }; try { a.postMessage({ op: 'report', report: r, shot: !!(sh && sh.checked) }); } catch (_) { clearTimeout(t); res(false); } });
+      } else {
+        r.shot = pic; r.qid = Math.random().toString(36).slice(2, 10); r.at = Date.now();
+        const q = load(); q.push(r); while (q.length > MAXQ) q.shift();
+        if (!save(q)) { say.className = 'say no'; say.textContent = 'This device has no room to keep it. Try again without the picture.'; go.disabled = false; return; }
+        await flush(); if (load().some(x => x.qid === r.qid)) await flush();     // a send already under way may have missed it
+        sent = took.has(r.qid) ? true : refused.has(r.qid) ? null : false;
+      }
+      say.className = sent ? 'say' : 'say no';
+      say.textContent = sent ? 'Sent. Thank you!' : sent === null ? 'It couldn’t be sent: the report was refused.' : 'Kept on this device: it goes as soon as there is internet.';
+      setTimeout(close, sent ? 1400 : 2600);
+    });
+    ready();
+    setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (_) {} }, 60);
+  }
+
+  return { setup: o => { Object.assign(cfg, o || {}); }, open, close, flush, errors: () => errs.slice(), isOpen: () => !!host };
+})();
+window.REPORT = REPORT;
+/*@@REPORT-END@@*/
 /*@@UI-BEGIN@@*/
 // ===== AI: the computer players and the advice. Needs maps.js and engine.js. =====
 // A seat knows only AI.view. What a tile does is found out by asking the engine (E.places, E.settle), so there is no second copy of the rules.
@@ -3700,6 +3892,9 @@ takeName(); addEventListener('appplayer', takeName); addEventListener('pagehide'
 const ui = {home: true, sheet: null, w3: false, open: -1, toastQ: [], over: false, overSeen: null, cap: '', lastMe: null, joining: null, invite: null, jcode: '', nearBox: false, asTable: false, quietUntil: 0, quietCap: 0,
   k: null, dir: 0, s: null, flip: false, pre: null, info: null, ideas: null, idea: -1, n: prefs.n, x: prefs.x, map: prefs.map, via: prefs.via === 'sound' ? 'here' : prefs.via, seenPast: 0};
 if (!E.MAPS[ui.map] && ui.map !== '?') ui.map = 'a';
+// "Report a problem": what somebody needs to see it happen again. The moves lead to exactly this valley. What only lets a device into a seat, or sends alerts to a device (this one's too: sentA), stays here
+REPORT.setup({game: 'eaves', name: () => myName, state: () => { let game = null; if (G) { const {alertIds, nonce, roster, sentA, ...g} = G; game = {...g, sentA: sentA && sentA !== '-' ? 'set' : sentA, seated: Object.keys(roster || {})}; }
+  return {home: !!ui.home, sheet: ui.sheet && ui.sheet.k || null, over: !!ui.over, held: ui.home ? null : {k: ui.k, dir: ui.dir, at: ui.s, pre: ui.pre, info: ui.info}, playing, ask: S && S.ask, check: S ? P.stateHash(S) : null, view: v3() ? '3D' : 'simple', prefs, game, count: Object.keys(games).length}; }});
 
 // ---------- who is who ----------
 const HUE = {A: '#2fb894', B: '#b765d6', C: '#f2ead6', D: '#e9b95a'}, FILL = {A: '#2fb894', B: '#b765d6', C: '#f2ead6', D: '#33323f'}, HOUSE = {A: 'Jade', B: 'Plum', C: 'Ivory', D: 'Ink'}, PLANT = ['', 'maple', 'grain', 'iris'];
@@ -3993,7 +4188,7 @@ function homeHTML(){
   const list = Object.values(games).sort((a, b) => (b.updated || 0) - (a.updated || 0)), cur = list.find(g => !g.done && g.known), here = ui.via === 'here', snds = SND.available(), n = ui.via === 'sound' ? 2 : ui.n, pk = here ? prefs.seats : prefs.nseats, v = (k, t) => `<button data-act="via" data-v="${k}" class="${ui.via === k ? 'on' : ''}">${t}</button>`, kinds = [...Array(n)].map((_, i) => i === 0 ? 'p' : pk[i] || (here ? '1' : 'p')), fresh = !prefs.seen['l-' + LESSONS[0].id] && !list.length;
   const who = kinds.map((k, i) => i ? `<button class="who" data-act="kind" data-j="${i}" style="--h:${HUE[E.SEATS[i]]}">${PIC.emblem(E.SEATS[i])}<span><b>${k === 'p' ? here ? 'Someone here' : 'Someone else' : BN[i - 1]}</b><small>${k === 'p' ? here ? 'Shares this device' : 'Joins on their own device' : `Computer, ${lv(+k)[0].toLowerCase()}: ${lv(+k)[1].toLowerCase()}`}</small></span></button>` : `<div class="who" style="--h:${HUE.A}">${PIC.emblem('A')}<input id="myname" maxlength="8" value="${esc(myName)}" placeholder="Your name" autocomplete="off" aria-label="Your name"></div>`).join('');
   return `<div class="hbar">${NEAR.on ? '<button class="tx" data-act="apphome">‹ All games</button>' : '<span></span>'}<button class="ib" data-act="settings" aria-label="Settings">${ic('gear')}</button></div><div class="hcols"><div class="hl"><div class="hero"><h1>Thousand<br>Eaves</h1><p>Plant the valley. Raise your towers.</p></div>
-  <div class="col">${fresh ? btn('learn', 'Learn to play', 'Short lessons in the valley, a few minutes', 'main') : ''}${cur ? btn('gopen', 'Carry on', `${esc(titleOf(cur))}${cur.sum ? ', ' + esc(cur.sum) : ''}`, 'main', `data-g="${cur.gid}"`) : ''}${list.length ? `<div class="pan"><h3>Your games</h3>${list.slice(0, ui.allGames ? 99 : 4).map(g => `<div class="gl"><div><b>${esc(titleOf(g))}</b><small>${esc(g.sum || '')}${g.role === 'local' ? '' : ` · ${g.table ? 'table, ' : ''}code ${g.gid}`}</small></div>${btn('gopen', 'Open', '', '', `data-g="${g.gid}"`)}<button class="ib" data-act="gdel" data-g="${g.gid}" aria-label="Delete">${ic('trash')}</button></div>`).join('')}${list.length > 4 && !ui.allGames ? btn('allgames', `All ${list.length} games`) : ''}</div>` : ''}${fresh ? '' : btn('learn', 'Learn to play', 'Lessons and the guide')}</div></div>
+  <div class="col">${fresh ? btn('learn', 'Learn to play', 'Short lessons in the valley, a few minutes', 'main') : ''}${cur ? btn('gopen', 'Carry on', `${esc(titleOf(cur))}${cur.sum ? ', ' + esc(cur.sum) : ''}`, 'main', `data-g="${cur.gid}"`) : ''}${list.length ? `<div class="pan"><h3>Your games</h3>${list.slice(0, ui.allGames ? 99 : 4).map(g => `<div class="gl"><div><b>${esc(titleOf(g))}</b><small>${esc(g.sum || '')}${g.role === 'local' ? '' : ` · ${g.table ? 'table, ' : ''}code ${g.gid}`}</small></div>${btn('gopen', 'Open', '', '', `data-g="${g.gid}"`)}<button class="ib" data-act="gdel" data-g="${g.gid}" aria-label="Delete">${ic('trash')}</button></div>`).join('')}${list.length > 4 && !ui.allGames ? btn('allgames', `All ${list.length} games`) : ''}</div>` : ''}${fresh ? '' : btn('learn', 'Learn to play', 'Lessons and the guide')}<button class="tx rp" data-act="report">Report a problem</button></div></div>
   <div class="hr col"><div class="pan"><h3>New game</h3><div class="seg ways">${v('here', 'This device')}${NEAR.on ? v('nearby', 'Nearby') : ''}${v('internet', 'Online')}${snds ? v('sound', 'By sound') : ''}</div>${ui.via === 'sound' ? '<p class="sub">For two, with the devices close together. No internet needed.</p>' : `<div class="seg" role="group" aria-label="Players">${[2, 3, 4].map(k => `<button data-act="n" data-n="${k}" class="${n === k ? 'on' : ''}">${k} players</button>`).join('')}</div>`}<div class="whos">${who}</div>
   <h3 class="gap">Map</h3><div class="maps" role="group" aria-label="Map">${[...Object.values(E.MAPS).map(m => `<button data-act="map" data-m="${m.id}" class="${ui.map === m.id ? 'on' : ''}" aria-label="${m.name}">${PIC.map(m.id)}<b>${m.name}</b></button>`), `<button data-act="map" data-m="?" class="${ui.map === '?' ? 'on' : ''}"><span class="mp any">?</span><b>Surprise</b></button>`].join('')}</div><p class="sub">${ui.map === '?' ? 'Any of the six, drawn by lot.' : E.MAPS[ui.map].line}</p>
   <h3 class="gap">Options</h3>${OPTS.map(([b, t, s]) => `<div class="set"><span>${t}<small>${s}</small></span>${sw(ui.x & b, 'xp', t, `data-b="${b}"`)}</div>`).join('')}<div class="set wrapn"><span>The long road<small>${roadOf(ui.x) > 1 ? `${roadOf(ui.x)} maps in a row. Towers left over add up, and the fewest wins` : 'Several maps in a row, one after another'}</small></span><div class="seg tiny" role="group" aria-label="Maps in a row">${[1, 2, 3, 4].map(k => `<button data-act="road" data-n="${k}" class="${roadOf(ui.x) === k ? 'on' : ''}" aria-label="${sN(k, 'map')}">${k}</button>`).join('')}</div></div><div class="stack">${btn('start', here ? 'Begin' : 'Start and invite', '', cur || fresh ? '' : 'main')}</div></div>
@@ -4003,9 +4198,9 @@ const titleOf = g => { const L = E.SEATS.slice(0, g.n).map(s => g.names[s] || s)
 
 // ---------- the sheets ----------
 const SHEET = {
-  menu: () => { if (G.lesson) return `<h2>${lessonOf().title}</h2><div class="stack">${btn('lagain', 'Start this lesson again')}${btn('learn', 'All lessons')}</div><div class="stack two">${btn('guide', 'How to play')}${btn('settings', 'Settings')}</div><div class="stack">${btn('home', 'Home', '', 'main')}</div>`;
+  menu: () => { if (G.lesson) return `<h2>${lessonOf().title}</h2><div class="stack">${btn('lagain', 'Start this lesson again')}${btn('learn', 'All lessons')}</div><div class="stack two">${btn('guide', 'How to play')}${btn('settings', 'Settings')}</div><div class="stack">${btn('report', 'Report a problem')}${btn('home', 'Home', '', 'main')}</div>`;
     const net = isNet(), l = []; if (net) { l.push(btn('link', 'Connection', 'Code ' + G.gid)); if (!isTable()) l.push(btn('names', 'Your name', nm(G.mySeat)), oneHere() ? btn('manydev', 'Back to several devices', '', 'main') : btn('onedev', G.oneSeat ? 'Take over every seat here' : 'Play every seat here', 'The other devices watch')); } else l.push(btn('link', 'Play on several devices'), btn('names', 'Names'));
-    return `<h2>${E.MAPS[S.map].name}</h2><p>${net ? isTable() ? 'This device is the table.' : `You are ${nm(G.mySeat)}, house of ${HOUSE[G.mySeat] || ''}.` : E.MAPS[S.map].line}</p><div class="stack">${l.join('')}</div><div class="stack two">${btn('guide', 'How to play')}${btn('settings', 'Settings')}${btn('log', 'What happened')}${btn('scores', 'How it stands')}</div>${isTable() ? '' : `<div class="stack">${btn('askagain', 'New game, same players')}</div>`}<div class="stack">${btn('home', 'Home', 'Your game is saved', 'main')}</div>`; },
+    return `<h2>${E.MAPS[S.map].name}</h2><p>${net ? isTable() ? 'This device is the table.' : `You are ${nm(G.mySeat)}, house of ${HOUSE[G.mySeat] || ''}.` : E.MAPS[S.map].line}</p><div class="stack">${l.join('')}</div><div class="stack two">${btn('guide', 'How to play')}${btn('settings', 'Settings')}${btn('log', 'What happened')}${btn('scores', 'How it stands')}</div>${isTable() ? '' : `<div class="stack">${btn('askagain', 'New game, same players')}</div>`}<div class="stack">${btn('report', 'Report a problem')}${btn('home', 'Home', 'Your game is saved', 'main')}</div>`; },
   settings: () => `<h2>Settings</h2>${[['fx', 'Sounds'], ['music', 'Music'], ['haptic', 'Vibration'], ['explain', 'Explain everything', 'What a tile would do in full, and what to do now'], ['nums', 'Garden sizes while placing'], ['fast', 'Faster animations'], ['hide', 'Hide tiles on a shared device'], ['simple', 'Simple view, no 3D']].map(([k, t, s]) => `<div class="set"><span>${t}${(s = (k === 'fx' || k === 'music') && !appSays(k) ? 'Off in Pocket Table’s settings' : s) ? `<small>${s}</small>` : ''}</span>${sw(prefs[k], 'pref', t, `data-p="${k}"`)}</div>`).join('')}${ui.w3 && !prefs.simple ? `<div class="set gq"><span>Picture quality<small>Automatic: drawn more simply if this device gets slow</small></span></div><div class="seg" role="group" aria-label="Picture quality">${[['auto', 'Automatic'], ['low', 'Simpler'], ['high', 'Finest']].map(([k, t]) => `<button data-act="gfx" data-v="${k}" class="${prefs.gfx === k ? 'on' : ''}" aria-pressed="${prefs.gfx === k}">${t}</button>`).join('')}</div>` : ''}${isTable() ? '' : alertsHTML()}<p class="sub bld">Build ${($('meta[name=build]') || {}).content || ''}</p>`,
   scores: () => scoreHTML(!!S.over), over: () => scoreHTML(true)
 };
@@ -4039,6 +4234,7 @@ function delGame(gid){ delete games[gid]; delete LOOK[gid]; if (NEAR.on) NEAR.ke
 
 // ---------- what the buttons do ----------
 const DO = {
+  report: () => { if (ui.sheet) closeSheet(); REPORT.open(); },
   menu: () => openSheet({k: 'menu'}), settings: () => openSheet({k: 'settings'}), scores: () => openSheet({k: 'scores'}), close: closeSheet, home: () => goHome(), start: () => startGame(), gopen: d => openGame(d.g), allgames: () => { ui.allGames = true; render(); },
   gdel: d => { const g = games[d.g]; if (g) { ask('Delete this game?', `${esc(titleOf(g))}. It goes from this device only.`, 'Delete', () => delGame(d.g)); ui.sheet.del = d.g; } },
   n: d => { readName(); ui.n = prefs.n = +d.n; savePrefs(); snd('tap'); render(); }, map: d => { readName(); ui.map = prefs.map = d.m; savePrefs(); snd('tap'); render(); }, road: d => { readName(); ui.x = prefs.x = withRoad(ui.x, +d.n); savePrefs(); snd('tap'); render(); },
